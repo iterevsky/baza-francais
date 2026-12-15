@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="184" viewBox="0 0 432 184" role="img" aria-labelledby="title">
+  <title id="title">Гостиница слева. На карте две аптеки, ни одна не обведена.</title>
+  <style>
+    :root { --water:#b2d8dc; --ground:#fffcf4; --block:#eee8d9; --edge:#dcd3bd; --park:#c8dfc6; --hotel:#75411d; --cross:#0f6052; --ink:#fffdf8; --mark:#af4228; }
+    @media (prefers-color-scheme: dark) {
+      :root { --water:#2d5968; --ground:#162b2b; --block:#384b46; --edge:#465c56; --park:#496847; --hotel:#efb276; --cross:#a0e1c7; --ink:#152e2b; --mark:#ffad7c; }
+    }
+  </style>
+  <defs>
+    <clipPath id="edge"><rect width="432" height="184" rx="12"/></clipPath>
+    <g id="pharmacy" stroke="var(--cross)" stroke-width="1.5">
+      <rect x="-17" y="-17" width="34" height="34" rx="7" fill="var(--cross)" stroke="var(--ink)"/>
+      <path d="M-4-11H4V-4H11V4H4V11H-4V4H-11V-4H-4Z" fill="var(--ink)" stroke="none"/>
+    </g>
+    <g id="tree" fill="var(--park)" stroke="var(--ground)" stroke-width="1.4">
+      <circle r="6"/><circle cx="7" cy="4" r="5"/>
+    </g>
+  </defs>
+  <g clip-path="url(#edge)">
+    <rect width="432" height="184" fill="var(--block)"/>
+    <path fill="var(--park)" d="M172 82h51l-31 70h-47zM8 6h57v36H8zM312 133l62-7-6 58h-53z"/>
+    <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <path stroke="var(--edge)" stroke-width="1.2" d="M83 6v28h22V6m3 0v28h13V6m-39 40v26m23-26v17H77m98-15h37V22h-48m167 65h68V54h-22v34m-14-42V13m-16 33V13m-59 54V11M56 160V89h21v70m161 3V88m43 47h40V87m-305 27h41m151 19h43m53 6v47"/>
+      <path stroke="var(--water)" stroke-width="28" d="M387-32C392 49 362 57 399 112Q422 153 375 207"/>
+      <path stroke="var(--ground)" stroke-width="11" d="M66-8v82m-77 4h253l32 23 183-5M161-10v49q0 17-8 33l-51 132m135-222l-50 94v60h-67M-2 44h143M-3 143h120M265-7v120l12 89M334-9v96l8 113m-70-153h175M151 157l123-4 181-26"/>
+      <path stroke="var(--ground)" stroke-width="17" d="M-9 184l297-79L458 15"/>
+      <path stroke="var(--edge)" stroke-width="2" d="M-9 184l297-79L458 15"/>
+    </g>
+    <use href="#tree" x="29" y="23"/><use href="#tree" x="167" y="101"/>
+    <use href="#tree" x="177" y="87"/><use href="#tree" x="324" y="167"/>
+    <use href="#tree" x="353" y="154"/>
+    <g transform="translate(66 101)" fill="var(--hotel)">
+      <path d="M-18-13A18 18 0 1 1 18-13C18-2 0 15 0 15S-18-2-18-13Z" stroke="var(--ink)" stroke-width="1.5"/>
+      <g stroke="var(--ink)" fill="none" stroke-width="2" stroke-linecap="round">
+        <path d="M-11-21v16m22-7v7m-22-4h22"/>
+        <path d="M-1-12v-6h7q5 0 5 6z" fill="var(--ink)" stroke-width="1"/>
+        <circle cx="-6" cy="-15" r="2.6" fill="var(--ink)" stroke="none"/>
+      </g>
+    </g>
+    <use href="#pharmacy" x="207" y="43"/>
+    <use href="#pharmacy" x="309" y="132"/>
+  </g>
+</svg>

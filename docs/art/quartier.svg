@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 330" width="480" height="330" role="img" aria-labelledby="title">
+  <title id="title">Городская улица с аптекой, кафе и велосипедом</title>
+  <style>
+    :root { --ink:#174541; --paper:#fffaf0; --warm:#f3d6a4; --gold:#eba768; --glass:#d9e9e1; --shade:#a2c4b9; --deep:#22655e; --far:#abc8be; --note:#bd583e; }
+    @media (prefers-color-scheme:dark) {
+      :root { --ink:#b3d5c8; --paper:#263f3d; --warm:#8a633e; --gold:#df995e; --glass:#35544d; --shade:#466d62; --deep:#0f2a26; --far:#537871; --note:#dc956e; }
+    }
+    .ink { fill:var(--ink) } .paper { fill:var(--paper) } .glass { fill:var(--glass) }
+    .shade { fill:var(--shade) } .deep { fill:var(--deep) } .warm { fill:var(--warm) }
+    .fine { stroke-width:1.25 } .far { stroke:var(--far); stroke-width:1.6 }
+    .note { stroke:var(--note) } .gold { fill:var(--gold) }
+  </style>
+  <defs>
+    <g id="window">
+      <rect class="glass" width="18" height="34" rx="1"/>
+      <path class="fine" d="M9 0v34M0 10h18M0 21h18"/>
+      <path class="shade" d="M-3 0h-5v33h5zM21 0h5v33h-5z"/>
+      <path class="fine" d="M-7 5h3m-3 4h3m26-4h3m-3 4h3"/>
+      <path class="paper" d="M-6 34h30v3H-6z"/>
+      <path class="fine" d="M-5 25h28M-4 25v9m4-9v9m4-9v9m5-9v9m5-9v9m4-9v9m4-9v9"/>
+    </g>
+    <g id="dormer">
+      <path class="paper" d="M0 16V3l10-6 10 6v13z"/>
+      <path class="glass" d="M5 16V6h10v10z"/>
+      <path d="M-2 3l12-7 12 7M10 6v10" class="fine"/>
+    </g>
+    <g id="tree">
+      <path class="shade" d="M0 0C-14 7-25-6-19-20c-7-10-3-17 4-23-7-9 1-22 10-22 6-14 23-8 22 7 10 7 9 17 3 27C31-2 16 6 0 0Z"/>
+      <path d="M1 34L0-39M0-4l11-17M1-15l-11-14M0-29l9-14"/>
+      <path class="fine" d="M-12-43l4-7m-1 10 5-9m17 40 4-7"/>
+    </g>
+    <g id="lamp">
+      <path class="ink" d="M-4 0v-7l2-2V-71h4v62l2 2v7z"/>
+      <path class="warm" d="M-4-71l-3-17H7L4-71z"/>
+      <path d="M-9-88l9-8 9 8zM0-96v-4M0-88v17M-5-70H5M-5 0H5"/>
+    </g>
+  </defs>
+  <g stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Winter sun and a second, paler row of houses. -->
+    <circle class="warm" cx="144" cy="126" r="63" stroke="none"/>
+    <g class="far">
+      <path d="M33 102h48m-27-9h32c5-14 23-17 31-5h14M330 40h47c3-9 13-8 16-4h17M30 274h95m206 22h107M94 286h60m-8 13h95M271 304h34"/>
+      <path class="glass" d="M127 247V142h17v-10h20l9 10h14v-36h10V88h13v21h21v128z"/>
+      <path d="M148 152h11v15h-11zM173 153h5v16h-5zM196 120v8m10-8v8m-10 10v8m10-8v8m-10 10v8m10-8v8M159 179v5m-3-5v5M176 180v6m-4-6v6"/>
+      <path d="M36 196v-42h9v-24h13v22h21v44"/>
+    </g>
+    <path class="fine" d="M98 47q6-2 10 3 3-6 10-6m49 3q5-4 10 0 1-6 8-8m-51-10q5-2 9 1 3-5 8-5"/>
+    <!-- Café. -->
+    <path class="shade" d="M70 256V126h56l18 24v96z"/>
+    <path class="paper" d="M62 253V145l67-5v117z"/>
+    <path class="glass" d="M129 140l30 15v96l-30 6z"/>
+    <path class="deep" d="M59 146l10-26 54-5 9 25z"/>
+    <path class="shade" d="M123 115l27 16 11 25-29-16z"/>
+    <path class="paper" d="M73 119v-12l8-1v12m56 5v-12l6 2v14"/>
+    <use href="#dormer" x="85" y="126"/>
+    <g transform="translate(77 157) scale(.74)"><use href="#window"/></g>
+    <g transform="translate(108 155) scale(.74)"><use href="#window"/></g>
+    <path class="fine" d="M138 158l11 4v21l-11-3zM143 160v21m-5-12 11 2"/>
+    <path class="glass" d="M67 214h29v38H67z"/>
+    <path class="warm" d="M103 215h17v40h-17z"/>
+    <path class="fine" d="M81 214v37m-14-27h29m7 3h17m-5 14v3"/>
+    <path class="paper" d="M60 196l71-1-1-9-69 1z"/>
+    <path class="warm" d="M62 196l-8 17h79l-5-18z"/>
+    <path d="M68 196l-6 17h10l5-17h-9zm18 0-3 17h10l2-17h-9zm18 0 1 17h9l-2-17h-8zm17 0 3 17h9l-5-17h-7z" stroke="none" fill="var(--note)"/>
+    <path d="M54 213h79m3-21 23 8m-23 3 23 7m-23 5 23 6"/>
+    <!-- Main storefront, skewed slightly along the curb. -->
+    <path class="paper" d="M216 79l145-12 1 213-146-10z"/>
+    <path class="glass" d="M361 67l58 31v165l-57 17z"/>
+    <path class="deep" d="M210 80l11-38 129-13 16 40z"/>
+    <path class="shade" d="M350 29l52 33 21 39-57-32z"/>
+    <path class="paper" d="M233 41V22l10-1v18m77-6V12l12-1v19m50 19V30l9 4v21"/>
+    <path d="M231 22l14-1m73-9 16-1m46 18 13 5"/>
+    <use href="#dormer" x="232" y="61"/><use href="#dormer" x="281" y="57"/><use href="#dormer" x="327" y="53"/>
+    <path class="fine" d="M366 47l20 13 12 24m-22-29 11 23m3-15 10 21m-34-22 8 5"/>
+    <path class="paper" d="M207 80l157-12 60 32v5l-60-31-157 12z"/>
+    <use href="#window" x="232" y="99"/><use href="#window" x="280" y="96"/><use href="#window" x="327" y="93"/>
+    <path d="M213 145l150-4 58 24m-208-15 150-4 58 24"/>
+    <g transform="matrix(.69 .28 0 .95 377 99)"><use href="#window"/></g>
+    <g transform="matrix(.69 .28 0 .95 400 112)"><use href="#window"/></g>
+    <use href="#window" x="232" y="160"/><use href="#window" x="280" y="159"/><use href="#window" x="327" y="158"/>
+    <g transform="matrix(.69 .16 0 .89 377 164)"><use href="#window"/></g>
+    <g transform="matrix(.69 .16 0 .89 400 174)"><use href="#window"/></g>
+    <path class="fine" d="M218 90h7m-7 4h4m127 50h5m-128 62h11m99-124h14m38 141h9m-3 5h7"/>
+    <path class="deep" d="M216 205l147 1-1 74-146-10z"/>
+    <path class="glass" d="M225 229l39 1v32l-39-2zm47 1h30v45l-30-2zm38 0h43v38l-43-3z"/>
+    <path class="fine" d="M244 230v31m44-30v42m-15-31h28m-6 12v4m36-28v37m-20-12 41 2m-126-8 38 1"/>
+    <path d="M216 222l147 2 54 5" stroke="var(--paper)"/>
+    <path class="fine" d="M312 244l9-9m-7 14 12-13m7 16 10-10m-110 0 6-6m-6 11 6-6" stroke="var(--paper)"/>
+    <text x="288" y="219" fill="#fff9e8" stroke="none" font-family="sans-serif" font-weight="700" text-anchor="middle" font-size="11.5" letter-spacing="2">PHARMACIE</text>
+    <!-- Cross on a projecting bracket. -->
+    <path d="M215 152h-31v12m31-6h-20l20 10"/>
+    <path class="deep" d="M176 161h17v11h11v17h-11v11h-17v-11h-11v-17h11z"/>
+    <path d="M178 164h13v10h11v13h-11v11h-13v-11h-11v-13h11z" stroke="#f5fbef" stroke-width="1.5"/>
+    <path class="fine" d="M177 181h14m-7-7v14" stroke="#f5fbef"/>
+    <!-- Street furniture. -->
+    <use href="#tree" x="46" y="228"/>
+    <g transform="translate(422 235) scale(1.16)"><use href="#tree"/></g>
+    <use href="#lamp" x="355" y="284"/>
+    <path d="M12 262h56l100-15 44 5m-44-5-41 18-43 1m62-5 174 27m58-6 58-10h32m-217 21h72m-141-2h34m-166-6h27m373-1h11"/>
+    <path class="fine" d="M31 252l-7-7m6 8 2-9m-4 9-9-3m418 13 4-7m-1 8 7-5"/>
+    <g transform="translate(203 266)" class="paper">
+      <path d="M-9 4v-30H5L12 4h-3L4-15 1 4zM-9-26h13L1 1H-13z"/>
+      <path class="fine" d="M-6-19h6m-7 4h4m-5 4h5"/>
+    </g>
+    <g transform="translate(394 282)">
+      <g class="paper"><circle cx="-19" cy="0" r="12.5"/><circle cx="19" cy="0" r="12.5"/></g>
+      <path class="note" d="M-19 0l12-15h20L-2 0zM-2 0l-7-20M19 0l-8-22 5-3" stroke-width="2.6"/>
+      <path d="M-14-20h9m20-5h4M-2 0l3 4h3"/>
+    </g>
+    <path d="M114 310h29m12 0h73m108-8h72" class="far"/>
+  </g>
+</svg>

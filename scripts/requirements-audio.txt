@@ -1,0 +1,8 @@
+# Optional render_audio.py only. No runtime dependencies in the web app.
+piper-tts==1.8.0
+onnxruntime==1.32.0
+numpy==2.3.5
+flatbuffers==26.12.11
+packaging==26.4
+pathvalidate==3.3.1
+protobuf==7.37.0

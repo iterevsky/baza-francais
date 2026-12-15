@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="336" height="118" viewBox="0 0 336 118" role="img" aria-labelledby="title">
+  <title id="title">Гласный [y]: губы округлены. Гласный [a]: рот открыт без округления губ.</title>
+  <style>
+    :root { --ink:#233533; --skin:#f4c698; --lips:#da896d; --tooth:#fffdf8; --line:#157061; --rule:#becac1; }
+    @media (prefers-color-scheme:dark) {
+      :root { --ink:#152e2b; --skin:#e8bb93; --lips:#d78976; --tooth:#fcf5e7; --line:#a4e3d0; --rule:#54756e; }
+    }
+  </style>
+  <path d="M168 6v106" stroke="var(--rule)"/>
+  <g stroke="var(--ink)" stroke-width="2.1" stroke-linejoin="round">
+    <g transform="translate(84 40)">
+      <path fill="var(--lips)" d="M-26 0Q-14-28-1-19Q10-28 26 0C16 18 10 22 0 22S-16 18-26 0Z"/>
+      <path fill="var(--skin)" d="M-26 0C-15 4-11-1-1 0C8-1 14 4 26 0C16 18 10 22 0 22S-16 18-26 0Z"/>
+      <ellipse rx="11" ry="10" fill="var(--ink)"/>
+    </g>
+    <g transform="translate(252 40)">
+      <path fill="var(--lips)" d="M-40 0Q-9-29 0-23Q9-29 40 0C27 14 15 27 0 27S-26 15-40 0Z"/>
+      <path fill="var(--skin)" d="M-40 0C-27-7-16 15 0 15S27-7 40 0C27 14 15 27 0 27S-26 15-40 0Z"/>
+      <path fill="var(--ink)" d="M-33 0Q0-30 33 0Q0 32-33 0Z"/>
+      <path fill="var(--tooth)" stroke="none" d="M-20-8Q0-19 20-8Q0-5-20-8Z"/>
+      <path fill="var(--lips)" stroke="none" d="M-16 10Q0 4 16 10Q0 20-16 10Z"/>
+    </g>
+  </g>
+  <g stroke="var(--line)" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M27 40h21m-7-7 7 7-7 7M141 40h-21m7-7-7 7 7 7"/>
+    <path d="M198 29V51m-5-5 5 5 5-5m103-17v22m-5-5 5 5 5-5"/>
+  </g>
+  <g fill="var(--line)" font-family="sans-serif" font-weight="600" font-size="24" text-anchor="middle">
+    <text x="84" y="102">[y]</text><text x="252" y="102">[a]</text>
+  </g>
+</svg>

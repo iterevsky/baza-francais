@@ -1,0 +1,33 @@
+БАЗА. FRANÇAIS • 0.1.0 • Синтетическая речь, fr-FR
+
+Тексты составлены для урока. Дикторы корпусов не произносили эти реплики
+для курса и не заявляют о его поддержке. Это не аудиозаписи учеников.
+Обработка: локальный нейросинтез, настройка темпа, пауз и уровня, кодирование MP3.
+Ни исходные записи корпусов, ни веса, ни движок в раздачу не включены.
+
+Голос 1 • Все примеры, кроме четырёх ниже
+Piper fr_FR-siwis-medium, rhasspy/piper-voices
+https://huggingface.co/rhasspy/piper-voices/blob/main/fr/fr_FR/siwis/medium/MODEL_CARD
+The SIWIS French Speech Synthesis Database (2017), University of Edinburgh:
+Junichi Yamagishi, Pierre-Edouard Honnet, Philip Garner, Alexandros Lazaridis.
+https://doi.org/10.7488/ds/1705
+Корпус: CC BY 4.0 • https://creativecommons.org/licenses/by/4.0/
+
+Голос 2 • which.mp3, near.mp3, point.mp3, dayAfter.mp3
+Piper fr_FR-upmc-medium, speaker 1 (Pierre), rhasspy/piper-voices
+https://huggingface.co/rhasspy/piper-voices/blob/main/fr/fr_FR/upmc/medium/MODEL_CARD
+UPMC Pierre Voice Data: Pierre Chauvin; UPMC Jessica Voice Data: Jessica Durand.
+ISIR, Université Pierre et Marie Curie, 2013; MaryTTS.
+https://github.com/marytts/upmc-pierre-data
+https://github.com/marytts/upmc-jessica-data
+Корпуса: CC BY-SA 4.0 • https://creativecommons.org/licenses/by-sa/4.0/
+При распространении этих четырёх звуковых файлов сохраняйте указание авторства,
+ссылку на лицензию и описание изменений. Для адаптаций материалов UPMC сохраняйте
+те же условия. Это указание не лицензирует остальное приложение.
+
+Обе модели дообучены на базе Hi-Fi TTS (читатель 92, Cori Samuel, LibriVox).
+Hi-Fi Multi-Speaker English TTS Dataset: Evelina Bakhturina, Vitaly Lavrukhin,
+Boris Ginsburg, Yang Zhang, 2021. https://www.openslr.org/109/
+Корпус: CC BY 4.0 • https://creativecommons.org/licenses/by/4.0/
+Движок сборки: Piper (OHF-Voice) https://github.com/OHF-Voice/piper1-gpl
+Пожалуйста, сохраняйте этот файл рядом с MP3 при переносе.
