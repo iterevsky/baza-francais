@@ -28,18 +28,20 @@ const staticFiles = [
   "audio/which.mp3",
   "audio/yes.mp3",
   "css/base.css",
+  "css/feedback.css",
   "css/integration.css",
   "css/surfaces.css",
   "index.html",
   "js/app.js",
   "js/clock.js",
   "js/content.js",
+  "js/feedback.js",
   "js/lesson.js",
   "js/state.js",
   "js/surfaces.js",
   "manifest.webmanifest"
 ];
-const assetVersion = '4bdda31ab91bc08b';
+const assetVersion = '5f8f3a4b0c4cf83d';
 const root = self.registration.scope;
 const prefix = 'baza-francais:'+root+':';
 const cacheName = prefix+assetVersion;

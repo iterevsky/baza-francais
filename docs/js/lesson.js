@@ -1,4 +1,5 @@
 // БАЗА. FRANÇAIS | 01. Механика пилота. Содержимое и стабильные ID: content.js.
+import {verdict,verdictTitle,focusVerdict} from './feedback.js';
 import {
   appLabels, audioCatalog, contrasts, lessonSteps, listening, minutes, nouns, scenes, wordPreview
 } from './content.js';
@@ -18,7 +19,6 @@ const ai = (id,mode='grammar',label='Разобрать с ИИ') => button('ai'
 const dest = (route,label,style='secondary') => button('go',label,style,`data-route="${route}"`);
 const section = html => `<section class="lesson-block">${html}</section>`;
 const note = html => `<div class="lesson-note">${html}</div>`;
-const status = (kind,title,body) => `<div class="feedback ${kind}" role="status"><strong>${title}</strong><p>${body}</p></div>`;
 function target(id) { const s=scenes[id]; return nouns[s.noun][s.intent]; }
 
 // Keep French letters, accent marks, words, negation and internal punctuation.
@@ -101,31 +101,89 @@ export function evaluateReply(raw, scene) {
   return blank();
 }
 
+// Успешная просьба и показ целевой формы — не одно и то же.
+// Первый экран и итог используют один и тот же сохранённый результат.
 const messages = {
-  model:['good','Фраза подходит','Смысл передан. Использованы и нужный здесь артикль, и «я ищу».'],
-  alternative:['good','Другой способ спросить','По смыслу подходит. Выбор артикля виден, а оборот «я ищу» здесь не проверялся.'],
-  short:['good','Короткая просьба','В этой ситуации можно обойтись короткой просьбой. Полное предложение пока не проверено.'],
-  pointing:['good','Указание понятно','Когда оба видят изображение, можно указать на него словом «эта». Такой ответ решает задачу, но выбор артикля не проверяет.'],
-  nearest:['good','Можно спросить о ближайшем месте','Ближайшее место выделяется по расстоянию. Поэтому здесь уместно la, даже если у тебя не было адреса. Это удачная просьба, но другая конструкция.'],
-  place:['review','В ответе другое место','Проверь название в конце реплики. Оно знакомое, но соответствует другой ситуации.'],
-  unknown:['unclear','Нужна самопроверка','Не могу надёжно проверить эту реплику. Она может подойти. Сравни её смысл с ситуацией, а не только слова с образцом.'],
-  skip:['unclear','Без ответа','Это место можно разобрать по образцу, а позже попробовать без него.'],
-  missing:['review','Не хватает слова','Здесь перед названием места нужен артикль или другое слово, которое его заменяет. Спроси себя: собеседник узнает нужное место?'],
-  gender:['review','Проверь род','Французское название этого места женского рода. Вспомни, какие две формы женского рода мы сравнивали.'],
-  agreement:['review','Проверь глагол','Форма глагола должна подходить к «я». Вспомни, как заканчивается слово после je.'],
-  spelling:['review','Проверь написание','Похоже на опечатку или пропуск знака над буквой. Сравни написание по частям. По неточному совпадению я не буду оценивать всю фразу.'],
-  register:['review','Просьба звучит иначе','«Я хочу» может быть уместно в другом разговоре. Здесь нужно объяснить, что ты ищешь место.'],
-  person:['review','Магазин или человек?','Во французском libraire обозначает человека, который продаёт книги. Нам нужно название самого магазина.'],
-  meaning:['review','Грамматика в порядке, смысл другой',''],
-  empty:['unclear','Попробуй написать фразу','Если пока не получается, можно честно пропустить попытку.']
+  model:['correct','Засчитано','Смысл передан. Подходят и артикль, и оборот «я ищу».'],
+  alternative:['correct','Засчитано: другой способ спросить','По смыслу подходит. Выбор артикля виден, а оборот «я ищу» здесь не проверялся.'],
+  short:['correct','Засчитано: короткая просьба','В этой ситуации короткой просьбы достаточно. Полное предложение пока не проверено.'],
+  pointing:['nuance','Смысл засчитан, артикль не проверен','Вы оба видите изображение. Можно указать на место словом cette («эта»), не выбирая между une и la.'],
+  nearest:['nuance','Смысл засчитан, артикль не проверен','Ближайшее место выделяется по расстоянию. Здесь уместно la даже без заранее выбранного адреса. Это другая конструкция.'],
+  place:['incorrect','Не засчитано: другое место','Проверь название в конце реплики. Оно знакомое, но соответствует другой ситуации.'],
+  unknown:['self','Нужна самопроверка · без оценки','Не могу надёжно проверить эту реплику. Сверь её смысл с ситуацией и сравни форму с образцами урока.'],
+  order:['incorrect','Не засчитано: порядок слов','Если называешь место, сначала скажи «Je cherche», затем поставь артикль перед названием.'],
+  orderArticle:['incorrect','Не засчитано: порядок слов и артикль','Если называешь место, сначала скажи «Je cherche», затем поставь артикль перед названием. Проверь и выбор артикля: собеседник знает, какое место тебе нужно?'],
+  skip:['skip','Пропуск · без оценки','Разбери образец, а позже попробуй сказать это без него.'],
+  missing:['incorrect','Не засчитано: пропущен артикль','Здесь перед названием места нужен артикль или слово, которое его заменяет. Собеседник узнает нужное место?'],
+  gender:['incorrect','Не засчитано: род существительного','Французское название этого места женского рода. Вспомни, какие две формы женского рода мы сравнивали.'],
+  agreement:['incorrect','Не засчитано: форма глагола','Форма глагола должна подходить к «я». Вспомни, как заканчивается слово после je.'],
+  spelling:['nuance','Без зачёта: проверь написание','Возможно, это опечатка или пропуск знака над буквой. Сравни написание по частям. Всю фразу по такому совпадению не оцениваю.'],
+  register:['nuance','Без зачёта: просьба звучит иначе','«Я хочу» может быть уместно в другом разговоре. Здесь нужно объяснить, что ты ищешь место.'],
+  person:['incorrect','Не засчитано: человек вместо магазина','Libraire обозначает человека, который продаёт книги. Нам нужно название самого магазина.'],
+  meaning:['nuance','Не засчитано: смысл изменился',''],
+  empty:['skip','Без оценки: нет слов','Напиши реплику или пропусти попытку.']
 };
-function feedback(result) {
-  const key = Object.hasOwn(messages,result?.kind) ? result.kind : 'unknown';
-  const [css,title,body]=messages[key];
-  const nuance = result?.intent==='known'
-    ? 'Фраза звучит так, словно собеседник уже может узнать нужное место. А есть ли у вас общий ориентир?'
-    : 'Теперь собеседник может предложить одно из подходящих мест. Решит ли это твою задачу?';
-  return status(css,title,key==='meaning'?nuance:body);
+const trainingNote='Это тренировочный ответ, не самостоятельный зачёт.';
+const assistedTitles={
+  model:'Верно', alternative:'Верно: другой способ спросить', short:'Верно: короткая просьба',
+  pointing:'Смысл передан, артикль не проверен', nearest:'Смысл передан, артикль не проверен'
+};
+// Узкая подсказка только для знакомых четырёхсловных реплик. Не меняет
+// сохранённую попытку и не объявляет ошибкой «Je la cherche.» или новые обороты.
+function feedbackKind(a,id) {
+  const key=Object.hasOwn(messages,a?.kind)?a.kind:'unknown';
+  if (key!=='unknown'||a?.goal!=null||!Object.hasOwn(scenes,id)) return key;
+  const part=normaliseTurn(a.text).match(/^je (la|une) cherche (pharmacie|boulangerie|librairie)$/u);
+  if (!part) return key;
+  const [,article,word]=part, scene=scenes[id];
+  return word===nouns[scene.noun].word && article!==contrasts[scene.intent].article?'orderArticle':'order';
+}
+export function replyResult(a,count=1,hint=false,id) {
+  const key=feedbackKind(a,id);
+  const [tone,title,text]=messages[key];
+  const qualifier=a?.help&&key!=='skip' ? (count>1?'повторная попытка':hint?'с подсказкой':'с опорой') : '';
+  const state=qualifier&&tone==='correct'?'nuance':tone;
+  const note=key!=='meaning'?text:'Грамматика в порядке. '+(a.intent==='known'
+    ? 'Собеседник должен узнать нужное место. А есть ли у вас общий ориентир?'
+    : 'Теперь собеседник может предложить одно из подходящих мест. Решит ли это твою задачу?');
+  if (qualifier && a.goal && Object.hasOwn(assistedTitles,key))
+    return {state,title:assistedTitles[key],qualifier,note:trainingNote+' '+note,assisted:tone==='correct'};
+  return {state,title,qualifier,note};
+}
+function savedReply(l,id) {
+  const item=l.answers[id];
+  return replyResult(item.last,item.count,!!l.seen['hint-'+id],id);
+}
+
+const misspelledVerbs=[...typos].filter(t=>t.startsWith('je ')).map(t=>t.slice(3));
+function replyFeedback(l,id,showModel) {
+  const item=l.answers[id], a=item.last;
+  const sample=audioCatalog[target(id)];
+  const names=Object.values(nouns).map(n=>n.word);
+  const articles=['une','la'];
+  const marks={
+    model:articles, alternative:articles, short:articles, pointing:['cette'], nearest:['plus','proche'],
+    meaning:articles, order:articles, orderArticle:articles, gender:['le','un'], agreement:['cherches','cherchez'],
+    person:['libraire'],place:names, register:['veux'],
+    spelling:[...nouns[scenes[id].noun].typos,...misspelledVerbs,'ou']
+  };
+  const kind=feedbackKind(a,id);
+  const ownMarks=Object.hasOwn(marks,kind)?marks[kind]:[];
+  const changedName=a.kind==='person'||a.kind==='place'||(a.kind==='spelling'&&
+    nouns[scenes[id].noun].typos.some(t=>normaliseTurn(a.text).endsWith(' '+t)));
+  const verbError=a.kind==='agreement'||a.kind==='register'||(a.kind==='spelling'&&normaliseTurn(a.text).startsWith('je '));
+  const modelMarks=changedName?names:verbError?['cherche']:articles;
+  const duplicate=a.kind==='model'&&a.text.trim().toLowerCase()===sample.fr.toLowerCase();
+  return verdict({...savedReply(l,id),answer:a.text,
+    answerLabel:id==='diagnostic'?'Твой ответ до объяснения':'Твой ответ',
+    model:showModel&&!duplicate?sample.fr:null,marks:ownMarks,modelMarks});
+}
+
+// Только подтверждение предыдущего действия, без оценки и утечки ключа.
+function receipt(previous,when) {
+  if (!previous) return '';
+  const saved=previous.kind==='skip'?'Пропуск отмечен.':'Попытка сохранена.';
+  return `<p class="receipt"><span aria-hidden="true">…</span> ${saved} Разбор ${when}.</p>`;
 }
 
 function initLesson(s) {
@@ -191,19 +249,32 @@ function earTask(ctx,l,id) {
       : '';
   const audioItems=ex.clips.map((clip,i)=>audioTurn(ctx,l,id,clip,ex.clips.length>1?`Реплика ${i+1}`:'')).join('');
   const question=nav(...ex.options.map(([key,label])=>button('heard',label,key==='skip'?'quiet':'secondary',`data-value="${key}" data-id="${id}"`)));
-  return pageHead(l,id==='delayedEar',ex.title,ex.intro)+audioItems+explanation+
+  const saved=answered?'':id==='place'?receipt(l.answers.diagnostic?.first,'в конце урока'):
+    id==='delayedEar'?receipt(l.answers.tomorrow?.first,'после аудио'):'';
+  return saved+pageHead(l,id==='delayedEar',ex.title,ex.intro)+audioItems+explanation+
     (answered?earFeedback(ctx,l,id)+nav(button('next-ear',id==='place'?'Услышать разницу':'Разобрать фразы'))
       : question+`<p class="hint">Если нужна расшифровка, её можно открыть. Тогда отметим опору на текст.</p>`);
+}
+export function earResult(a) {
+  if (!a || a.kind==='skip') return {state:'skip',title:'Пропуск · без оценки'};
+  const unverified=a.source==='unverified';
+  const qualifier=unverified?'без полного прослушивания':a.source==='transcript'?'с расшифровкой':
+    a.help?'с подсказкой':'на слух';
+  return {
+    state:a.goal?(unverified||a.help?'nuance':'correct'):'incorrect',
+    title:a.goal?(unverified?'Ответ совпал':'Верно'):'Ответ не совпал',qualifier,
+    assisted:a.goal&&a.help&&!unverified
+  };
 }
 function earFeedback(ctx,l,id) {
   const a=l.answers[id]?.first;
   if (!a) return '';
-  const ex=listening[id], chosen=ex.options.find(([key])=>key===a.text)?.[1]??'Нет ответа';
-  const title=a.kind==='skip'?'Без оценки':a.source==='unverified'?'Аудио не дослушано':a.goal===true?'Смысл совпал':id==='detail'?'Сравни ещё раз':'Проверим по тексту';
-  const via=a.source==='transcript'?'С расшифровкой':a.source==='audio'?(a.help?'На слух с опорой':'На слух'):'Без подтверждённого прослушивания';
-  return section(`<p class="meta">${via} · ${ctx.esc(chosen)}</p>`+
-    status(a.kind==='skip'||a.source==='unverified'?'unclear':a.goal===true?'good':'review',title,ex.why)+
-    (id==='place'?[]:ex.clips).map(key=>`<p class="lesson-phrase" lang="fr">${audioCatalog[key].fr}</p>`).join(''));
+  const ex=listening[id], choice=key=>ex.options.find(row=>row[0]===key)?.[1];
+  const extra=a.kind!=='skip'&&a.source==='unverified'?'Как ответ на слух не засчитываем. ':
+    a.help&&a.goal?trainingNote+' ':'';
+  return section(verdict({...earResult(a),lang:'ru',answer:a.kind==='skip'?null:choice(a.text),
+    model:a.goal?null:choice(ex.correct),note:extra+ex.why})+
+    (id==='place'?[]:ex.clips).map(key=>`<p class="lesson-phrase" lang="fr">${audioCatalog[key].fr.replace(/\b(une|la)\b/g,'<strong>$1</strong>')}</p>`).join(''));
 }
 
 function phonetic(ctx,l) {
@@ -233,7 +304,11 @@ function rule(ctx,l) {
   const prediction=section(`<h2>Проверь догадку</h2>
     <p>Портье молча отметил аптеку и протянул тебе карту. До этого вы не произнесли ни слова. Можно ли сразу сказать ${fr('la pharmacie')}?</p>`+
     (predict
-      ? status(predict.goal?'good':'review',predict.goal?'Да, отметки достаточно':'Важна общая подсказка','Необязательно сначала назвать аптеку вслух. Вы оба видели, какую он отметил.')+
+      ? verdict({state:predict.goal?'nuance':'incorrect',assisted:!!predict.goal,
+          title:predict.goal?'Верно с опорой':'Не засчитано: отметки достаточно',
+          lang:'ru',answer:predict.text==='yes'?'Да, оба видим отметку':'Нет, сначала надо назвать',
+          model:predict.goal?null:'Да, оба видим отметку',
+          note:'Необязательно сначала назвать аптеку вслух. Вы оба видели, какую он отметил.'})+
         nav(button('next','Попробовать самому'),ai('rule'))
       : nav(button('predict','Да, оба видим отметку','secondary','data-value="yes"'),button('predict','Нет, сначала надо назвать','secondary','data-value="no"'))));
   return pageHead(l,false,'Что изменится от одного слова?',appLabels.hook)
@@ -254,11 +329,8 @@ function preview(ctx,l) {
     +nav(button('ready','Закрыть слова и проверить себя'));
 }
 function model(ctx,id) {
-  const slot=target(id), audio=audioCatalog[slot];
-  return `<div class="lesson-control"><p class="eyebrow">Один из вариантов</p><p class="lesson-phrase" lang="fr">${audio.fr}</p><p>${audio.ru}</p>${ctx.audio(slot,{transcript:false})}</div>`;
-}
-function ownReply(ctx,result,label='Твой ответ') {
-  return result?.text ? `<p class="lesson-note"><span class="meta">${label}: </span><span lang="fr">${ctx.esc(result.text)}</span></p>`:'';
+  const slot=target(id);
+  return `<div class="lesson-control"><p>${audioCatalog[slot].ru}</p>${ctx.audio(slot,{transcript:false})}</div>`;
 }
 function branch(ctx,l) {
   const a=l.answers.talk?.last, chosen=l.pick.intent;
@@ -270,20 +342,21 @@ function branch(ctx,l) {
   const key=(reliable?a.intent:chosen)==='known'?'which':'near';
   const turn=audioCatalog[key];
   return note(`<p class="eyebrow">Сотрудник · возможный ответ</p>
+      ${reliable?'':'<p class="meta">Это реакция на твоё пояснение, не оценка французского.</p>'}
       <p class="lesson-phrase" lang="fr">${turn.fr}</p><p>${turn.ru}</p>${ctx.audio(key,{transcript:false})}
       <p>${key==='which'?'Ты оставил сотруднику вопрос: о какой аптеке речь? Если адрес неважен, уточни свою просьбу.':'Он готов подсказать дорогу и предлагает показать её на карте. Если согласен, скажи вслух «Да, спасибо».'}</p>
       ${key==='near'?strip(l,'thanks','Сравнить с ответом гостя',`<p lang="fr">Oui, merci.</p>${ctx.audio('yes',{transcript:false})}`):''}
-      ${reliable?'':'<p class="meta">Ветка выбрана по твоему объяснению, не по оценке французского.</p>'}`);
+      `);
 }
 function exercise(ctx,l,id) {
   const s=scenes[id], item=l.answers[id], talk=id==='talk';
   const last=item?.last, finished=canFinish(item)||l.seen['model-'+id];
-  const answer=last?ownReply(ctx,last)+(talk?branch(ctx,l):'')+feedback(last):'';
+  const answer=last?replyFeedback(l,id,finished)+(finished?model(ctx,id):'')+(talk?branch(ctx,l):''):'';
   const help=strip(l,'hint-'+id,'Нужна подсказка?',`<p>${appLabels.question}</p>
       <p>Начни с ${fr('Je cherche…')} («Я ищу…»). Выбери артикль и назови место: ${fr(nouns[s.noun].word)}.</p>`);
   const label=finished?'':talk?(last?'Уточнить просьбу':'Обратиться к сотруднику'):(last?'Проверить ещё раз':'Проверить фразу');
   const after=finished
-    ? model(ctx,id)+nav(button('next',talk?'Перейти к двум ситуациям':'Начать диалог'),ai(id,talk?'dialogue':'grammar'))
+    ? nav(button('next',talk?'Перейти к двум ситуациям':'Начать диалог'),ai(id,talk?'dialogue':'grammar'))
     : field(ctx,l,id,label,last?'Показать образец':'Пока не знаю')+help
       +nav(dest('grammar','Вернуться к объяснению','quiet'),ai(id,talk?'dialogue':'grammar'));
   return pageHead(l,false,s.title,s.task)+answer+after;
@@ -293,7 +366,7 @@ function transfer(ctx,l,id) {
   const s=scenes[id], later=id==='tomorrow', second=id==='transferB';
   const title=(later?'':second?'2 из 2. ':'1 из 2. ')+s.title;
   const used = later?l.delayed.aid:l.aid;
-  return pageHead(l,later,title,s.task)
+  return (second?receipt(l.answers.transferA?.first,'после второй ситуации'):'')+pageHead(l,later,title,s.task)
     +field(ctx,l,id,second?'Разобрать обе ситуации':later?'Сохранить и послушать':'Сохранить и перейти ко второй','Оставить без ответа')
     +`<p class="hint">${later?'После своей реплики ты услышишь новую просьбу.':'Сначала обе попытки, затем разбор. Можно ответить своими словами.'}</p>`
     +`<p class="meta">${used?'Отметим, что ты заходил в другие учебные материалы.':'При возврате к материалам отметим, что у тебя была опора.'}</p>`
@@ -307,58 +380,47 @@ function reviewOne(ctx,l,id) {
     transferB:'Книгу можно купить в разных местах. Прохожий волен предложить один из магазинов.',
     tomorrow:'Друг уже знает точку выдачи, даже если ещё ни разу не произнёс её название.'
   };
-  return section(`<h2>${s.title}</h2><p>${s.task}</p>`+ownReply(ctx,a)+feedback(a)
+  return section(`<h2>${s.title}</h2><p>${s.task}</p>`+replyFeedback(l,id,true)
     +`<p>${explain[id]}</p>`+model(ctx,id)
-    +`<p class="meta">${a.help?'С опорой на материалы':a.kind==='skip'?'Нет попытки':'Без открытой подсказки в задании'}</p>`
     +nav(ai(id,'review')));
 }
-function listeningSummary(l,key) {
-  const a=l.answers[key]?.first;
-  if(!a || a.kind==='skip') return 'Задание пропущено.';
-  const how = a.source==='transcript'?'с расшифровкой':a.source==='audio'?
-    (a.help?'на слух после подсказки':'на слух без расшифровки'):'без полного воспроизведения';
-  return (a.goal?'Ответ совпал':'Ответ не совпал')+' · '+how+'.';
-}
-function proof(l,id) {
-  const a=l.answers[id]?.last;
-  if(!a || a.kind==='skip')return 'Нет ответа.';
-  if(a.goal==null)return 'Нужна самопроверка. Автоматического зачёта нет.';
-  if(!a.goal)return a.kind==='place'?'Названо другое место.':a.kind==='person'?'Речь о человеке, а не о месте.':'Изменился смысл просьбы.';
-  if(!a.article)return 'Смысл передан, выбор между двумя артиклями не проверен.';
-  const how = independent(l,id) ? 'без подсказки в задании' : 'с опорой или после исправления';
-  return (a.frame?'Фраза с артиклем':'Артикль в другой конструкции')+' · '+how+'.';
+function resultsList(l,items) {
+  return `<dl class="lesson-evidence">${items.map(([title,id])=>{
+    const item=l.answers[id], a=item?.last;
+    const outcome=Object.hasOwn(listening,id)?earResult(a):a?savedReply(l,id):{state:'skip',title:'Нет ответа'};
+    return `<dt><strong>${title}</strong></dt><dd>${verdictTitle(outcome,true)}</dd>`;
+  }).join('')}</dl>`;
 }
 function summary(ctx,l) {
   const first=l.answers.diagnostic?.first;
   const date=ctx.today?.()??localDay();
   const due=l.dueDate && date>=l.dueDate;
   const label=l.delayed.completedAt?'Проверка пройдена':due?'Проверка уже открыта':'Новая проверка · '+dateLabel(l.dueDate);
-  const report =
-    [['Слово на слух',listeningSummary(l,'place')],['Разница реплик',listeningSummary(l,'detail')],
-      ['Просьба о булочной',proof(l,'practice')],['Диалог',proof(l,'talk')],
-      ['Встреча с автором',proof(l,'transferA')],['В дорогу',proof(l,'transferB')]];
+  const report=resultsList(l,[['Встреча с автором','transferA'],['В дорогу','transferB']]);
+  const earlier=resultsList(l,[['Слово на слух','place'],['Разница реплик','detail'],
+    ['Просьба о булочной','practice'],['Диалог','talk']]);
   const conclusion = ['transferA','transferB'].every(k=>independent(l,k)&&l.answers[k]?.last?.article)
     ? 'Обе новые ситуации получились без открытой подсказки. Теперь проверь, сохранится ли различие после перерыва.'
     : 'Сравни два ответа: понял ли собеседник, о каком месте речь? Вариант, которого проверка не знает, ошибкой не считается.';
-  const initial = !first?.text ? '<p>Ты начал без ответа. Сравнить этот результат с исходным пока нельзя.</p>'
-    : ownReply(ctx,first,'До объяснения')+feedback(first)+
+  const initial = !first?.text ? verdict({state:'skip',title:'Первая попытка без ответа',
+      model:audioCatalog[target('diagnostic')].fr,modelMarks:['une'],note:'Сравнить этот результат с исходным пока нельзя.'})
+    : replyFeedback(l,'diagnostic',true)+
       `<p>${first.goal?'Смысл получился ещё до занятия. Это не доказывает, что ему научил урок.':'Сверь первую формулировку с просьбой у стойки.'}</p>`;
-  return pageHead(l,false,'Что получилось?',conclusion)
-    +`<dl class="lesson-evidence">${report.map(([k,v])=>`<dt><strong>${k}</strong></dt><dd>${v}</dd>`).join('')}</dl>
-      <p class="meta">Это проверка понимания и письменных реплик. Произношение и уровень языка мы не измеряли.</p>`
+  return pageHead(l,false,'Что получилось?')+report+`<p>${conclusion}</p>`
+    +reviewOne(ctx,l,'transferA')+reviewOne(ctx,l,'transferB')
+    +`<h2>Раньше в уроке</h2>`+earlier
+    +`<p class="meta">Это проверка понимания и письменных реплик. Произношение и уровень языка мы не измеряли.</p>`
     +strip(l,'diagnosticReport','Сравнить с первой попыткой',initial+model(ctx,'diagnostic'))
     +section(`<h2>${label}</h2><p>${l.delayed.completedAt?'Можно посмотреть разбор или перейти к практике.':'Сначала открой задание без повторения. В нём одна новая просьба и одно аудио.'}</p>`+
       nav(due||l.delayed.completedAt?dest('delayed',l.delayed.completedAt?'Посмотреть разбор':'Начать проверку','primary'):dest('home','На главную','primary'),
         dest('route','Маршрут')))
-    +reviewOne(ctx,l,'transferA')+reviewOne(ctx,l,'transferB')
     +section(`<h2>Вне урока</h2><p>По дороге представь, что впервые попал в этот район. Попроси прохожего подсказать аптеку. Потом представь, что вы оба смотрите на одну отмеченную точку. Как изменится просьба? Произнеси обе вслух.</p>`+
       nav(dest('review','К повторению'),dest('grammar','К объяснению','quiet')));
 }
 function delayedView(ctx,l) {
   if(l.delayed.completedAt) {
     return pageHead(l,true,'После перерыва',l.delayed.aid?'Ты заходил в учебные материалы до конца проверки. Учти это при сравнении с первым днём.':'Можно сравнить результат с первым днём.')
-      +`<p class="lesson-evidence"><strong>Своя просьба.</strong> ${proof(l,'tomorrow')}</p>
-        <p class="lesson-evidence"><strong>Ответ собеседнику.</strong> ${listeningSummary(l,'delayedEar')}</p>`
+      +resultsList(l,[['Своя просьба','tomorrow'],['Ответ собеседнику','delayedEar']])
       +reviewOne(ctx,l,'tomorrow')
       +section(`<h2>За стойкой</h2>${earFeedback(ctx,l,'delayedEar')}${ctx.audio('dayAfter')}${nav(ai('delayedEar','review'))}`)
       +nav(dest('review','К повторению','primary'),dest('lesson','Итог урока'));
@@ -443,9 +505,15 @@ export function renderLesson(root,ctx,{delayed=false}={}) {
     ctx.refresh();
     const next=root.querySelector(focus)??root.querySelector('h1');
     if(next) {
+      if(focusVerdict(next))return;
       if(!next.matches('button,textarea'))next.tabIndex=-1;
       next.focus({preventScroll:true});
-      if(focus==='h1')window.scrollTo(0,0);
+      if(focus==='h1'){
+        window.scrollTo(0,0);
+        const notice=root.querySelector('.receipt,.lesson-evidence');
+        const region=document.getElementById('announce');
+        if(notice&&region)region.textContent=notice.innerText;
+      }
       else next.scrollIntoView({block:'nearest'});
     }
   }
@@ -454,6 +522,10 @@ export function renderLesson(root,ctx,{delayed=false}={}) {
     let previous=area.value;
     area.addEventListener('input',()=>{
       const value=area.value.slice(0,400), baseline=previous;
+      const warning=page.querySelector('[data-warning]');
+      if(warning?.hasAttribute('data-empty')){
+        warning.textContent='';warning.removeAttribute('data-empty');
+      }
       previous=value;
       let clash=false;
       update(current=>{
@@ -519,7 +591,9 @@ export function renderLesson(root,ctx,{delayed=false}={}) {
         return;
       }
       if(act==='reply' && !currentValue.trim()) {
-        warn('Напиши реплику или выбери пропуск под полем.');
+        warn('Без оценки. Напиши реплику или выбери пропуск под полем.');
+        const warning=page.querySelector('[data-warning]');
+        if(warning){warning.className='receipt';warning.dataset.empty='';}
         area?.focus();return;
       }
       await update(current=>{
@@ -542,11 +616,11 @@ export function renderLesson(root,ctx,{delayed=false}={}) {
             }
             if(act==='skip' && current.answers[fieldId]) current.seen['model-'+fieldId]=true;
             else writeReply(current,fieldId,currentValue,act==='skip');
-            if(fieldId==='practice'||fieldId==='talk')focus='.lesson-note, .feedback';
+            if(fieldId==='practice'||fieldId==='talk')focus='.verdict';
             break;
           case 'heard':
             writeListening(current,id,value);
-            if(id!=='delayedEar')focus='.feedback';
+            if(id!=='delayedEar')focus='.verdict';
             break;
           case 'next-ear':
             if(l.seen.nextEar && current.answers.detail) current.step=2;
@@ -559,7 +633,7 @@ export function renderLesson(root,ctx,{delayed=false}={}) {
             break;
           case 'predict':
             if(!current.answers.prediction)record(current,'prediction',value,graded('reason',value==='yes',null,null,null),'guided',true);
-            focus='.feedback';break;
+            focus='.verdict';break;
           case 'ready':
             current.seen.words=true;break;
           case 'intent':

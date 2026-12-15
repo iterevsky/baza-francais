@@ -23,4 +23,4 @@ const digest=createHash('sha256').update(template);
 for(const f of files){const v=await readFile(new URL(f,docs));digest.update(f+'\0').update(v);}
 const version=digest.digest('hex').slice(0,16);
 await writeFile(new URL('sw.js',docs),template.replace('__ASSETS__',JSON.stringify(files,null,2)).replace('__DIGEST__',version));
-console.log('0.1.0 · '+files.length+' offline assets · '+Object.keys(audioCatalog).length+' audios · '+version);
+console.log('0.1.1 · '+files.length+' offline assets · '+Object.keys(audioCatalog).length+' audios · '+version);

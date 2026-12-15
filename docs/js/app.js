@@ -29,7 +29,7 @@ function applyTheme(){
 }
 function chrome(){
   header.innerHTML=`<div class="top-inner">
-  <a class="brand" href="#/"><strong>БАЗА<span>.</span></strong> <span lang="fr">FRANÇAIS</span></a><span class="edition">Пилот 0.1.0</span>
+  <a class="brand" href="#/"><strong>БАЗА<span>.</span></strong> <span lang="fr">FRANÇAIS</span></a><span class="edition">Пилот 0.1.1</span>
   <nav class="topnav" aria-label="Главные разделы">${routeLink('route','',routes.route)}${routeLink('vocab','',routes.vocab)}${routeLink('blitz','',routes.blitz)}</nav>
   <button class="nav-toggle secondary" aria-expanded="${menuOpen}" aria-controls="main-nav">Разделы <span aria-hidden="true">⌄</span></button>
   <nav id="main-nav" class="nav-panel" aria-label="Все разделы" ${menuOpen?'':'hidden'}>${listMenu.map(r=>routeLink(r)).join('')}<button class="quiet menu-timer" data-clock-pause>Пауза счётчика</button></nav>
@@ -40,7 +40,7 @@ function chrome(){
   document.querySelector('#main-nav').addEventListener('click',e=>{
     if(e.target.closest('a')){menuOpen=false;document.getElementById('main-nav').hidden=true;header.querySelector('.nav-toggle').setAttribute('aria-expanded','false');}
   });
-  footer.innerHTML=`<div><span class="foot-mark">БАЗА.</span> Пилот для русскоязычных • 0.1.0</div><div><span id="offline-status">${esc(offlineStatus)}</span> · ${routeLink('settings','','Данные и настройки')}</div>`;
+  footer.innerHTML=`<div><span class="foot-mark">БАЗА.</span> Пилот для русскоязычных • 0.1.1</div><div><span id="offline-status">${esc(offlineStatus)}</span> · ${routeLink('settings','','Данные и настройки')}</div>`;
 }
 function dashboard(title='Учебное время'){
   return `<section class="panel dashboard" aria-label="Статистика времени"><div class="dashboard-top"><div><p class="eyebrow">Сегодня</p><h2>${title}</h2></div><button class="quiet" data-clock-pause>Пауза</button></div><div id="time-visual"></div><p class="meta" id="clock-label"></p><noscript>Для учёта времени нужен JavaScript.</noscript></section>`;
@@ -200,6 +200,7 @@ function go(route){
 }
 function render({focus=false}={}){
   if(!store)return;
+  announce.textContent='';
   applyTheme();
   document.title='БАЗА. FRANÇAIS · '+routes[activeRoute];
   chrome();

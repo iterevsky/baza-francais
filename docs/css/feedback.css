@@ -1,0 +1,109 @@
+/* Один словарь значений для урока и практики. Бирюза остаётся у действий
+   и учебного образца. Значок и формулировка работают и без цвета. */
+[data-result="correct"]   { --result-ink: var(--success); }
+[data-result="incorrect"] { --result-ink: var(--danger); }
+[data-result="nuance"]    { --result-ink: var(--warning); }
+[data-result="self"], [data-result="skip"] { --result-ink: var(--muted); }
+.verdict.feedback {
+  --tone: var(--result-ink);
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: .66rem;
+  border-inline-start: .27rem solid var(--tone);
+  background: var(--paper);
+  background: color-mix(in srgb, var(--tone) 5%, var(--paper));
+  padding: .95rem clamp(12px,1.6vw,20px);
+  scroll-margin-block-start: .85rem;
+}
+.verdict:is([data-result="self"],[data-result="skip"]) { border-inline-start-style: dashed; }
+.verdict > *, .verdict p { margin: 0; }
+.verdict-title, .verdict-stamp {
+  display: flex;
+  align-items: baseline;
+  column-gap: .52em;
+  color: var(--result-ink);
+  font-weight: 750;
+  line-height: 1.34;
+  text-wrap: pretty;
+}
+.verdict-title { font-size: clamp(1.09rem,1.75vw,1.32rem); }
+.verdict-title:focus-visible { outline-color: currentColor; border-radius: .16rem; }
+.verdict-icon {
+  display: inline-grid;
+  place-items: center;
+  align-self: flex-start;
+  flex: none;
+  inline-size: 1.42em;
+  block-size: 1.42em;
+  border: .095em solid currentColor;
+  border-radius: 50%;
+  line-height: 1;
+  font-size: .94em;
+  font-weight: 800;
+}
+.verdict-help { font-size: .9em; font-weight: 600; }
+.verdict .answer-label {
+  color: var(--muted);
+  font-weight: 650;
+  font-size: .87rem;
+  line-height: 1.4;
+}
+.verdict .answer-text {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  unicode-bidi: plaintext;
+}
+.verdict .answer-text[lang="fr"] {
+  font-size: clamp(1.15rem,2.12vw,1.52rem);
+  line-height: 1.38;
+}
+.verdict .answer-change {
+  color: var(--tone);
+  font-weight: 750;
+  text-decoration: underline dotted;
+  text-decoration-thickness: .095em;
+  text-underline-offset: .16em;
+  text-decoration-skip-ink: none;
+}
+.verdict .answer-model .answer-change {
+  color: var(--accent);
+  text-decoration-style: solid;
+}
+.verdict-note { line-height: 1.48; }
+.verdict-note:not(:nth-child(2)) { border-block-start: 1px solid var(--line); padding-block-start: .62rem; }
+.verdict + .actions, .verdict + .lesson-control { margin-block-start: .9rem; }
+.sx-flow > .verdict + .actions { margin-block-start: 0; }
+.sx-recap > .verdict { margin-block-start: .6rem; }
+.receipt { color: var(--muted); font-size: .91rem; font-weight: 600; line-height: 1.4; }
+.lesson-evidence {
+  background: var(--surface);
+  border-color: var(--control);
+}
+.lesson-evidence dt { color: var(--ink); }
+.lesson-evidence .verdict-stamp { margin-block-start: .32rem; }
+.lesson-evidence dd + dt { border-top: 1px solid var(--line); padding-block-start: .85rem; }
+.lesson .verdict + .lesson-note { margin-block-start: 1rem; }
+.lesson [data-warning]:not(:empty), .sx-page #sx-ask[data-warn] { color: var(--muted); font-weight: 650; }
+@container (width < 23rem) {
+  .verdict.feedback { padding: .72rem 10px; gap: .56rem; }
+  .verdict .answer-text[lang="fr"] { font-size: 1.1rem; }
+}
+@container (width < 16rem) {
+  .verdict-title,.verdict-stamp { display: block; font-size: 1rem; }
+  .verdict-icon { display: inline; border: none; font-size: 1em; }
+  .verdict.feedback { padding-inline: 8px; }
+  .verdict .answer-text[lang="fr"] { font-size: 1rem; }
+}
+@media (forced-colors: active) {
+  .verdict.feedback { border-color: CanvasText; }
+  .verdict-title:focus-visible { outline-color: Highlight; }
+}
+@media print {
+  .verdict.feedback { background: white; border-color: black; }
+  .verdict .answer-change { color: black; }
+}
+
+.sx-score[data-result] { color: var(--result-ink); }
+#sx-ask:empty { display: none; }

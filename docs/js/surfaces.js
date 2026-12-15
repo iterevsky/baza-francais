@@ -1,6 +1,7 @@
 /* Пилот 01. Дополнительная практика обособлена от основной траектории.
    Здесь используется только явный список учебных реплик, а не весь каталог аудио.
    Ни игра, ни самооценка не обновляют оценку основного урока. */
+import {verdict,verdictTitle,focusVerdict} from './feedback.js';
 import { vocab, audioCatalog, practiceAudio, lessonSteps } from './content.js';
 
 const WORDS = new Map(vocab.map(word => [word.id, word]));
@@ -179,9 +180,6 @@ const heading = (name,kicker='Дополнительная практика') =>
   `<header class="page-head sx-head"><div><p class="eyebrow">${kicker}</p><h1>${name}</h1></div>
      ${go('lesson','К уроку','quiet')}</header>`;
 const focusLine = (text, className='') => `<h2 data-sx-step tabindex="-1" class="${className}">${text}</h2>`;
-const note = (title,body,more='') =>
-  `<div class="sx-note" role="status" tabindex="-1" data-sx-feedback><strong>${title}</strong>
-    <p>${body}</p>${more}</div>`;
 function frPhrase(text, esc) {
   const html=esc(text).replace(/\b(une|la)\b/giu,'<span class="sx-article">$1</span>');
   return `<p class="sx-fr" lang="fr">${html}</p>`;
@@ -351,12 +349,14 @@ function vocabPage({ctx,p,on,save,ask}) {
     remember(pr,q.id,'seen',ok);
   }));
   on('next-word',()=>save(pr=>{if(same(pr.recognize,session)&&result)pr.recognize.index++;}));
+  const picked=WORDS.get(result?.chosen);
+  const nounMark=item=>places[item?.id]?[1]:[];
   return title+`<section class="panel sx-flow"><p class="eyebrow">По ситуации · ${counter(session.index,session.list.length)}</p>
    ${focusLine(cue)}
    ${result?
-     note(result.ok?'Подходит':'Здесь пригодится другое выражение',
-       (result.ok?'':'Твой выбор: <span lang="fr">'+esc(WORDS.get(result.chosen)?.fr)+'</span><br>Здесь: ')+
-       '<b lang="fr">'+esc(word.fr)+'</b> · '+esc(word.ru),wordBlock(ctx,word,p.cards?.[word.id]))+
+     verdict({state:result.ok?'correct':'incorrect',title:result.ok?'Засчитано':places[q.id]?'Не засчитано: другое место':'Не засчитано: другое выражение',
+       answer:picked?.fr,model:result.ok?null:word.fr,marks:nounMark(picked),modelMarks:nounMark(word),
+       note:(result.ok?'Значение: ':'Здесь нужно: ')+word.ru+(/[.?!…]$/u.test(word.ru)?'':'.')})+wordBlock(ctx,word,p.cards?.[word.id])+
        '<div class="actions">'+action(session.index+1<session.list.length?'Дальше':'Подвести итог','next-word','primary')+promptBtn()+'</div>':
       '<div class="sx-options">'+q.choices.map(id=>action('<span lang="fr">'+esc(WORDS.get(id).fr)+'</span>','select-word','secondary',id)).join('')+'</div>'}
    <div class="actions">${action('К списку слов','words','quiet')}</div>
@@ -377,6 +377,31 @@ function phonetics(ctx) {
 }
 function listeningRound() {
   return begin(shuffle(earScenes).map(([id])=>({id,places:shuffle(['pharmacy','bakery']),forms:shuffle(['une','la'])})));
+}
+// Промежуточный результат сообщает только о месте. До второго ответа
+// не выводим ни правильный артикль, ни образец фразы.
+function listeningVerdict(session,target,result,info) {
+  const place=result?.noun??session.place;
+  const placeOK=place===target.noun;
+  const help=result?.help??session.help;
+  const qualifier=help?'с расшифровкой':'на слух';
+  if (!result) return verdict({
+    state:placeOK?(help?'nuance':'correct'):'incorrect',
+    title:placeOK?'Место определено верно':'Место не угадано',qualifier,assisted:placeOK&&help,
+    answer:places[place],model:placeOK?null:places[target.noun],modelLabel:'На записи',lang:'ru',
+    note:'Теперь послушай слово перед названием места.'
+  });
+  const meaningOK=result.article===target.article;
+  const title=result.ok?'Обе детали верны':placeOK?'Не засчитано: смысл артикля':
+    meaningOK?'Не засчитано: место':'Не засчитано: место и смысл';
+  const note=(result.ok?'':placeOK?'Место выбрано верно. ':meaningOK?'Смысл артикля ты уловил. ':'')+
+    info.ru+(help?' Ответ с текстом не входит в итог без подсказок.':'');
+  return verdict({
+    state:result.ok?(help?'nuance':'correct'):placeOK?'nuance':'incorrect',
+    title,qualifier,assisted:result.ok&&help,answer:places[place]+'. '+earMeanings[result.article]+'.',
+    model:info.fr,modelLabel:'На записи',lang:'ru',modelLang:'fr',
+    modelMarks:result.ok?[2]:[...(!placeOK?[3]:[]),...(!meaningOK?[2]:[])],note
+  });
 }
 function listeningPage({ctx,p,on,save,ask,after,write,host}) {
   const valid=sessionOK(p.listening,q=>q && Object.hasOwn(ears,q.id) &&
@@ -400,7 +425,7 @@ function listeningPage({ctx,p,on,save,ask,after,write,host}) {
   const step2=!!s.place;
   const info=audioCatalog[id];
   const ready=!!(s.played||s.help);
-  const status=(played,help)=>help?'Текст открыт: учитываем как работу с опорой.':
+  const status=(played,help)=>help?'Ты открывал текст. Отметим работу с опорой.':
     played?'Теперь выбери ответ. Можно прослушать ещё раз.':'Дослушай реплику или открой её текст для работы с опорой.';
   function checkedSession(pr) {
     if (!valid && (!pr.listening || pr.listening.token===p.listening?.token)) pr.listening=s;
@@ -441,7 +466,7 @@ function listeningPage({ctx,p,on,save,ask,after,write,host}) {
     } else if (q.place===s.place && item.forms.includes(choice)) {
       q.history.push({id,noun:q.place,article:choice,ok:q.place===target.noun && choice===target.article,help:!!q.help});
     }
-  },step2?'[data-sx-feedback]':'[data-sx-step]'));
+  },'[data-sx-feedback]'));
   on('ear-next',()=>save(pr=>{
     const q=checkedSession(pr);
     if (!q||!result) return;
@@ -454,14 +479,11 @@ function listeningPage({ctx,p,on,save,ask,after,write,host}) {
     action((step2?earMeanings:places)[value],'ear-choice','secondary',value,ready?'':'disabled')).join('');
   return title+`<section class="panel sx-flow">
     <p class="eyebrow">Реплика ${counter(s.index,s.list.length)} · ${step2?'Деталь':'Смысл'}</p>
+    ${step2&&!result?listeningVerdict(s,target,null,info):''}
     ${focusLine(result?'Сверься с репликой':step2?'Как говорящий представляет место?':'Что ищет человек?')}
-    ${step2 && !result?`<p>${s.place===target.noun?'Верно.':'Здесь ищут '+places[target.noun].toLowerCase()+'.'} Теперь послушай слово перед названием.</p>`:''}
+    ${result?listeningVerdict(s,target,result,info):''}
     <div data-sx-audio>${ctx.audio(id,{transcript:!result})}</div>
-    ${result?note(result.ok?(result.help?'Верно с опорой':'Обе детали верны'):'Вот что прозвучало',
-       'Что искали: '+places[target.noun].toLowerCase()+'. '+earMeanings[target.article]+'.',
-       frPhrase(info.fr,esc)+'<p>'+esc(info.ru)+'</p>'+
-       (result.ok?'':'<p>Твой выбор: '+esc(places[result.noun])+' · '+esc(earMeanings[result.article])+'.</p>')+
-       (result.help?'<p class="meta">Для ответа использовался текст.</p>':''))+
+    ${result?
        '<div class="actions">'+action(s.index+1<s.list.length?'Следующая реплика':'Итог','ear-next','primary')+promptBtn('pronunciation')+'</div>':
        `<p class="meta" id="sx-ear-mode" role="status">${status(s.played,s.help)}</p><div class="sx-options">${choices}</div>`}
     </section>${phonetics(ctx)}`;
@@ -516,6 +538,41 @@ export function makeReview(p) {
   const list=pending.length||fresh.length?[...pending,...fresh]:shuffle(ids);
   return begin(list.map(id=>({id,round:number(cards[id]?.rounds),retry:false})));
 }
+export function recallVerdict(q,result,{firstHint=false}={}) {
+  const task=recallTask(q);
+  const answer=String(result.answer??'');
+  const model=firstHint||result.ok?null:task.target;
+  const detail={answer,model,answerLabel:firstHint?'Первая попытка':'Твой ответ'};
+  if (result.ok) return verdict({...detail,
+    state:result.independent?'correct':'nuance',assisted:!result.independent,
+    title:result.independent?'Засчитано: по памяти':result.retry?'Верно при повторе':'Верно с опорой',
+    note:result.independent?'Форма совпала. Произнеси её и сравни с записью.':
+      'Форма совпала, но это не самостоятельный ответ с первой попытки.'});
+  if (result.kind==='shown') return verdict({...detail,state:'self',
+    title:'Самопроверка: открыт образец',note:'Без оценки. Прочитай вариант и попробуй повторить его, не глядя.'});
+  if (result.kind==='unknown') {
+    // Самосверка остаётся самосверкой. Если это точное выражение с другой
+    // словарной карточки, напомним его значение, не начисляя штраф.
+    const other=task.skill==='spell'&&vocab.find(v=>v.id!==q.id&&norm(v.fr)===norm(answer));
+    return verdict({...detail,state:'self',
+      title:other?'Другое выражение · без оценки':'Нужна самопроверка · без оценки',
+      note:other?'Твой ответ означает «'+other.ru.replace(/\.$/,'')+'». Сверь его с тем, что требовалось назвать.':
+        'Не могу надёжно проверить твою формулировку. Сравни смысл и форму с образцом.'});
+  }
+  if (result.kind==='empty') return verdict({...detail,state:'skip',title:'Без оценки: нет слов',
+    note:'Сравни с образцом. В следующий раз напиши ответ словами.'});
+  const meaning=result.kind==='meaning', spelling=result.kind==='spelling';
+  const possible=task.skill==='spell'&&norm(answer).startsWith('une ');
+  const noSubject=task.skill==='use'&&norm(answer).startsWith('cherche ');
+  const reason=meaning?'смысл изменился':spelling?'написание':
+    possible?'нужна словарная форма':noSubject?'пропущено подлежащее':'артикль';
+  const marks=spelling?['s','il','sil']:noSubject?[]:['la','le','un','une'];
+  return verdict({...detail,state:meaning||possible?'nuance':'incorrect',
+    title:'Не засчитано: '+reason,
+    marks:(!meaning&&task.skill==='use'&&!spelling)?[]:marks,
+    modelMarks:spelling?['s','il']:noSubject?['je']:['la','une'],
+    note:(checkRecall(q,answer).hint||'')+(firstHint?' Исправь ответ и проверь ещё раз.':'')});
+}
 function reviewPage({ctx,p,l,on,save,ask,after,write,host}) {
   const {esc}=ctx, title=heading('Повторение','Слова и фразы · По памяти');
   const s=p.review, valid=sessionOK(s,q=>q && WORDS.has(q.id) && Number.isSafeInteger(q.round) && q.round>=0,ids.length*2);
@@ -541,7 +598,7 @@ function reviewPage({ctx,p,l,on,save,ask,after,write,host}) {
       </section>`;
   }
   const q=current(s), task=recallTask(q), result=s.history[s.index];
-  const hint=s.first?checkRecall(q,s.first).hint:null;
+  const first=s.first?checkRecall(q,s.first):null;
   const inputValue=()=>host.querySelector('#sx-draft')?.value??String(result?.answer??s.draft??'');
   ask(()=>({topic:'Воспроизведение по памяти',mode:'review',construction:task.skill==='use'?'Je cherche + артикль + место':'Выражение из словаря первого урока',
     context:task.cue,task:'Дай мне попробовать ту же речевую задачу в другой ситуации. Обсуди отдельно смысл и оформление.',attempt:inputValue()}));
@@ -549,6 +606,10 @@ function reviewPage({ctx,p,l,on,save,ask,after,write,host}) {
     const input=host.querySelector('#sx-draft');
     input.addEventListener('input',()=>{
       const value=input.value;
+      const warning=host.querySelector('#sx-ask');
+      if (warning.hasAttribute('data-warn')) {
+        warning.textContent='';warning.removeAttribute('data-warn');
+      }
       void write(pr=>{if (same(pr.review,s) && !pr.review.history[s.index]) pr.review.draft=value;});
     });
     host.querySelector('form').addEventListener('submit',e=>{
@@ -559,7 +620,12 @@ function reviewPage({ctx,p,l,on,save,ask,after,write,host}) {
   const check=show=>{
     const value=inputValue().trim(), verdict=checkRecall(q,value);
     const input=host.querySelector('#sx-draft');
-    if (!show && !value) {input?.focus();host.querySelector('#sx-ask').textContent='Введи ответ или открой образец для самосверки.';return;}
+    if (!show && !value) {
+      const warning=host.querySelector('#sx-ask');
+      warning.dataset.warn='';
+      warning.textContent='Без оценки. Введи ответ или открой образец для самосверки.';
+      input?.focus();return;
+    }
     const firstHint=!show && !s.first && !!verdict.hint;
     return save(pr=>{
       const r=pr.review;
@@ -578,7 +644,7 @@ function reviewPage({ctx,p,l,on,save,ask,after,write,host}) {
         r.list.push({...q,retry:true});
       r.history.push({id:q.id,answer:value,first:r.first||value,kind:show?'shown':verdict.kind,
         retry:!!q.retry,independent,ok:exact,assisted:!!(r.first||q.retry||show),skill:task.skill});
-    },firstHint?'#sx-draft':'[data-sx-feedback]');
+    },'[data-sx-feedback]');
   };
   on('check-recall',()=>check(false));
   on('show-recall',()=>check(true));
@@ -587,23 +653,18 @@ function reviewPage({ctx,p,l,on,save,ask,after,write,host}) {
     if (!same(r,s)||!result) return;
     r.index++;r.draft='';r.first='';
   }));
-  const unknown=result?.kind==='unknown';
-  const label=result?.independent?'Точная форма по памяти':result?.ok?'Форма совпала после тренировки':
-    unknown?'Нужна самопроверка':result?.kind==='shown'?'Образец для сверки':'Проверь ещё раз';
   return title+reminder+`<section class="panel sx-flow">
     <p class="eyebrow">${q.retry?'Ещё раз':'По памяти'} · ${counter(s.index,s.list.length)}</p>
     ${focusLine(task.cue)}
     ${result?
-      note(label,unknown?'Я не могу надёжно проверить твою формулировку. Сравни намерение и форму с одним из вариантов. Это не оценка «неверно».':
-        (result.ok?'Верное написание не подтверждает произношение.':checkRecall(q,result.answer).hint||'Сначала прочитай фразу, потом закрой экран и попробуй сказать её вслух.'),
-        (result.answer?'<p>Твой ответ: <span lang="fr">'+esc(result.answer)+'</span></p>':'')+
-        frPhrase(task.target,esc)+ctx.audio(task.audio,{transcript:false}))+
+      recallVerdict(q,result)+ctx.audio(task.audio,{transcript:false})+
        '<div class="actions">'+action(s.index+1<s.list.length?'Дальше':'Подвести итог','recall-next','primary')+promptBtn('review')+'</div>':
-      `<form class="sx-flow">
-       <label for="sx-draft">Твой ответ по-французски</label>
+      `${first?.hint?recallVerdict(q,{...first,answer:s.first},{firstHint:true}):''}
+       <form class="sx-flow">
+       <label for="sx-draft">${first?.hint?'Исправь ответ':'Твой ответ по-французски'}</label>
        <input type="text" id="sx-draft" lang="fr" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200"
           aria-describedby="sx-ask" value="${esc(typeof s.draft==='string'?s.draft:'')}">
-       <p class="meta" role="status" id="sx-ask">${esc(hint||'Вспомни форму из словаря. Можно без точки в конце.')}</p>
+       <p class="meta" role="status" id="sx-ask">${first?.hint?'':'Можно без точки в конце.'}</p>
        <div class="actions">${action('Проверить','check-recall','primary')}${action('Показать образец','show-recall')}${promptBtn('review')}</div>
        </form>`}
     </section>`;
@@ -629,6 +690,57 @@ function gameOK(s,mode) {
     return mode==='edit'||(Array.isArray(item.picked)&&item.picked.length<=4&&item.picked.every(n=>Number.isInteger(n)&&n>=0&&n<5));
   },BATCH)&&s.list.length===BATCH;
 }
+// Рендер одного хода и его повтора после партии общий. Источник балла
+// только history.ok. Пояснения не проверяют ход заново и не меняют счёт.
+export function gameVerdict(mode, index, result) {
+  const task=games[mode].tasks[index];
+  const answer=String(result.answer??'');
+  if (mode==='edit') {
+    const [,source,,model,why]=task;
+    const changedPlace=source.includes('pharmacie') && model.includes('boulangerie');
+    const article=model.split(' ')[2];
+    const detail={answer,model,lang:'ru',modelLang:'fr',modelMarks:changedPlace?['boulangerie']:[article]};
+    const original='<p class="meta">Исходная фраза: <span lang="fr">'+source+'</span></p>';
+    if (result.ok) return original+verdict({...detail,state:'correct',title:'Засчитано',note:why});
+    // Различаем неверную правку и ситуацию, в которой сама фраза возможна.
+    const kept=answer===keep;
+    const missing=answer.startsWith('Убрать ') || (kept && source==='Je cherche pharmacie.');
+    const gender=kept && / (un|le) pharmacie/.test(source);
+    const reason=changedPlace?'название места':missing?'пропущен артикль':
+      gender?'род существительного':'смысл изменился';
+    const note=changedPlace?'В исходной фразе артикль уже подходит. Меняем название: pharmacie значит «аптека», boulangerie значит «пекарня».':
+      missing?'Перед названием места в этой фразе нужен артикль. '+(article==='une'?'Подойдёт одно из мест.':'Вы оба знаете, о каком месте речь.'):
+      gender?why:article==='une'?'Здесь место ещё не выбрано. С la ты ожидал бы, что собеседник его узнает.':
+        'Вы оба понимаете, какое именно место нужно. С une собеседник может предложить другое.';
+    return original+verdict({...detail,state:changedPlace||missing||gender?'incorrect':'nuance',
+      title:'Не засчитано: '+reason,note});
+  }
+
+  const [,article,noun,why]=task;
+  const target=['Je','cherche',article,noun];
+  const model=target.join(' ')+'.';
+  if (result.ok) return verdict({state:'correct',title:'Засчитано',answer,marks:[article],note:why});
+  const picked=answer.replace(/\.$/,'').split(' ');
+  const other=article==='une'?'la':'une';
+  const missing=target.find(w=>w!==article&&!picked.includes(w));
+  if (missing) return verdict({state:'incorrect',title:'Не засчитано: два артикля',
+    answer,model,marks:[other],modelMarks:[missing.toLowerCase()],
+    note:'Вместо '+other+' нужно слово '+missing+'. Оставь перед названием один артикль: '+article+'. '+why});
+  const inOrder=picked[0]==='Je' && picked[1]==='cherche' && picked[3]===noun;
+  if (inOrder) return verdict({state:'nuance',title:'Не засчитано: смысл изменился',
+    answer,model,marks:[other],modelMarks:[article],
+    note:'Фраза построена верно. '+why+' Поэтому нужен артикль '+article+'.'});
+  const wrongArticle=picked.includes(other);
+  const reason=wrongArticle?'порядок слов и артикль':'порядок слов';
+  const moved=target.findIndex((word,i)=>picked[i]!==word);
+  const note=answer==='Je la cherche '+noun+'.'
+    ? 'Je la cherche значит «Я её ищу». Здесь ты называешь место: после cherche ставь '+article+' '+noun+'. '+
+      (article==='une'?'Ты ещё не выбрал конкретное место.':'Вы оба знаете, о каком месте речь.')
+    : 'Начни с Je cherche («я ищу»), затем поставь артикль перед названием места. '+why;
+  return verdict({state:'incorrect',title:'Не засчитано: '+reason,answer,model,note,
+    marks:wrongArticle?[other]:[moved],modelMarks:wrongArticle?[article]:[target.indexOf(picked[moved])]});
+}
+
 function blitzPage({ctx,p,on,save,ask}) {
   const {esc}=ctx;
   const mode=Object.hasOwn(games,p.play)?p.play:null;
@@ -657,15 +769,14 @@ function blitzPage({ctx,p,on,save,ask}) {
   if (finished(s)) {
     const points=score(s);
     return title+`<section class="panel sx-flow"><p class="eyebrow">${game.title} · Конец партии</p>
-       ${focusLine(points>=WIN?'Победа!':'На этот раз поражение')}
-       <p class="sx-score">${points} / ${BATCH}</p>
+       ${focusLine(verdictTitle({state:points>=WIN?'correct':'incorrect',title:points>=WIN?'Победа!':'На этот раз поражение'},true))}
+       <p class="sx-score" data-result="${points>=WIN?'correct':'incorrect'}">${points} / ${BATCH}</p>
        <p>Личный рекорд в этом режиме: ${number(p.best?.[mode])} из ${BATCH}.</p>
        ${points<BATCH?'<details><summary>Разобрать ошибки партии</summary>'+
          s.history.map((answer,i)=>{
            if (answer.ok) return '';
            const task=game.tasks[s.list[i].i];
-           return '<div class="sx-recap"><p>'+esc(task[0])+'</p><p>Твой ответ: '+esc(answer.answer)+'</p>'+
-             frPhrase(mode==='build'?'Je cherche '+task[1]+' '+task[2]+'.':task[3],esc)+'<p>'+esc(task.at(-1))+'</p></div>';
+           return '<div class="sx-recap"><p>'+esc(task[0])+'</p>'+gameVerdict(mode,s.list[i].i,answer)+'</div>';
          }).join('')+'</details>':''}
        <div class="actions">${go('lesson','Вернуться к уроку','primary')}${action('К режимам','modes')}</div>
        </section>`;
@@ -674,7 +785,7 @@ function blitzPage({ctx,p,on,save,ask}) {
   const built=mode==='build', phrase=built?'Je cherche '+task[1]+' '+task[2]+'.':task[3];
   const words=built?q.picked.map(index=>q.order[index]):[];
   const menu=action('К режимам','modes','quiet');
-  const step=`<p class="eyebrow">${game.title} · ${counter(s.index,s.list.length)} · Верно: ${score(s)}</p>`;
+  const step=`<p class="eyebrow">${game.title} · ${counter(s.index,s.list.length)}${s.history.length?' · Верно: '+score(s):''}</p>`;
   const saveTurn=(mutate,focus)=>save(pr=>{
     const active=pr.games?.[mode];
     if (pr.play!==mode || !same(active,s) || active.history.length!==s.history.length) return;
@@ -703,16 +814,13 @@ function blitzPage({ctx,p,on,save,ask}) {
   on('undo',()=>saveTurn((_,item)=>{item.picked.pop();},'[data-sx="take"]:not(:disabled)'));
   on('check-build',()=>answer());
   on('edit',value=>answer(Number(value)));
-  on('game-next',()=>saveTurn(active=>{if(active.history[active.index])active.index++;}));
+  on('game-next',()=>saveTurn(active=>{if(active.history[active.index])active.index++;},'[data-sx-step]'));
   ask(()=>({mode:'grammar',construction:phrase,topic:'Блиц: '+game.title,
     context:task[0],task:built?game.intro:'Проверь, подходит ли фраза: '+task[1],
     attempt:result?.answer}));
   let body;
   if (result) {
-    const syntax=built && !result.ok && !/^Je cherche (une|la) (pharmacie|boulangerie)\.$/u.test(result.answer);
-    const reason=(syntax?'Порядок слов: кто ищет, затем действие, затем артикль и название. ':'')+task.at(-1);
-    body=note(result.ok?'Точно':built&&!syntax?'Смысл изменился':'Разберём этот ход',esc(reason),
-       (result.ok?'':'<p>Твой ответ: '+esc(result.answer)+'</p>')+frPhrase(phrase,esc))+
+    body=gameVerdict(mode,q.i,result)+
        '<div class="actions">'+action(s.index+1===BATCH?'Итог партии':'Следующий ход','game-next','primary')+promptBtn('grammar')+'</div>';
   } else if (built) {
     body=`<p class="meta">${game.intro}</p>
@@ -769,8 +877,8 @@ export function renderSurface(root,ctx,route) {
         search.dispatchEvent(new Event('input'));
       }
       const target=(focus && root.querySelector(focus)) ||
-        root.querySelector('[data-sx-feedback],[data-sx-step],.sx-head h1');
-      if (!target)return;
+        root.querySelector('[data-sx-feedback]') || root.querySelector('[data-sx-step]') || root.querySelector('.sx-head h1');
+      if (!target||focusVerdict(target))return;
       if (!target.matches('input,button,a,[tabindex]'))target.tabIndex=-1;
       target.focus({preventScroll:true});
       const rect=target.getBoundingClientRect();
