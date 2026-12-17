@@ -1,4 +1,5 @@
 // БАЗА. FRANÇAIS | 01. Механика пилота. Содержимое и стабильные ID: content.js.
+import {dayPlan} from './day-content.js';
 import {verdict,verdictTitle,focusVerdict} from './feedback.js';
 import {
   appLabels, audioCatalog, contrasts, lessonSteps, listening, minutes, nouns, scenes, wordPreview
@@ -391,6 +392,11 @@ function resultsList(l,items) {
     return `<dt><strong>${title}</strong></dt><dd>${verdictTitle(outcome,true)}</dd>`;
   }).join('')}</dl>`;
 }
+function continueDay(ctx) {
+  const plan=dayPlan(ctx.state(),ctx.today?.()??localDay());
+  return '<div class="day-handoff"><p class="eyebrow">Занятие дня · 0'+plan.day+'</p><p>'+ctx.esc(plan.detail)+'</p>'+
+    nav(dest(plan.resume??plan.route,plan.action,'primary'))+'</div>';
+}
 function summary(ctx,l) {
   const first=l.answers.diagnostic?.first;
   const date=ctx.today?.()??localDay();
@@ -406,13 +412,13 @@ function summary(ctx,l) {
       model:audioCatalog[target('diagnostic')].fr,modelMarks:['une'],note:'Сравнить этот результат с исходным пока нельзя.'})
     : replyFeedback(l,'diagnostic',true)+
       `<p>${first.goal?'Смысл получился ещё до занятия. Это не доказывает, что ему научил урок.':'Сверь первую формулировку с просьбой у стойки.'}</p>`;
-  return pageHead(l,false,'Что получилось?')+report+`<p>${conclusion}</p>`
+  return pageHead(l,false,'Что получилось?')+report+continueDay(ctx)+`<p>${conclusion}</p>`
     +reviewOne(ctx,l,'transferA')+reviewOne(ctx,l,'transferB')
     +`<h2>Раньше в уроке</h2>`+earlier
     +`<p class="meta">Это проверка понимания и письменных реплик. Произношение и уровень языка мы не измеряли.</p>`
     +strip(l,'diagnosticReport','Сравнить с первой попыткой',initial+model(ctx,'diagnostic'))
     +section(`<h2>${label}</h2><p>${l.delayed.completedAt?'Можно посмотреть разбор или перейти к практике.':'Сначала открой задание без повторения. В нём одна новая просьба и одно аудио.'}</p>`+
-      nav(due||l.delayed.completedAt?dest('delayed',l.delayed.completedAt?'Посмотреть разбор':'Начать проверку','primary'):dest('home','На главную','primary'),
+      nav(l.delayed.completedAt?dest('delayed','Посмотреть разбор'):dest('home','На главную'),
         dest('route','Маршрут')))
     +section(`<h2>Вне урока</h2><p>По дороге представь, что впервые попал в этот район. Попроси прохожего подсказать аптеку. Потом представь, что вы оба смотрите на одну отмеченную точку. Как изменится просьба? Произнеси обе вслух.</p>`+
       nav(dest('review','К повторению'),dest('grammar','К объяснению','quiet')));
@@ -421,9 +427,9 @@ function delayedView(ctx,l) {
   if(l.delayed.completedAt) {
     return pageHead(l,true,'После перерыва',l.delayed.aid?'Ты заходил в учебные материалы до конца проверки. Учти это при сравнении с первым днём.':'Можно сравнить результат с первым днём.')
       +resultsList(l,[['Своя просьба','tomorrow'],['Ответ собеседнику','delayedEar']])
-      +reviewOne(ctx,l,'tomorrow')
+      +continueDay(ctx)+reviewOne(ctx,l,'tomorrow')
       +section(`<h2>За стойкой</h2>${earFeedback(ctx,l,'delayedEar')}${ctx.audio('dayAfter')}${nav(ai('delayedEar','review'))}`)
-      +nav(dest('review','К повторению','primary'),dest('lesson','Итог урока'));
+      +nav(dest('review','К повторению'),dest('lesson','Итог урока'));
   }
   if(!l.completedAt || !l.dueDate || (ctx.today?.()??localDay())<l.dueDate) {
     const info=l.completedAt ? 'Проверка откроется '+dateLabel(l.dueDate)+' по местному календарю. Начни с неё до повторения.' : 'Сначала заверши основной урок. На следующий день здесь появится новая задача.';

@@ -1,7 +1,7 @@
 from pathlib import Path
 import hashlib, sys, zipfile
 project=Path(__file__).resolve().parents[1]
-out=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else project.parent/'baza-francais-v0.1.0.zip'
+out=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else project.parent/'baza-francais-v0.2.0.zip'
 roots=['docs','notes','scripts','tests']
 top=['README.md','CHANGELOG.md','package.json','package-lock.json','.gitignore']
 files=[project/x for x in top]

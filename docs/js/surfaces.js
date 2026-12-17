@@ -1,6 +1,7 @@
 /* Пилот 01. Дополнительная практика обособлена от основной траектории.
    Здесь используется только явный список учебных реплик, а не весь каталог аудио.
    Ни игра, ни самооценка не обновляют оценку основного урока. */
+import {dayPlan,dayStep,plannedMinutes} from './day-content.js';
 import {verdict,verdictTitle,focusVerdict} from './feedback.js';
 import { vocab, audioCatalog, practiceAudio, lessonSteps } from './content.js';
 
@@ -200,27 +201,33 @@ function bindSearch(host) {
     host.querySelector('#sx-empty').hidden=rows.some(([row])=>!row.hidden);
   });
 }
-function routePage({l,p}) {
+function routePage({l,p,ctx}) {
   const pos=Math.min(number(l.step),lessonSteps.length-1);
   const done=!!l.completedAt, delayed=!!l.delayed?.completedAt, due=dueToday(l);
-  const started=pos>0||Object.keys(l.drafts??{}).length>0||Object.keys(l.answers??{}).length>0;
-  const next=done?(due?'Проверка без подсказок':delayed?'Урок и проверка завершены':'Урок завершён'):lessonSteps[pos];
+  const state={lesson:l,practice:p}, plan=dayPlan(state,dateKey());
+  const streetDone=dayStep(state,'street').finished, deskDone=dayStep(state,'desk').finished;
   const stages=lessonSteps.map((name,i)=>{
     const complete=done || i<pos, now=!done && i===pos;
     return `<li ${now?'aria-current="step"':''}><span class="sx-index">${String(i+1).padStart(2,'0')}</span>
       <span>${name}</span><span class="sx-stage">${complete?'Пройдено':now?'Сейчас':'Впереди'}</span></li>`;
   }).join('');
-  return heading('Маршрут','Урок 01 · около 20 минут')+`<section class="panel sx-flow">
-     <p class="eyebrow">Какую аптеку вы ищете?</p>
-     <h2>${next}</h2>
-     <p>${due?'До повторения проверь, что вспоминается самостоятельно.':done?
-       (delayed?'Для закрепления можно вернуться к словам и фразам.':'Следующая проверка откроется '+readableDate(l.dueDate)+'.'):
-       'Научись дать понять, нужна ли тебе одна из аптек или вполне определённая. Подсказки постепенно исчезнут.'}</p>
-     <div class="actions">${due?go('delayed','Пройти проверку','primary'):done?
-       go('review','К повторению','primary'):go('lesson',started?'Продолжить урок':'Начать урок','primary')}</div>
-     </section><section class="panel sx-flow"><h2>Шаги урока</h2><ol class="sx-route">${stages}
-      <li ${due?'aria-current="step"':''}><span class="sx-index">+ 1</span><span>На следующий день</span>
-      <span class="sx-stage">${delayed?'Пройдено':due?'Сейчас':done?readableDate(l.dueDate):'После урока'}</span></li></ol></section>
+  const branch = (id,label,available,finished) => '<li '+(plan.name===id&&!plan.summary?'aria-current="step"':'')+
+    '><span class="sx-index">+</span><span>'+label+' · около '+plannedMinutes(id)+' мин</span><span class="sx-stage">'+
+    (finished?'Пройдено':plan.name===id?'Сейчас':available)+'</span></li>';
+  return heading('Маршрут','Два занятия · A1')+`<section class="panel sx-flow">
+     <p class="eyebrow">Занятие дня · 0${plan.day}</p>
+     <h2>${ctx.esc(plan.title)}</h2><p>${ctx.esc(plan.detail)}</p>
+     <div class="actions">${go(plan.resume??plan.route,plan.action,'primary')}</div>
+     </section><section class="panel sx-flow"><h2>01 · В гостинице и на улице</h2>
+     <p class="meta">Семь шагов урока займут около 20 минут. Затем выйдешь с картой в квартал.</p>
+     <ol class="sx-route">${stages}
+     ${branch('street','Прогулка по кварталу',due?'После проверки':'После урока',streetDone)}</ol>
+     <h2>02 · За стойкой</h2><ol class="sx-route">
+      <li ${due?'aria-current="step"':''}><span class="sx-index">01</span><span>Проверка после перерыва</span>
+      <span class="sx-stage">${delayed?'Пройдено':due?'Сейчас':done?readableDate(l.dueDate):'На следующий день'}</span></li>
+     ${branch('desk','Помоги гостям','После проверки и прогулки',deskDone)}</ol>
+     ${done&&!due?'<div class="actions">'+go('lesson','Итог урока')+(delayed?go('delayed','Итог проверки'):'')+(streetDone?go('walk-summary','Итог прогулки'):'')+'</div>':''}
+     </section>
      <nav class="sx-flow" aria-label="Дополнительно"><h2>Отдельно от урока</h2>
      <div class="actions">${go('vocab','Словарь')}${go('grammar','Грамматика')}${go('listening','Аудирование')}
      ${go('review','Повторение'+(reviewCount({practice:p})?' · '+reviewCount({practice:p}):''))}${go('blitz','БАЗА. БЛИЦ')}</div>

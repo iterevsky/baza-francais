@@ -1,0 +1,80 @@
+/* На вопросе нет цветов «верно / ошибка». Акцент до ответа у действия,
+   после — у слова, изменившего смысл. Состояния из feedback.css. */
+.day {
+  max-inline-size: 46rem;
+  margin-inline: auto;
+  container: day / inline-size;
+}
+.day > * + *, .day-review > * + *, .day-total > * + * { margin-block-start: 1rem; }
+.day .eyebrow, .day-handoff .eyebrow { color: var(--accent); font-weight: 750; }
+.day h1 { margin-block-start: .45rem; font-size: clamp(1.65rem, 4vw, 2.6rem); }
+.day progress {
+  display: block; width: 100%; height: .42rem; border: none;
+  color: var(--accent); background: var(--track);
+  accent-color: var(--accent); border-radius: .25rem;
+}
+.day progress::-webkit-progress-bar { background: var(--track); border-radius: .25rem; }
+.day progress::-webkit-progress-value { background: var(--accent); border-radius: .25rem; }
+.day progress::-moz-progress-bar { background: var(--accent); border-radius: .25rem; }
+.day figure { display: grid; gap: .45rem; align-items: center; }
+.day figure img { inline-size: 100%; block-size: auto; max-inline-size: 27rem; border-radius: .6rem; }
+.day figcaption { color: var(--muted); font-size: .94rem; }
+.day-context { font-size: 1.1rem; }
+.day .day-question { font: 650 1.07rem/1.45 var(--sans); letter-spacing: 0; text-wrap: pretty; margin-block-start: 1rem; }
+.day label[for="day-answer"] { display: block; font-weight: 600; }
+.day #day-answer { width: 100%; margin-block-start: .45rem; font-size: 1.17rem; }
+.day :is(button,.primary,.secondary,.quiet) { min-block-size: 48px; }
+.day :is(.actions,.day-tiles,.day-edit,.day-build,footer) { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.day footer { padding-top: .8rem; border-top: 1px solid var(--line); justify-content: space-between; }
+.day .day-toggle { color: var(--ink); background: var(--surface); border: 1px dashed var(--control); padding: .21rem .47rem; font: inherit; }
+.day .day-toggle:focus-visible, .day .day-toggle:hover { text-decoration: underline; }
+.day .day-edit { display: block; line-height: 2.25; }
+.day .day-tiles { margin-top: .8rem; }
+.day .day-build { min-block-size: 3.4rem; padding: .7rem; border-block: 1.5px dashed var(--control); color: var(--muted); }
+.day .day-build > span { color: var(--ink); }
+.day :is(.day-speech,.day-edit,.answer-text[lang="fr"],.day-build span,.day-read p[lang="fr"]) { font-size: clamp(1.2rem, 2vw, 1.45rem); }
+.day .day-choices { display: grid; gap: .62rem; }
+.day .day-choices button { width: 100%; justify-content: flex-start; text-align: start; color: var(--ink); padding: .68rem .85rem; }
+.day .day-choices button[lang="fr"] { font-weight: 550; font-size: 1.24rem; }
+.day .day-listen { border: none; margin: .65rem 0 0; padding: 0; }
+.day .day-listen[disabled] button { opacity: 1; color: var(--muted); background: var(--surface); border-color: var(--line); }
+.day .day-ribbon, .day-read, .day-handoff { background: var(--accent-soft); padding: .8rem 1rem; border-radius: var(--radius); }
+.day-ribbon { color: var(--accent); font-size: .97rem; }
+.day-handoff .actions { margin-top: .75rem; }
+.day .day-sample { border-top: 1px solid var(--line); padding-block-start: .72rem; }
+.day-sample .answer-label { font-size: .88rem; color: var(--muted); }
+.day .day-sample .answer-change, .day .verdict .answer-model .answer-change {
+  color: var(--accent); background: var(--accent-soft);
+  text-decoration: underline solid; text-underline-offset: .12em;
+}
+.day .verdict[data-result="correct"] .answer-change { text-decoration-style: solid; }
+.day .answer-text, .day-speech { overflow-wrap: anywhere; }
+.day .day-stamp { color: var(--warning); font-weight: 700; }
+.day .day-stamp[data-pass="true"] { color: var(--success); }
+.day details summary { min-block-size: 48px; padding-block: .6rem; }
+.day details details { padding-inline: 0; }
+.day [data-daily-alert] { color: var(--danger); font-weight: 650; }
+@container day (min-width: 35rem) {
+  .day figure { grid-template-columns: 1fr minmax(10rem, 13rem); gap: 1.3rem; }
+}
+@container day (max-width: 24rem) {
+  .day .actions > :is(button,a) { inline-size: 100%; }
+  .day .day-choices button { padding-inline: .68rem; }
+  .day :is(.day-ribbon,.day-read) { padding: .65rem; }
+}
+@media (forced-colors: active) {
+  .day progress { outline: 1px solid CanvasText; }
+}
+.day-pair .verdict-stamp { margin-block-start: .25rem; }
+.day-pair li + li { margin-block-start: .75rem; }
+.day .verdict .answer-text[lang="fr"] { text-wrap: balance; }
+@container day (max-width: 20rem) {
+  .day .verdict .answer-text[lang="fr"] { font-size: 1.1rem; }
+}
+@container day (max-width: 16rem) {
+  .day h1 { font-size: 1.22rem; }
+  .day .day-tiles button { padding-inline: .22rem; }
+  .day :is(.day-stamp,.day-choices button[lang="ru"]) { font-size: .92rem; }
+  .day .actions > :is(button,a), .day footer a { padding-inline: .27rem; hyphens: auto; }
+  .day .day-toggle { padding-inline: .22em; margin-block: .1rem; }
+}

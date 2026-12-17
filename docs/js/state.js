@@ -1,6 +1,8 @@
 // One IDB record = one atomic change across lesson, exercises, settings and time.
 // Only the portable payload is backed up. Revision, import generation and the
 // overlapping-interval fence belong to the current installation, never to a file.
+import {validBook} from './book.js';
+import {programs as dayPrograms,dayStep} from './day-content.js';
 const FORMAT = 'baza-francais';
 const VERSION = 1;
 const DB = 'baza-francais:progress:v1:' + new URL('../', import.meta.url).pathname;
@@ -66,6 +68,63 @@ function check(data) {
   return data;
 }
 
+// Accept a 0.1.x export without daily data. For 0.2 verify stable exercise IDs,
+// the sequential prefix and input types, not a client-provided score or markup.
+function validDaily(daily){
+  if(!object(daily)||daily.v!==1||!object(daily.runs))return false;
+  const text=x=>typeof x==='string'&&x.length<=280;
+  const flag=x=>typeof x==='boolean';
+  const only=(o,keys)=>Object.keys(o).every(k=>keys.includes(k));
+  const allowed=(task,value)=>{
+    if(!text(value))return false;
+    if(task.type==='choice')return task.options.includes(value);
+    if(task.type==='edit')return task.toggle.reduce((all,words)=>
+      all.flatMap(line=>words.map(w=>line.replace(words[0],w))),[task.initial]).includes(value);
+    if(task.type==='build'){
+      const bits=value.split(' ');
+      return bits.length>0&&task.tiles.some(w=>value.includes(w))&&bits.every(w=>task.tiles.some(part=>part.split(' ').includes(w)));
+    }
+    return task.type==='write'&&value.trim()!=='';
+  };
+  if(!only(daily,['v','runs']))return false;
+  for(const [name,run] of Object.entries(daily.runs)){
+    if(!Object.hasOwn(dayPrograms,name)||!object(run)||!object(run.answers)||
+      !only(run,['answers','draft','retry','first','read','heard','aid']))return false;
+    const {tasks}=dayPrograms[name];
+    if(!only(run.answers,tasks.map(t=>t.id)))return false;
+    let next;
+    for(const task of tasks){
+      const a=run.answers[task.id];
+      if(a===undefined){next??=task;continue;}
+      if(next||!object(a)||!only(a,['kind','text','done','heard','read','aid','retry','first'])||
+        !['done','heard','read','aid','retry'].every(k=>flag(a[k]))||
+        !text(a.text)||a.retry&&(!text(a.first)||task.blind||task.type==='say')||
+        !a.retry&&a.first!==undefined||!task.listen&&(a.heard||a.read)||
+        a.aid&&!task.blind)return false;
+      if(a.kind==='skip'){if(a.text)return false;}
+      else if(task.type==='say'){if(a.kind!=='say'||a.text)return false;}
+      else if(a.kind!==(task.type==='choice'?'pick':'answer')||!allowed(task,a.text)||
+        task.listen&&!a.heard&&!a.read)return false;
+      if(!a.done){
+        if(task.blind&&task!==tasks.at(-1)||!only(run,['answers']))return false;
+        next=task;
+      }
+    }
+    if(!next&&!only(run,['answers']))return false;
+    for(const k of ['read','heard','retry','aid'])if(k in run&&!flag(run[k]))return false;
+    if((run.heard||run.read)&&!next?.listen||run.aid&&!next?.blind)return false;
+    if(run.retry?(!text(run.first)||next?.blind||next?.type==='say'):run.first!==undefined)return false;
+    if(run.draft!==undefined){
+      if(!text(run.draft))return false;
+      if(next?.type==='build'){
+        const ids=run.draft?run.draft.split('|'):[];
+        if(new Set(ids).size!==ids.length||ids.some(id=>!/^\d+$/.test(id)||String(+id)!==id||+id>=next.tiles.length))return false;
+      }else if(next?.type!=='write'&&!(next?.type==='edit'&&allowed(next,run.draft)))return false;
+    }
+  }
+  return true;
+}
+
 // Check the containers used by the pilot before a file can replace the lesson.
 // Optional fields are absent in a fresh installation or in unfinished tasks.
 function checkLearningData({lesson: l, practice: p}) {
@@ -92,6 +151,8 @@ function checkLearningData({lesson: l, practice: p}) {
     (x.intent == null || text(x.intent));
   optional(l, 'answers', mapOf(a => object(a) && count(a.count) && a.count > 0 &&
     attempt(a.first) && attempt(a.last)));
+  optional(p, 'book', validBook);
+  optional(p, 'daily', validDaily);
   optional(p, 'grammarKnown', flag);
   optional(p, 'wordPanel', x => x === 'list' || x === 'quiz');
   optional(p, 'cards', mapOf(object));
@@ -156,6 +217,17 @@ export function applySlice(record, {section, end, duration}, wallNow) {
 // A page can be reloaded between an input event and the IDB commit.
 // Only rescue an uncommitted edit of the same task in the same import generation.
 export function recoverDraft(row, draft) {
+  if(object(draft)&&draft.scope==='daily'){
+    if(draft.generation!==row.generation||!Object.hasOwn(dayPrograms,draft.name)||
+      ![draft.value,draft.baseline,draft.first].every(x=>typeof x==='string'&&x.length<=280))return false;
+    const {run,task}=dayStep(row.data,draft.name);
+    if(task?.type!=='write'||task.id!==draft.id||run.answers[task.id]||!!run.retry!==draft.retry)return false;
+    const current=run.draft??'';
+    if(current===draft.value||(current!==draft.baseline&&current!==draft.first))return false;
+    const day=row.data.practice.daily??={v:1,runs:{}};
+    (day.runs[draft.name]??={answers:{}}).draft=draft.value;
+    return true;
+  }
   if (!object(draft) || draft.generation !== row.generation ||
       !['diagnostic','practice','talk','transferA','transferB','tomorrow'].includes(draft.id) ||
       ![draft.value, draft.baseline, draft.first].every(s => typeof s === 'string' && s.length <= 400))

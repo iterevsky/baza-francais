@@ -1,13 +1,13 @@
 {
   "name": "baza-francais",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.3.0",
   "type": "module",
   "engines": {"node": ">=20"},
   "scripts": {
     "start":"node scripts/serve.mjs",
     "build":"node scripts/build.mjs",
-    "test":"node --test tests/*.test.mjs",
+    "test":"node --test",
     "check":"npm run build && npm test"
   }
 }
