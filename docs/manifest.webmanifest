@@ -1,16 +1,32 @@
 {
-  "id": "/baza-francais/",
   "name": "БАЗА. FRANÇAIS",
   "short_name": "БАЗА. FR",
   "lang": "ru",
-  "description": "Французский с нуля для взрослых носителей русского. Книга, 0.3.0.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fffdf8",
-  "theme_color": "#fffdf8",
+  "background_color": "#f7f4ed",
+  "theme_color": "#f7f4ed",
   "icons": [
-    {"src": "./art/icon-192.png", "sizes": "192x192", "type":"image/png", "purpose": "any"},
-    {"src": "./art/icon-512.png", "sizes": "512x512", "type":"image/png", "purpose": "any maskable"}
-  ]
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "/baza-francais/",
+  "description": "Академический интерактивный учебный пилот S01–S03 · v2.0.0-alpha.6"
 }
