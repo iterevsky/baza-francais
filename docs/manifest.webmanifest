@@ -5,8 +5,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f7f4ed",
-  "theme_color": "#f7f4ed",
+  "background_color": "#ffffff",
+  "theme_color": "#172e50",
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -28,5 +28,5 @@
     }
   ],
   "id": "/baza-francais/",
-  "description": "Академический интерактивный учебный пилот S01–S03 · v2.0.0-alpha.6"
+  "description": "С нуля до первых предложений · Глава I · N01–N04"
 }
