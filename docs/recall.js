@@ -97,6 +97,11 @@ skill23('52b','Услышать местоимение и артикль',
  ['Il lit le livre.','Elle lit un livre.','Il lit un livre.','Elle lit le livre.'].map(w=>dictation23(w,(w.startsWith('Il')?'В начале /il/. ':'В начале /ɛl/. ')+(w.includes(' un ')?'Дальше слышен носовой гласный перед livre.':'Перед livre слышен /lə/.'))))
 // Старая история страницы остаётся в plan. В редакции 2.3 сроки относятся к конкретным умениям.
 function load23(v,out){
+ out.own24={}
+ for(const n of [72,92,112]){
+  const r=v.own24?.[n]
+  if(r&&typeof r.text==='string')out.own24[n]={text:r.text.slice(0,150),checked:r.checked===true}
+ }
  out.work23={};out.pairRetry=v.pairRetry===true
  for(const k of ['mimi','vowels','gesture','pitch','nasal','lips','subject'])if(v.work23?.[k]===true)out.work23[k]=true
  out.schedule23={}
@@ -107,7 +112,7 @@ function load23(v,out){
   }
  }
  out.errors23={}
- for(let i=1;i<=9;i++){const e=v.errors23?.[i];if(e&&Number.isInteger(e.n)&&e.n>0&&e.n<=52&&typeof e.value==='string')out.errors23[i]={n:e.n,value:e.value.slice(0,190)}}
+ for(let i=1;i<=21;i++){const e=v.errors23?.[i];if(e&&Number.isInteger(e.n)&&e.n>0&&e.n<=last24&&typeof e.value==='string')out.errors23[i]={n:e.n,value:e.value.slice(0,190)}}
  if(!out.origin&&Array.isArray(v.pair23)&&v.pair23.length===2&&v.pair23.every(s=>typeof s==='string'&&/^(Mila|Lila) (parle|lit)\.$/.test(s) )&&v.pair23[0][0]!==v.pair23[1][0]&&v.pair23[0].slice(1)===v.pair23[1].slice(1)&&out.text.free?.trim().replace(/\s+/g,' ').replace(/ \./g,'.')===v.pair23[1])out.pair23=v.pair23
  out.story23=typeof v.story23==='string'?v.story23.slice(0,190):''
  out.script23={}
@@ -195,6 +200,7 @@ function resume23(){
 }
 function matches23(t,s,n){
  const v=normII(s),a=normII(t.ans)
+ if(n>52&&!t.opts)return accept24(t,v,a)
  if(!t.opts&&!t.lower&&/^[a-z]/.test(a))return v===a||v===a[0].toUpperCase()+a.slice(1)
  return v===a
 }
@@ -353,8 +359,8 @@ function finishII(){
  board(scriptInput23('ownII'))+board(scriptInput23('story23')+'<div id="second23" '+(!state.script23.story23?.done?'hidden':'')+'>'+scriptInput23('switch23')+'</div>')+
  '<details><summary>Проверка понимания · по желанию</summary><div>'+meaning23()+'</div></details>'+
  '<h2>Что осталось повторить</h2><div id="summary23">'+summary23()+'</div>'+
- sections.map(([n,t])=>'<details><summary>'+t+'</summary>'+summary(unit(n))+'</details>').join('')+
- '<p>Вы дошли до конца второй главы. На следующем занятии начните с повторения. Попробуйте прочитать новое слово, записать фразу на слух и объяснить выбор артикля.</p>'
+ sections.filter(([n])=>n<=52).map(([n,t])=>'<details><summary>'+t+'</summary>'+summary(unit(n))+'</details>').join('')+
+ '<p>Вы дошли до конца второй главы. Перед следующей главой можно сделать перерыв. Сначала попробуйте объяснить, как сказать «она говорит» и «ты говоришь». Впереди — «я говорю».</p>'
 }
 
 function oldRound23(){

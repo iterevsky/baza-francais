@@ -16,9 +16,15 @@ for(const [tag,data] of Object.entries(AUDIO_III)){
  if(Object.hasOwn(recordings,tag))continue
  recordings[tag]=clips.length;clips.push(data)
 }
+for(const [tag,data] of Object.entries(AUDIO_IV)){
+ recordings[tag]=clips.length;clips.push(data)
+}
+for(const [k,tag] of Object.entries(SAME_IV))recordings[k]=recordings[tag]
 const audioTag=new Audio()
 let playing=null,offset=0,job=0,gap,repeatMode=false
 function tracks(t){
+if(Object.hasOwn(recordings,t))return [t]
+if(t.startsWith('list24:'))return t.slice(7).split('|')
 const messages=t.split(/\.\s+/).map((s,i,a)=>i<a.length-1?s+'.':s)
 if(messages.length>1&&messages.every(w=>Object.hasOwn(recordings,w)))return messages
 if(t==='Lila lit. Mila parle.')return ['Lila lit.','Mila parle.'];if(t==='abcAll')return [...alphabet]
@@ -30,6 +36,7 @@ if(t==='Lila parle. Mila lit.')return ['Lila parle.','Mila lit.']
 return [({'là':'la','pa':'pas','parles':'parle'})[t]||t]
 }
 function halt(){
+if(playing)paused24(playing)
 job++;clearTimeout(gap)
 audioTag.onended=audioTag.onerror=audioTag.ontimeupdate=null;audioTag.pause()
 if(playing)playing.classList.remove('sounding');if($('move')&&document.querySelectorAll('.maprow [aria-pressed=true]').length===3)selectPart(segment)
@@ -86,13 +93,13 @@ if(screen!==n)return
 state.heard[n]=true;save();$('ear').textContent='Можно ответить.';$('listentry').hidden=false
 });if(playing)$('ear').textContent='Слушайте…'}
 const aud=(s,t)=>`<button type="button" class="audio" onclick="play('${s}',this)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg>${t}</button>`
-const audioInfo='<p>Звук встроен в книгу. Кнопка 1× переключает темп на 0,8×. Режим «2 раза» даёт паузу перед повтором. Голос синтетический. Для заданий на слух записаны отдельные дубли тем же голосом. Если пример звучит неясно, пропустите задание. Проверка преподавателем фонетики ещё предстоит.</p><small>Французский голос · Piper fr_FR-siwis-medium, rhasspy/piper-voices. Основа — The SIWIS French Speech Synthesis Database, University of Edinburgh, J. Yamagishi, P.-E. Honnet, P. Garner, A. Lazaridis. Корпус CC BY 4.0 · doi.org/10.7488/ds/1705. Примеры синтезированы для книги, обработаны и выровнены по уровню. Для сравнения двух фраз специально обработана интонация вопросов. Изолированный /m/ выделен из начала ma и удлинён.</small>'
+const audioInfo='<p>Звук встроен в книгу. Кнопка 1× переключает темп на 0,8×. Режим «2 раза» даёт паузу перед повтором. Голос синтетический. В заданиях на слух подпись скрыта. В некоторых упражнениях один и тот же голос звучит в разных дублях. Если пример звучит неясно, пропустите задание. Проверка преподавателем фонетики ещё предстоит.</p><small>Французский голос · Piper fr_FR-siwis-medium, rhasspy/piper-voices. Основа — The SIWIS French Speech Synthesis Database, University of Edinburgh, J. Yamagishi, P.-E. Honnet, P. Garner, A. Lazaridis. Корпус CC BY 4.0 · doi.org/10.7488/ds/1705. Примеры синтезированы для книги, обработаны и выровнены по уровню. В вопросах интонация обработана дополнительно. Изолированный /m/ выделен из начала ma и удлинён.</small>'
 function nextBtn(n,t){return `<button class="btn" onclick="go(${n})">${t}<span><svg viewBox="0 0 23 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 8h19m-7-7 7 7-7 7"/></svg></span></button>`}
 function home(){let s=state.step;return `<section class="hero"><div><div class="k">БАЗА. FRANÇAIS · Цель курса — B1</div>
 <h1>${s?'С возвращением!':'Французский<br><i class="fr">с нуля<span class="accent">.</span></i>'}</h1>
-${s?`<div class="k">Глава ${chap(s).no} &nbsp; / &nbsp; Урок ${unit(s)}</div><h2>${title[s]}</h2><p>Вы остановились на странице ${s} из 52. Можно продолжить с этого места или вернуться к началу урока.</p>${nextBtn(s,'Продолжить')}<div class="line"><button class="link" onclick="go(${starts[unit(s)]})">С начала урока</button><button onclick="go('toc')">Оглавление</button></div><div class="line"><button class="link" onclick="go('review')">Повторение и практика${dueList().length?' · '+dueList().length:''}</button><button onclick="go('dict')">Мой словарь</button></div>${resume23()}`:`<p>Добро пожаловать! В этом учебнике французского языка мы соединили академическую традицию с возможностями интерактивного обучения. Вы сможете слушать примеры, изучать схемы и сразу проверять себя на практике.</p><p>Начнём с алфавита. Вы узнаете, чем французские буквы отличаются от русских, и составите первые предложения. Предварительных знаний не требуется.</p>${nextBtn(1,'Начать обучение')}<small>Сейчас доступны две вводные главы · 9 уроков · 52 страницы</small>`}
+${s?`<div class="k">Глава ${chap(s).no} &nbsp; / &nbsp; Урок ${unit(s)}</div><h2>${title[s]}</h2><p>Вы остановились на странице ${s} из ${last24}. Можно продолжить с этого места или вернуться к началу урока.</p>${nextBtn(s,'Продолжить')}<div class="line"><button class="link" onclick="go(${starts[unit(s)]})">С начала урока</button><button onclick="go('toc')">Оглавление</button></div><div class="line"><button class="link" onclick="go('review')">Повторение и практика${dueList().length?' · '+dueList().length:''}</button><button onclick="go('dict')">Мой словарь</button></div>${resume23()}`:`<p>Добро пожаловать! Здесь французский язык изучают последовательно, как в академическом учебнике. Послушайте слово, разберите его по звукам и сразу попробуйте прочитать другое.</p><p>Начнём с алфавита. Даже если вы впервые видите французские буквы, уже в первой главе вы составите свои первые предложения.</p>${nextBtn(1,'Начать обучение')}<small>Сейчас доступны пять глав · 21 урок · 112 страниц</small>`}
 </div><aside>${$('art').innerHTML}</aside></section>
-<div class="strip"><div class="actions">${aud('A','Проверить звук · A')}<small>Французский голос уже в книге. Наушники по желанию.</small></div><details><summary>Как заниматься и где сохраняется прогресс</summary><p>Начните с примера. Выберите букву, послушайте её название и повторите вслух. После ответа появится объяснение. Повторять можно сколько угодно. Тренировки идут сразу за теорией.</p><p>Вся программа ведёт к B1 — умению понимать основную мысль знакомой темы и поддерживать разговор. Сейчас доступны две главы. Вы сможете прочитать первые слова, рассказать о человеке, уточнить, о какой книге идёт речь, и задать вопрос.</p><p>Оглавление открывает страницы урока. Словарь и алфавит можно просматривать без потери места. На страницах уроков есть вопросы для разбора с ИИ. Ничего не отправляется автоматически.</p><p>Резервную копию можно скачать через «Мой прогресс и резервная копия» внизу страницы. Место и ответы остаются в этом браузере, если доступно локальное хранение. В другом браузере и после очистки данных они могут исчезнуть. Время чтения не считается оценкой.</p>${audioInfo}</details></div>`}
+<div class="strip"><div class="actions">${aud('A','Проверить звук · A')}<small>Французский голос уже в книге. Наушники по желанию.</small></div><details><summary>Как заниматься и где сохраняется прогресс</summary><p>Начните с примера. Выберите букву, послушайте её название и повторите вслух. После ответа появится объяснение. В блоке «Буквы и звуки» можно самостоятельно отметить, какие буквы слышны. Повторять можно сколько угодно. Тренировки идут сразу за теорией.</p><p>Вся программа ведёт к B1 — умению понимать основную мысль знакомой темы и поддерживать разговор. Сейчас доступны пять глав. Вы сможете прочитать первые слова, составить рассказ, объяснить, что ищете, и задать вопрос собеседнику. В диалогах можно скрыть текст и ответить за одного из героев.</p><p>Оглавление открывает страницы урока. Словарь и алфавит можно просматривать без потери места. На страницах уроков есть вопросы для разбора с ИИ. Ничего не отправляется автоматически.</p><p>Резервную копию можно скачать через «Мой прогресс и резервная копия» внизу страницы. Место и ответы остаются в этом браузере, если доступно локальное хранение. В другом браузере и после очистки данных они могут исчезнуть. Время чтения не считается оценкой.</p>${audioInfo}</details></div>`}
 const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ',ipa='a be se de ø ɛf ʒe aʃ i ʒi ka ɛl ɛm ɛn o pe ky ɛʁ ɛs te y ve dubləve iks iɡʁɛk zɛd'.split(' ');
 let letter=0,ret=0;
 function vowels(button){
@@ -167,18 +174,18 @@ case 6:return buildWord();
 case 7:return `<p>Оставим согласный из <i>mi</i> и заменим гласный. Попробуйте прочитать новый слог вслух до открытия разбора. Это упражнение на чтение, перевод не нужен.</p><div class="jumbo fr">ma</div>`+(!state.shown[7]?revealBtn(7,'Сравнить после попытки'):choice('Как вы соединили звуки?',['/am/','/ɛma/','/ma/'],2,['Вы начали с гласного. Здесь первой стоит m. Начните с сомкнутых губ, затем откройте рот.','В начало попало полное имя буквы M. Удержите только /m/, потом откройте рот для /a/.','Сначала /m/, затем /a/. Порядок верный. Произношение вы можете сравнить самостоятельно.'])+(state.done[7]!=null?aud('ma','Сравнить с озвучкой'):''));
 default:return more(n)
 }}
-function go(k){if(k==='dict')aidWhenLeaving23();halt();replay=null;if(k===1||k==='abc')letter=0;if(typeof k==='number'){state.step=k;state.seenPages[k]=true;state.lastPosition=pos('N0'+unit(k),'N0'+unit(k)+'.B'+String(k-starts[unit(k)]+1).padStart(2,'0'));if(k===5)state.seen=true;save()}else if(k!=='home'&&(screen==='home'||typeof screen==='number'))ret=screen;screen=k;render(true)}
+function go(k){if(k==='dict')aidWhenLeaving23();halt();replay=null;if(k===1||k==='abc')letter=0;if(typeof k==='number'){state.step=k;state.seenPages[k]=true;state.lastPosition=pos('N'+String(unit(k)).padStart(2,'0'),'N'+String(unit(k)).padStart(2,'0')+'.B'+String(k-starts[unit(k)]+1).padStart(2,'0'));if(k===5)state.seen=true;save()}else if(k!=='home'&&(screen==='home'||typeof screen==='number'))ret=screen;screen=k;render(true)}
 function render(top){halt();root.className=screen==='home'?'cover':'';let n=screen;
 if(n==='home')root.innerHTML=home();
 else if(typeof n==='number')root.innerHTML=page(n);
 else root.innerHTML=`<button class="link" onclick="go(ret||'home')">← ${ret&&ret!=='home'?'К уроку':'На обложку'}</button><h1>${({toc:'Оглавление',dict:'Мой словарь',abc:'Французский алфавит',review:'Повторение'})[n]}</h1>${extra(n)}`;
 if(!memory)root.insertAdjacentHTML('afterbegin','<small>Сохранение в браузере недоступно. Скачайте резервную копию перед выходом.</small>');if(top){window.scrollTo(0,0);root.focus({preventScroll:true})}}
 const {pos,branch,route}=BAZA_CORE
-const starts=[0,1,9,13,17,24,30,35,40,47,53],units=['','От алфавита к слову','Имена и слоги','Первое предложение','Своя мысль по-французски',...sections.map(a=>a[1])]
+const starts=[0,1,9,13,17,24,30,35,40,47,...starts24,last24+1],units=['','От алфавита к слову','Имена и слоги','Первое предложение','Своя мысль по-французски',...sections.map(a=>a[1])]
 const unit=n=>starts.findIndex(v=>v>n)-1
 const prompts=['','Я знаю A, M, I и ami. Почему название M длиннее звука в ami?','Я знаю ami, Mila, Lila, il, la и là. Как соединить /l/ с гласным, не добавляя лишних звуков?','Я разбираю Mila lit. и Il lit. Почему в lit остаётся буква t? Сравните со слогом ta.','Я знаю Mila, Lila, il, lit, parle. Покажите, как при замене одного слова меняется смысл фразы.',...promptsII]
 const words=[[5,'ami','a.mi','друг · мужской род. Точка в транскрипции разделяет слоги.'],[9,'la','la','артикль перед существительным женского рода'],[9,'là','la','здесь, там · указание на место'],[10,'il','il','он · местоимение'],[10,'Mila','mi.la','Мила · имя'],[11,'Lila','li.la','Лила · имя'],[13,'lit','li','читает · форма глагола lire, читать'],[18,'parle','paʁl','говорит · здесь форма глагола parler, говорить']]
-const keys={4:1,6:'ami',7:2,8:1,10:0,11:1,12:true,13:1,15:true,16:2,17:0,20:true,21:true,22:true,...Object.fromEntries(roundsII.map(n=>[n,true]))}
+const keys={4:1,6:'ami',7:2,8:1,10:0,11:1,12:true,13:1,15:true,16:2,17:0,20:true,21:true,22:true,...Object.fromEntries(Object.keys(itemsII).map(n=>[n,true]))}
 const tasks=Object.keys(keys).map(Number)
 const listen={12:['Mila','Lila'],21:['Mila lit.','Mila parle.','Lila lit.','Lila parle.']}
 const writes={review:['Лила читает. Мила говорит.','Lila lit. Mila parle.',19],15:['Лила читает.','Lila lit.',14],20:['Мила говорит.','Mila parle.',19],22:['Лила говорит. Мила читает.','Lila parle. Mila lit.',19]}
@@ -196,10 +203,10 @@ function page(n){
  const intro=starts[u]===n?'<div class="badge" style="margin-bottom:14px;color:var(--fr)">'+units[u]+'</div>':''
  const ex=itemsII[n]?exerciseII():''
  const pending=itemsII[n]?!state.rounds[n].rows.every(x=>x.ok):tasks.includes(n)&&state.done[n]===undefined
- const nav=n===52?'<button class="btn" onclick="go(\'review\')">К повторению</button>':pending?'<button class="link" onclick="go('+(n+1)+')">Пропустить →</button>':nextBtn(n+1,n===23?'К главе II':end?'К уроку '+(u+1):'Дальше')
- return '<div class="unitline"><span class="k">Глава '+ch.no+'　·　Урок '+u+'　·　Стр. '+n+' / 52</span><span class="track"><i style="width:'+100*n/52+'%"></i></span></div><h1>'+title[n]+'</h1>'+intro+settings()+
-  (n<24?studyPage(n,lesson(n)):headII(n)+studyPage(n,lessonII(n))+ex+(n===45?oldRound23():''))+
-  (end&&n!==23&&n!==52?'<details><summary>Мои ответы за урок</summary>'+summary(u)+'</details>':'')+
+ const nav=n===last24?'<button class="btn" onclick="go(\'review\')">К повторению</button>':pending?'<button class="link" onclick="go('+(n+1)+')">Пропустить →</button>':nextBtn(n+1,n===ch.end?'К главе '+chap(n+1).no:end?'К уроку '+(u+1):'Дальше')
+ return '<div class="unitline"><span class="k">Глава '+ch.no+'　·　Урок '+u+'　·　Стр. '+n+' / '+last24+'</span><span class="track"><i style="width:'+100*n/last24+'%"></i></span></div><h1>'+title[n]+'</h1>'+intro+settings()+
+  (n<24?studyPage(n,lesson(n)):headII(n)+(n>52?book24(n):studyPage(n,lessonII(n)))+ex+after24(n)+(n===45?oldRound23():''))+
+  lab241(n)+(end&&n!==23&&n!==52&&n!==ch.end?'<details><summary>Мои ответы за урок</summary>'+summary(u)+'</details>':'')+
   '<nav><button onclick="go('+(n===1?"'home'":n-1)+')">← '+(n===1?'Обложка':'Назад')+'</button>'+nav+'</nav>'+
   '<div class="subnav"><button onclick="go(\'abc\')">Алфавит</button><button onclick="go(\'dict\')">Словарь</button><button onclick="go(\'review\')">Повторение</button></div>'+(end?promptBox(n):'')
 }
@@ -207,7 +214,7 @@ function extra(id){
  if(id==='abc')return alphabetPage()
  if(id==='dict')return dictII()
  if(id==='review')return reviewII()
- return chapters.map(c=>'<section class="contentsII"><div class="k">Глава '+c.no+' · Страницы '+c.first+'–'+c.end+'</div><h2>'+c.label+'</h2><p>'+c.sub+'</p>'+nextBtn(c.first,'Открыть главу '+c.no)+units.slice(1).map((t,j)=>{
+ return list241()+chapters.map(c=>'<section class="contentsII"><div class="k">Глава '+c.no+' · Страницы '+c.first+'–'+c.end+'</div><h2>'+c.label+'</h2><p>'+c.sub+'</p>'+nextBtn(c.first,'Открыть главу '+c.no)+units.slice(1).map((t,j)=>{
  let a=starts[j+1],b=starts[j+2]-1
  if(a<c.first||a>c.end)return ''
  const opened=state.step>=a&&state.step<=b
@@ -280,7 +287,7 @@ case 9:return '<p>Вы уже видели букву L в паре la и là. �
 case 10:return '<p>У двух букв может быть один и тот же состав, но разный порядок. Начните слева и соедините звуки без паузы.</p>'+pair(['li','li','Учебный слог','lit'],['il','il','Он','il'])+'<p>В li сначала работает кончик языка. В il сначала звучит гласный. Слово il может заменить имя человека мужского пола. Такое слово называют местоимением.</p>'+choice('В каком случае язык касается бугорков за верхними зубами в конце?',['il','li'],0,['Верно, /l/ завершает il.','Здесь /l/ звучит первым. Поменяйте звуки местами.'])+'<h2>Узнаёте первый слог?</h2>'+board('<div class="display fr">Mi + la → Mila</div><p>Мила. Сначала сомкнуты губы для /m/, позже язык поднимается для /l/. Обе гласные сохраняют ясное звучание.</p>'+aud('Mila','Произнести имя'))
 case 11:return '<p>Прочитайте второе имя самостоятельно. Какое движение в начале нужно изменить?</p><div class="display fr">Mila　Lila</div>'+choice('Как начать второе имя?',['Сомкнуть губы','Поднять кончик языка'],1,['Так начинается Mila. Во втором имени первой стоит L.','Lila /li.la/ — Лила. Начните с /l/. Гласные в обоих именах остались прежними.'])+(state.done[11]!=null?pair(['Mila','mi.la','Мила','Mila'],['Lila','li.la','Лила','Lila']):'')
 case 12:case 21:return listenPage(n)
-case 13:return '<p>В названии буквы T /te/ слышны два звука. Знак /e/ обозначает гласный. Для нашего слога возьмём только первый звук /t/.</p><div class="actions">'+aud('T','Имя T')+'</div><p>Оставьте кончик языка у нижних зубов. Участком языка сразу за кончиком коснитесь бугорков за верхними зубами. На мгновение перекройте воздух и отпустите его без голоса. Сразу перейдите к /a/. Получится ta.</p>'+pair(['ta','ta','Тренировочный слог','ta'],['li<span class="silent">t</span>','li','Читает','lit'])+'<p>В форме lit конечная t не произносится. В письменной форме глагола она остаётся. Глагол называет действие. Сравните «читать» и «читает». В lit («читает») буква t — окончание. Здесь оно видно на письме, хотя на слух его не различить. Не переносите это наблюдение на все слова с t в конце.</p>'+choice('Сколько звуков вы слышите в lit?',['Три','Два'],1,['Букв три, но t здесь молчит. Посчитайте /l/ и /i/.','Слышны /l/ и /i/. Слово заканчивается на гласный звук.'])
+case 13:return '<p>В названии буквы T /te/ слышны два звука. Знак /e/ обозначает гласный. Для нашего слога возьмём только первый звук /t/.</p><div class="actions">'+aud('T','Имя T')+'</div><p>Коснитесь передней частью языка внутренней стороны верхних зубов. На мгновение перекройте воздух и отпустите его без голоса. Сразу перейдите к /a/. Получится ta.</p>'+pair(['ta','ta','Тренировочный слог','ta'],['li<span class="silent">t</span>','li','Читает','lit'])+'<p>В форме lit конечная t не произносится. В письменной форме глагола она остаётся. Глагол называет действие. Сравните «читать» и «читает». В lit («читает») буква t — окончание. Здесь оно видно на письме, хотя на слух его не различить. Не переносите это наблюдение на все слова с t в конце.</p>'+choice('Сколько звуков вы слышите в lit?',['Три','Два'],1,['Букв три, но t здесь молчит. Посчитайте /l/ и /i/.','Слышны /l/ и /i/. Слово заканчивается на гласный звук.'])
 case 14:return '<p>У нас есть имя и действие. Составим из них первое сообщение.</p>'+pair(['Mila','mi.la','Кто?','Mila'],['lit','li','Что делает?','lit'])+board('<div class="display fr">Mila lit.</div><div class="center">Мила читает.　'+aud('Mila lit.','Слушать')+'</div>')+'<p>Начните имя с заглавной буквы. Между словами оставьте пробел, в конце поставьте точку. Голосом произнесите всё вместе. Несколько слов, произнесённых вместе под одним ударением, образуют ритмическую группу. В нашем примере ударение падает на последний слог всей группы — lit. Слегка удлините его, сохраняя ясные гласные в Mila.</p><p>Вспомните имена Mila — Мила и Lila — Лила. Оба можно поставить перед lit. Меняется имя, действие остаётся тем же.</p><h2>Если речь идёт о мужчине</h2><p>По-русски «Он читает». Поставьте знакомое il перед lit. В начале предложения i становится заглавной I. В некоторых шрифтах её легко спутать со строчной l.</p>'+board('<div class="display fr">Il lit.</div><div class="center phon">/il li/</div>'+aud('Il lit.','Слушать фразу')+'<p>Две l по разные стороны пробела могут звучать как один непрерывный /l/. Не вставляйте между ними гласный или паузу.</p>')
 case 15:case 20:case 22:return '<p>'+(n===22?'Напишите два предложения подряд. Разделите их точкой и пробелом. Попробуйте обойтись без словаря.':'Напишите по-французски. Если у вас русская клавиатура, под полем есть нужные буквы.')+'</p>'+board(writing(n))+'<small>Черновик сохраняется в этом браузере при доступном локальном хранилище.</small>'
 case 16:return '<p>Вслушайтесь в два примера. В первом тренировочный слог, во втором — глагол. В обоих случаях слышно /li/.</p>'+pair(['li','li','Слог','lit'],['lit','li','Читает','lit'])+choice('Вы слышите только /li/. Как узнать, нужно ли писать t?',['Проверить длину гласного','Послушать громче','Уточнить, что имеется в виду'],2,['Здесь длина не указывает на букву t.','Конечная t не произносится даже при повышении громкости.','Если требуется форма «читает», напишите lit. Для слога достаточно li. Разницу даёт смысл задания.'])
@@ -338,11 +345,11 @@ function copyFile(){
  link.download='BAZA-FR-'+new Date().toISOString().slice(0,10)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),6000)
 }
 function clean(v){
- if(!v||!Number.isInteger(v.step)||v.step<0||v.step>52||!v.done)throw Error()
+ if(!v||!Number.isInteger(v.step)||v.step<0||v.step>last24||!v.done)throw Error()
  const out={step:v.step,choice:[0,1,2].includes(v.choice)?v.choice:0,draft:typeof v.draft==='string'&&/^(?!.*(.).*\1)[aim]{0,3}$/.test(v.draft)?v.draft:'',theme:v.theme==='dark'?'dark':'light',slow:v.slow===true,path:Array.isArray(v.path)?v.path.filter(i=>i===1||i===2).slice(-24):[]}
  for(let k of ['first','done','text','aid','heard','shown','seenPages','listens']){
   out[k]={}
-  for(let i of [...Array.from({length:52},(_,j)=>j+1),'free','review']){
+  for(let i of [...Array.from({length:last24},(_,j)=>j+1),'free','review']){
    let x=v[k]?.[i]
    if(k==='text'?typeof x==='string'&&x.length<=160:k==='listens'?Number.isInteger(x)&&x>=0&&x<(i===12?2:4):['first','done'].includes(k)?typeof x==='boolean'||[0,1,2].includes(x)||typeof x==='string'&&/^[aim]{3}$/.test(x):typeof x==='boolean')out[k][i]=x
   }
@@ -362,14 +369,17 @@ async function importFile(el){
  if(f.size>400000)throw Error()
  let x=JSON.parse(await f.text());if(!['baza.fr.N.v1','baza.fr.N.v2'].includes(x.format))throw Error()
  let incoming=clean(x.data)
- if(!confirm('Восстановить книгу со страницы '+incoming.step+'? Это заменит текущий прогресс обеих глав. Сначала сохраните нужную копию.'))return
+ if(!confirm('Восстановить книгу со страницы '+incoming.step+'? Это заменит текущий прогресс всех глав. Сначала сохраните нужную копию.'))return
  localStorage.setItem(key,JSON.stringify(incoming));location.reload()
  }catch(e){msg('Не удалось восстановить копию. Проверьте файл и доступ к памяти браузера.')}finally{el.value=''}
 }
 if('serviceWorker' in navigator){
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  $('offlineN').innerHTML='Офлайн-копия обновлена. <button class="link" onclick="location.reload()">Открыть заново</button>'
+ })
  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(reg=>{
  let ch=new MessageChannel()
- ch.port1.onmessage=({data})=>{$('offlineN').textContent=data.build==='v2.3.1'&&data.complete?'Обе главы и звук доступны офлайн.':'Обновление загружается. Откройте книгу снова при подключении к сети.'}
+ ch.port1.onmessage=({data})=>{$('offlineN').textContent=data.build==='v2.4.1'&&data.complete?'Все пять глав и звук доступны офлайн.':'Обновление загружается. Откройте книгу снова при подключении к сети.'}
  reg.active.postMessage({type:'PAGES_STATUS'},[ch.port2])
  }).catch(()=>{$('offlineN').textContent='Офлайн-копия не подтверждена. Проверьте подключение.'})
 }else $('offlineN').textContent='Для автономной работы откройте сайт в обычном браузере.'

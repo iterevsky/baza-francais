@@ -25,7 +25,7 @@ function cleanII(v,out){
 function shuffleII(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 function makeRound(n){
  const idx=itemsII[n].map((v,j)=>j)
- return {order:[28,33,37,39,45,49,51].includes(n)?shuffleII(idx):idx,rows:idx.map(()=>({})),at:0}
+ return {order:([28,33,37,39,45,49,51].includes(n)||(n>52&&itemsII[n].every(t=>t.audio)&&![92,112].includes(n)))?shuffleII(idx):idx,rows:idx.map(()=>({})),at:0}
 }
 let replay=null
 function queryII(){
@@ -34,10 +34,11 @@ function queryII(){
  return {n,i,e:r.rows[i],item:itemsII[n][i],r}
 }
 function normII(s){
- return s.normalize('NFC').trim().replace(/\s+/g,' ').replace(/\s*\?$/,' ?')
+ return s.normalize('NFC').replace(/['‘ʼ]/g,'’').replace(/\s*!(?=\s|$)/g,' !').trim().replace(/\s+/g,' ').replace(/\s*\?$/,' ?')
 }
 function adviceII(t,v){
  const x=normII(v),y=t.ans
+ if(t.new24)return hint24(t,x)
  if(t.contrast)return t.why+' Сравните первые звуки в обеих записях.'
  if(t.noun){
   const gender=['le','un'].includes(y)?['le','un']:['la','une']
@@ -68,6 +69,7 @@ function adviceII(t,v){
  return t.why
 }
 function keypadII(n,id='responseII'){
+ if(n>52)return keys24(id)
  const chars=n<=23?'aeilmprtu':n<30?'abceiklmpst':n<35?'abceéèêfilprst':n<40?'ilmou':'abceéèêfilmnoprstuv'
  return '<details class="keyII"><summary>Клавиатура и знаки</summary><div class="kb">'+[...chars,' ','.','?','←'].map(c=>'<button type="button" onclick="insertII(\''+id+'\',\''+c+'\')">'+(c===' '?'Пробел':c)+'</button>').join('')+'</div></details>'
 }
@@ -90,8 +92,8 @@ function insertII(id,c){
   from-=Array.from(v.slice(0,start)).pop().length
  }
  const prefix=v.slice(0,start)
- if(text&&(!prefix.trim()||/[.?]\s*$/.test(prefix))&&
-  (id!=='responseII'||/^[A-Z]/.test(queryII().item.ans)))text=text.toUpperCase()
+ if(text&&(!prefix.trim()||/[.?!]\s*$/.test(prefix))&&
+  (id!=='responseII'||/^[A-ZÀÉÊ]/.test(queryII().item.ans)))text=text.toUpperCase()
  if(el.maxLength>=0&&v.length-(end-from)+text.length>el.maxLength)return
  el.setRangeText(text,from,end,'end')
  editedInputs.add(el)
@@ -107,6 +109,9 @@ function answerFocus(result,position){
  if(position){
   const el=$(position.id),keys=el.form?.querySelector('details')
   if(keys)keys.open=position.open
+  if(keys&&position.open&&result==='feedbackII'&&matchMedia('(max-width: 600px)').matches){
+   keys.before(target);el.scrollIntoView({block:'center'})
+  }
   // Не вызываем системную клавиатуру поверх открытых экранных кнопок.
   if(position.open&&!position.typing&&matchMedia('(pointer: coarse)').matches){
    el.inputMode='none'
@@ -125,7 +130,8 @@ function answerFocus(result,position){
 }
 function showAudioII(btn){
  const z=queryII()
- play('?'+z.item.audio,btn,()=>{
+ if(z.n>52)btn.setAttribute('data-study-blind','')
+ play(z.n>52?z.item.audio:'?'+z.item.audio,btn,()=>{
   if(queryII()?.e!==z.e)return
   z.e.heard=true;save();$('readyII').textContent='Можно ответить.';$('answerII').hidden=false
  })
@@ -208,7 +214,7 @@ function progressII(n){
  return count+' из '+r.rows.length+(r.rows.some(e=>e.ok===false)?' · Стоит повторить':'')
 }
 function dictII(){
- const rows=words.concat(lexII).filter(w=>state.seenPages[w[0]]&&(![29,51].includes(w[0])||state.rounds[w[0]]?.rows[itemsII[w[0]].findIndex(t=>t.track===w[1])]?.ok))
+ const rows=words.concat(lexII).filter(w=>state.seenPages[w[0]]&&visibleWord24(w)&&(![29,51].includes(w[0])||state.rounds[w[0]]?.rows[itemsII[w[0]].findIndex(t=>t.track===w[1])]?.ok))
  if(!rows.length)return '<p>Первое слово появится на странице 5.</p>'
  return '<p>Слова из открытых страниц. Попробуйте сначала вспомнить смысл, затем разверните перевод. В записи /a.mi/ точка обозначает границу слогов.</p><div class="dictII">'+rows.map(([n,w,i,t,x,gate])=>'<article class="tileII"><small>Урок '+unit(n)+'</small><div class="fr" lang="fr">'+w+'</div><div class="phon">/'+i+'/</div>'+aud(w,'Слушать')+'<details><summary>Значение</summary><p>'+t+'</p>'+(x&&(!gate||state.seenPages[gate])?aud(x,x):'')+'<button onclick="go('+n+')">Страница '+n+' →</button></details></article>').join('')+'</div>'
 }
