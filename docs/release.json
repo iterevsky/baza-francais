@@ -1,14 +1,30 @@
 {
-  "appVersion": "2.1.0",
+  "appVersion": "2.2.0",
   "scope": [
     "N01",
     "N02",
     "N03",
-    "N04"
+    "N04",
+    "N05",
+    "N06",
+    "N07",
+    "N08",
+    "N09"
   ],
-  "pages": 23,
-  "clips": 53,
+  "pages": 52,
+  "chapters": [
+    {
+      "first": 1,
+      "last": 23
+    },
+    {
+      "first": 24,
+      "last": 52
+    }
+  ],
+  "clips": 131,
   "voice": "Piper fr_FR-siwis-medium",
   "legacy": "alpha6.html",
-  "review": "AI reviewed; human phonetic review pending"
+  "review": "Synthetic voice. AI reviewed. Human phonetic review pending.",
+  "upgradeFrom": "2.1.0"
 }

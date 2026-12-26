@@ -1,13 +1,17 @@
 
-const $=id=>document.getElementById(id),root=$('main'),key='baza.fr.n01-04.v1';
+const $=id=>document.getElementById(id),root=$('main'),key='baza.fr.book.v2';
 let state={step:0,done:{},first:{},text:{},shown:{},seenPages:{},heard:{},listens:{},aid:{},draft:'',pair:'',choice:0},screen='home',memory=true,timer,help=false;
-try{const v=JSON.parse(localStorage.getItem(key));if(v)Object.assign(state,clean(v))}catch(e){memory=false}
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){memory=false}}
+try{const v=JSON.parse(localStorage.getItem(key)??localStorage.getItem('baza.fr.n01-04.v1'));if(v)Object.assign(state,clean(v))}catch(e){memory=false}
+function save(){if(!memory)return;try{localStorage.setItem(key,JSON.stringify(state))}catch(e){memory=false}}
 function theme(){state.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=state.theme;save()}
 document.documentElement.dataset.theme=state.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function msg(t){$('msg').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',4100)}
-const title=['','Французский алфавит','Первая буква и первый звук','От звука к букве','Имя буквы и звук в слове','Первое слово','Соберите слово','Прочитайте новый слог','Первое чтение без подсказки','Новая буква L','Два порядка звуков','Прочитайте имя','Какое имя прозвучало?','Две роли буквы T','Кто читает?','Составьте сообщение','Когда слышно одно и то же','От /m/ к /p/','Как произнести parle','Кто что делает?','Смена действия','Диктант на слух','Две строки по памяти','Итоги первой главы'];
+const title=['','Французский алфавит','Первая буква и первый звук','От звука к букве','Имя буквы и звук в слове','Первое слово','Соберите слово','Прочитайте новый слог','Первое чтение без подсказки','Новая буква L','Два порядка звуков','Прочитайте имя','Какое имя прозвучало?','Две роли буквы T','Кто читает?','Составьте сообщение','Когда слышно одно и то же','От /m/ к /p/','Как произнести parle','Кто что делает?','Смена действия','Диктант на слух','Две строки по памяти','Итоги первой главы',...titlesII];
 const recordings={"A": 0, "B": 1, "C": 2, "D": 3, "E": 4, "F": 5, "G": 6, "H": 7, "I": 8, "J": 9, "K": 10, "L": 11, "M": 12, "N": 13, "O": 14, "P": 15, "Q": 16, "R": 17, "S": 18, "T": 19, "U": 20, "V": 21, "W": 22, "X": 23, "Y": 24, "Z": 25, "ami": 26, "ma": 27, "mi": 28, "la": 29, "lit": 30, "ta": 31, "il": 32, "pas": 33, "parle": 34, "Mila": 35, "Lila": 36, "Mimi": 37, "Mima": 38, "Lima": 39, "m": 40, "Il lit.": 41, "Il parle.": 42, "Mila lit.": 43, "Mila parle.": 44, "Lila lit.": 45, "Lila parle.": 46, "?Mila": 47, "?Lila": 48, "?Mila lit.": 49, "?Mila parle.": 50, "?Lila lit.": 51, "?Lila parle.": 52},clips=N01_AUDIO
+for(const [tag,data] of Object.entries(AUDIO_II)){
+ const id=Object.hasOwn(recordings,tag)?'II-'+tag:tag
+ recordings[id]=clips.length;clips.push(data)
+}
 const audioTag=new Audio()
 let playing=null,offset=0,job=0,gap,repeatMode=false
 function tracks(t){
@@ -17,7 +21,7 @@ if(t==='blend')return ['A','mi','ami']
 if(t==='contrast')return ['M','m','mi','ami']
 if(t==='Il parle. Lila parle.')return ['Il parle.','Lila parle.']
 if(t==='Lila parle. Mila lit.')return ['Lila parle.','Mila lit.']
-return [({'là':'la','pa':'pas','li':'lit'})[t]||t]
+return [({'là':'la','pa':'pas','parles':'parle'})[t]||t]
 }
 function halt(){
 job++;clearTimeout(gap)
@@ -41,10 +45,12 @@ halt()
 let rate=$('dock').querySelector('.rateBtn');rate.textContent=state.slow?'0,8×':'1×';rate.setAttribute('aria-pressed',!!state.slow);let ticket=job,list=tracks(t),i=0,again=false
 playing=btn;if(btn)btn.classList.add('sounding')
 $('dock').hidden=false
+const diagram=btn?.closest('.atlas-pane')?.getBoundingClientRect()
+$('dock').classList.toggle('topII',!!diagram&&diagram.top>90&&diagram.bottom>innerHeight-90)
 function error(){
 if(job!==ticket)return
 halt()
-let message='Запись не воспроизвелась. Откройте скачанный HTML в браузере и нажмите ещё раз.'
+let message='Запись не воспроизвелась. При подключении к сети снова откройте учебник и проверьте офлайн-копию.'
 if($('ear'))$('ear').textContent=message;else msg(message)
 }
 function run(){
@@ -53,7 +59,7 @@ let k=list[i],j=recordings[k]
 if(j==null){error();return}
 if(t==='abcAll')pickLetter(i)
 if(t==='parts'&&i<3)selectPart(i);if(t==='parts'&&i===3)document.querySelectorAll('.maprow button').forEach(b=>b.setAttribute('aria-pressed','true'))
-$('now').textContent=(k[0]==='?'?'Аудирование':k==='pas'?'pa':k==='m'?'/m/':k==='lit'?' /li/ ':k)+(list.length>1?'   ·   '+(i+1)+' / '+list.length:'')
+$('now').textContent=(k[0]==='?'?'Аудирование':k==='pas'?'pa':k==='m'?'/m/':k==='lit'?' /li/ ':k.replace(/^II-/,''))+(list.length>1?'   ·   '+(i+1)+' / '+list.length:'')
 $('elapsed').style.width='0%'
 audioTag.src='data:audio/wav;base64,'+clips[j];audioTag.preservesPitch=true;audioTag.playbackRate=state.slow?0.8:1
 audioTag.onerror=error
@@ -74,13 +80,13 @@ if(screen!==n)return
 state.heard[n]=true;save();$('ear').textContent='Можно ответить.';$('listentry').hidden=false
 });if(playing)$('ear').textContent='Слушайте…'}
 const aud=(s,t)=>`<button type="button" class="audio" onclick="play('${s}',this)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg>${t}</button>`
-const audioInfo='<p>Звук встроен в книгу. Кнопка 1× переключает темп на 0,8×. Режим «2 раза» даёт паузу перед повтором. Голос синтетический. Для заданий на слух записаны отдельные дубли тем же голосом. Если пример звучит неясно, пропустите задание. Проверка преподавателем фонетики ещё предстоит.</p><small>Французский голос · Piper fr_FR-siwis-medium, rhasspy/piper-voices. Основа — The SIWIS French Speech Synthesis Database, University of Edinburgh, J. Yamagishi, P.-E. Honnet, P. Garner, A. Lazaridis. Корпус CC BY 4.0 · doi.org/10.7488/ds/1705. Примеры синтезированы для книги, обработаны и выровнены по уровню. Изолированный /m/ выделен из начала ma и удлинён.</small>'
+const audioInfo='<p>Звук встроен в книгу. Кнопка 1× переключает темп на 0,8×. Режим «2 раза» даёт паузу перед повтором. Голос синтетический. Для заданий на слух записаны отдельные дубли тем же голосом. Если пример звучит неясно, пропустите задание. Проверка преподавателем фонетики ещё предстоит.</p><small>Французский голос · Piper fr_FR-siwis-medium, rhasspy/piper-voices. Основа — The SIWIS French Speech Synthesis Database, University of Edinburgh, J. Yamagishi, P.-E. Honnet, P. Garner, A. Lazaridis. Корпус CC BY 4.0 · doi.org/10.7488/ds/1705. Примеры синтезированы для книги, обработаны и выровнены по уровню. Для сравнения двух фраз специально обработана интонация вопросов. Изолированный /m/ выделен из начала ma и удлинён.</small>'
 function nextBtn(n,t){return `<button class="btn" onclick="go(${n})">${t}<span><svg viewBox="0 0 23 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 8h19m-7-7 7 7-7 7"/></svg></span></button>`}
 function home(){let s=state.step;return `<section class="hero"><div><div class="k">БАЗА. FRANÇAIS · С нуля до B1</div>
 <h1>${s?'С возвращением!':'Французский<br><i class="fr">с нуля<span class="accent">.</span></i>'}</h1>
-${s?`<div class="k">Глава I &nbsp; / &nbsp; Урок ${unit(s)}</div><h2>${title[s]}</h2><p>Вы остановились на странице ${s} из 23. Можно продолжить с этого места или вернуться к началу урока.</p>${nextBtn(s,'Продолжить')}<div class="line"><button class="link" onclick="go(1)">С начала главы</button><button onclick="go('toc')">Оглавление</button></div><div class="line"><button class="link" onclick="go('review')">Повторение и практика</button><button onclick="go('dict')">Мой словарь</button></div>`:`<p>Добро пожаловать! В этом учебнике французского языка мы соединили академическую традицию с возможностями интерактивного обучения. Вы сможете слушать примеры, изучать схемы и сразу проверять себя на практике.</p><p>Начнём с алфавита. Вы узнаете, чем французские буквы отличаются от русских, и составите первые предложения. Предварительных знаний не требуется.</p>${nextBtn(1,'Начать обучение')}<small>Глава I · 4 урока · 23 страницы · звук внутри</small>`}
+${s?`<div class="k">Глава ${chap(s).no} &nbsp; / &nbsp; Урок ${unit(s)}</div><h2>${title[s]}</h2><p>Вы остановились на странице ${s} из 52. Можно продолжить с этого места или вернуться к началу урока.</p>${nextBtn(s,'Продолжить')}<div class="line"><button class="link" onclick="go(${starts[unit(s)]})">С начала урока</button><button onclick="go('toc')">Оглавление</button></div><div class="line"><button class="link" onclick="go('review')">Повторение и практика${dueList().length?' · '+dueList().length:''}</button><button onclick="go('dict')">Мой словарь</button></div>`:`<p>Добро пожаловать! В этом учебнике французского языка мы соединили академическую традицию с возможностями интерактивного обучения. Вы сможете слушать примеры, изучать схемы и сразу проверять себя на практике.</p><p>Начнём с алфавита. Вы узнаете, чем французские буквы отличаются от русских, и составите первые предложения. Предварительных знаний не требуется.</p>${nextBtn(1,'Начать обучение')}<small>2 главы · 9 уроков · 52 страницы · звук внутри</small>`}
 </div><aside>${$('art').innerHTML}</aside></section>
-<div class="strip"><div class="actions">${aud('A','Проверить звук · A')}<small>Французский голос уже в книге. Наушники по желанию.</small></div><details><summary>Как заниматься и где сохраняется прогресс</summary><p>Начните с примера. Выберите букву, послушайте её название и повторите вслух. После ответа появится объяснение. Повторять можно сколько угодно. Тренировки идут сразу за теорией.</p><p>Вся программа ведёт к B1 — умению понимать основную мысль знакомой темы и поддерживать разговор. Сейчас доступна первая глава. Вы сможете прочитать имя и составить короткое сообщение о человеке.</p><p>Оглавление открывает страницы урока. Словарь и алфавит можно просматривать без потери места. На страницах уроков есть вопросы для разбора с ИИ. Ничего не отправляется автоматически.</p><p>Резервную копию можно скачать через «Мой прогресс и резервная копия» внизу страницы. Место и ответы остаются в этом браузере, если доступно локальное хранение. В другом браузере и после очистки данных они могут исчезнуть. Время чтения не считается оценкой.</p>${audioInfo}</details></div>`}
+<div class="strip"><div class="actions">${aud('A','Проверить звук · A')}<small>Французский голос уже в книге. Наушники по желанию.</small></div><details><summary>Как заниматься и где сохраняется прогресс</summary><p>Начните с примера. Выберите букву, послушайте её название и повторите вслух. После ответа появится объяснение. Повторять можно сколько угодно. Тренировки идут сразу за теорией.</p><p>Вся программа ведёт к B1 — умению понимать основную мысль знакомой темы и поддерживать разговор. Сейчас доступны две главы. Вы сможете прочитать первые слова, рассказать о человеке, уточнить, о какой книге идёт речь, и задать вопрос.</p><p>Оглавление открывает страницы урока. Словарь и алфавит можно просматривать без потери места. На страницах уроков есть вопросы для разбора с ИИ. Ничего не отправляется автоматически.</p><p>Резервную копию можно скачать через «Мой прогресс и резервная копия» внизу страницы. Место и ответы остаются в этом браузере, если доступно локальное хранение. В другом браузере и после очистки данных они могут исчезнуть. Время чтения не считается оценкой.</p>${audioInfo}</details></div>`}
 const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ',ipa='a be se de ø ɛf ʒe aʃ i ʒi ka ɛl ɛm ɛn o pe ky ɛʁ ɛs te y ve dubləve iks iɡʁɛk zɛd'.split(' ');
 let letter=0,ret=0;
 function vowels(button){
@@ -108,7 +114,7 @@ const examples=[
 ['I i','i','i','Приподнимите переднюю часть языка к нёбу. Губы не округляйте. Воздух проходит свободно.']];
 function trio(){let i=state.choice,r=examples[i];return `<p>Для первого слова возьмём A, M и I. Букву M называют /ɛm/. Сравните с русским «эм» и началом слова «мама». В начале слова губы сразу сомкнуты. Так получается /m/. Знак /ɛ/ обозначает первый гласный в названии M. Для /i/ поднимите переднюю часть языка, губы не округляйте. Выберите по очереди все три буквы и сравните их названия со звуками в слове.</p><div class="letters">${examples.map((v,j)=>`<button class="letter" aria-pressed="${j===i}" onclick="state.choice=${j};save();render(false)">${v[0][0]}</button>`).join('')}</div><div class="paper"><div class="jumbo fr">${r[0]}</div><div class="two center"><div><strong>Имя буквы</strong><span class="big ipa">${i===1?'/<span class="clue">ɛ</span>m/':'/'+r[1]+'/'}</span>${aud(['A','M','I'][i],'Имя')}</div><div><strong>Звук в слове</strong><span class="big ipa">/${r[2]}/</span>${aud(['A','m','I'][i],'Звук')}</div></div>${i===1?'<p class="note">Выделенный /ɛ/ слышен в названии буквы. В слове ami оставляем только /m/.</p>':''}<p>${r[3]}</p>${i===2?'<details><summary>Посмотреть положение языка</summary><img class="figure" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE1IDY1IDQ2NyAzNDAiIHJvbGU9ImltZyI+PHJlY3QgeD0iMTUiIHk9IjY1IiB3aWR0aD0iNDY3IiBoZWlnaHQ9IjM0MCIgZmlsbD0iI2ZmZmNmNSIgLz48dGV4dCB4PSIyOCIgeT0iODQiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucyIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmaWxsPSIjMTcyZTQzIj7ihpAg0J/QtdGA0LXQtDwvdGV4dD48dGV4dCB4PSIyMDIiIHk9Ijg0IiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI0MDAiIHRleHQtYW5jaG9yPSJzdGFydCIgZmlsbD0iIzE3MmU0MyI+4oaRINCS0LXRgNGFPC90ZXh0Pjx0ZXh0IHg9IjM3MCIgeT0iODQiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucyIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmaWxsPSIjMTcyZTQzIj7Ql9Cw0LQg4oaSPC90ZXh0PjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgOCkiPjxwYXRoIGQ9Ik0xMzYgOTEgUTEyNiAxMTggOTQgMTQ1IEw1OSAxNjkgUTQ4IDE4NCA2OCAxODkgTDg0IDE4OCBNMTA0IDE4NCBMMTEwIDIwMyBNOTYgMjY1IFE4OCAyOTIgMTI5IDMwOSBMMjM0IDM0MyBRMjgzIDM2MCAyOTMgMzg3IE00MzAgMzg3IEw0MzAgMTQyIFE0MjYgOTIgMzQ4IDkyIEwxOTcgOTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzYxNzM4MSIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+PHBhdGggZD0iTTg1IDE4NyBRMTU0IDEwMCAyNDkgMTA3IEwzNTMgMTEwIFEzOTAgMTExIDQwOSAxNDMgTDM1MSAxNTMgTDMwOCAxNTUgUTIwOSAxMjggMTQ5IDE4MCBMMTExIDE4MSIgZmlsbD0iI2RiZWVlYSIgc3Ryb2tlPSIjNTM3ODdhIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgLz48cGF0aCBkPSJNMTE4IDE5OCBRMTY0IDEyMSAzMTAgMTUxIEwzMTAgMTY2IFExODIgMTQ2IDE0NCAyMDcgWiIgZmlsbD0iI2U2Y2RhOSIgc3Ryb2tlPSIjMTcyZTQzIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgLz48cGF0aCBkPSJNMzEwIDE1MSBRMzY3IDEzNSA0MzAgMTQ0IEw0MzAgMTYyIFEzNjIgMTU0IDMxMCAxNjZaIiBmaWxsPSIjZWRhYTg2IiBzdHJva2U9IiMxNzJlNDMiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBpZD0idmVsdW0iIC8+PHBhdGggZD0iTTExNyAxOTYgTDE0MyAyMDAgTDEzNiAyMjQgTDEyMCAyMjRaIE0xMjAgMjQ3IEwxMzcgMjQ3IEwxNDIgMjcyIEwxMTggMjczWiIgZmlsbD0id2hpdGUiIHN0cm9rZT0iIzE3MmU0MyIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+PHBhdGggZD0iTTExMiAyMDIgUTg2IDIwMSA4NiAyMTcgUTg2IDIyOCAxMTMgMjI1WiBNMTE0IDI0NSBRODYgMjQzIDg2IDI1NiBRODYgMjcwIDExMSAyNjVaIiBmaWxsPSIjZTdhNGE2IiBzdHJva2U9IiM5NjNiNDIiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPjxwYXRoIGQ9Ik0xNDYgMjU5IEMxNjYgMjA1IDE5NCAxODIgMjQyIDE4NiBDMzI2IDE4MyAzNTggMjI0IDM1OCAyODkgUTM1NCAzMzUgMzMwIDM3OSBMMjk4IDM3OSBRMjc1IDMzMyAxOTYgMzE1IFExNDIgMjk5IDE0NiAyNTlaIiBmaWxsPSIjZjBiOGFmIiBzdHJva2U9IiM5NjNiNDIiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBpZD0idG9uZ3VlIiAvPjxwYXRoIGQ9Ik0zOTAgMzYzIFE0MDkgMjMyIDM0MSAxOTIgQzI5NCAxNjUgMTk3IDE1OCAxNjMgMjA4IFExNTEgMjM1IDExOSAyMzUgSDM1IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDY5NjQiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBpZD0ib3JhbC1mbG93IiAvPjxwYXRoIGQ9Ik00NyAyMjYgTDMyIDIzNSBMNDcgMjQ0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDY5NjQiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPjxwYXRoIGQ9Ik01MyAyODYgTDkzIDI1OSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTcyZTQzIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPjxjaXJjbGUgY3g9IjUzIiBjeT0iMjg2IiByPSIxMyIgZmlsbD0iIzE3MmU0MyIgLz48dGV4dCB4PSI1MyIgeT0iMjkyIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IndoaXRlIj4xPC90ZXh0PjxwYXRoIGQ9Ik0xNTEgMzAzIEwxMzIgMjY3IiBmaWxsPSJub25lIiBzdHJva2U9IiMxNzJlNDMiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+PGNpcmNsZSBjeD0iMTUxIiBjeT0iMzAzIiByPSIxMyIgZmlsbD0iIzE3MmU0MyIgLz48dGV4dCB4PSIxNTEiIHk9IjMwOSIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSJ3aGl0ZSI+MjwvdGV4dD48Y2lyY2xlIGN4PSIyNDgiIGN5PSIyODQiIHI9IjEzIiBmaWxsPSIjMTcyZTQzIiAvPjx0ZXh0IHg9IjI0OCIgeT0iMjkwIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IndoaXRlIj4zPC90ZXh0PjxwYXRoIGQ9Ik0yMTQgMTE0IEwyMjAgMTU0IiBmaWxsPSJub25lIiBzdHJva2U9IiMxNzJlNDMiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+PGNpcmNsZSBjeD0iMjE0IiBjeT0iMTE0IiByPSIxMyIgZmlsbD0iIzE3MmU0MyIgLz48dGV4dCB4PSIyMTQiIHk9IjEyMCIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSJ3aGl0ZSI+NDwvdGV4dD48cGF0aCBkPSJNMzUyIDEwOSBMMzU5IDE1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTcyZTQzIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPjxjaXJjbGUgY3g9IjM1MiIgY3k9IjEwOSIgcj0iMTMiIGZpbGw9IiMxNzJlNDMiIC8+PHRleHQgeD0iMzUyIiB5PSIxMTUiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucyIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiPjU8L3RleHQ+PGNpcmNsZSBjeD0iMjY3IiBjeT0iMTMyIiByPSIxMyIgZmlsbD0iIzE3MmU0MyIgLz48dGV4dCB4PSIyNjciIHk9IjEzOCIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSJ3aGl0ZSI+NjwvdGV4dD48cGF0aCBkPSJNNDYxIDMwOSBMNDA2IDMwOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTcyZTQzIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPjxjaXJjbGUgY3g9IjQ2MSIgY3k9IjMwOSIgcj0iMTMiIGZpbGw9IiMxNzJlNDMiIC8+PHRleHQgeD0iNDYxIiB5PSIzMTUiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucyIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiPjc8L3RleHQ+PC9nPjwvc3ZnPg==" alt="Профиль. Передняя часть языка поднята, губы не округлены, воздух выходит через рот."><small>На схеме рот слева. Розовая область — язык. Передняя часть языка поднята.</small><div class="illustr"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjUwMCAxMDAgMTY4IDEwMiIgcm9sZT0iaW1nIj48cmVjdCB4PSI1MDAiIHk9IjEwMCIgd2lkdGg9IjE2OCIgaGVpZ2h0PSIxMDIiIGZpbGw9IiNmZmZjZjUiIC8+PGVsbGlwc2UgY3g9IjU4NCIgY3k9IjE1MSIgcng9Ijc5IiByeT0iMjQiIGZpbGw9IiNlN2E0YTYiIHN0cm9rZT0iIzk2M2I0MiIgc3Ryb2tlLXdpZHRoPSIyIiAvPjxlbGxpcHNlIGN4PSI1ODQiIGN5PSIxNTEiIHJ4PSI2MiIgcnk9IjkiIGZpbGw9IiMxNzJlNDMiIHN0cm9rZT0iIzk2M2I0MiIgc3Ryb2tlLXdpZHRoPSIyIiAvPjwvc3ZnPg==" alt="Вид губ спереди"><small><b>Губы спереди</b><br>Для /i/ оставьте губы неокруглёнными.</small></div></details>':''}</div><p>У A и I в нашем примере название совпадает со звуком. У M название состоит из двух звуков, /ɛ/ и /m/. Первый — гласный, похожий на начало русского «это». В слове нам понадобится только второй. Сравните с русским «мир». Букву называют «эм», но в начале слова мы не добавляем «э».</p>`}
 function choice(q,opts,correct,feedback){return `<div class="paper"><h2>${q}</h2>${opts.map((x,i)=>`<button class="choice ${state.done[screen]===i?(i===correct?'correct':'miss'):''}" onclick="answer(${i})" aria-pressed="${state.done[screen]===i}"><span>${i+1}</span>${x}</button>`).join('')}<div aria-live="polite">${state.done[screen]!=null?`<div class="note ${state.done[screen]===correct?'ok':'wrong'}"><b>${state.done[screen]===correct?'Верно':'Попробуйте ещё раз'}</b>${feedback[state.done[screen]]}</div>`:''}</div></div>`}
-function answer(n){if(!(screen in state.first))state.first[screen]=n;state.done[screen]=n;save();render(false)}
+function answer(n){rememberII(screen,n===keys[screen],state.first[screen]!==undefined&&state.first[screen]!==keys[screen]);if(!(screen in state.first))state.first[screen]=n;state.done[screen]=n;save();render(false)}
 function buildWord(){let v=state.draft,checked=state.done[6]===v;return `<p>Вспомните, как пишется «друг». Нажимайте буквы по порядку. В слове каждая из трёх встречается один раз.</p><div class="paper center">${aud('ami','Послушать слово')}<div class="out fr" aria-live="polite">${painted(v,checked)}</div><div class="letters">${[...'iam'].map(l=>`<button class="letter" ${v.includes(l)?'disabled':''} onclick="edit('${l}')">${l}</button>`).join('')}</div><p><button onclick="edit('')" ${!v?'disabled':''}>Стереть букву</button><button class="btn" ${v.length!==3?'disabled':''} onclick="answer(state.draft)">Проверить</button></p></div><div aria-live="polite">${checked?`<div class="note ${v==='ami'?'ok':'wrong'}"><b>${v==='ami'?'Верно. ami — друг.':'Проверим порядок'}</b>${v==='ami'?'В начале слышим /a/, в середине смыкаем губы для /m/, в конце звучит /i/.':v[0]!=='a'?'Проверьте первую букву. В начале рот открыт для /a/. Какая буква здесь нужна первой?':'Первая буква верна. Проверьте вторую. В середине губы смыкаются. Вспомните, какой звук вы так произносили.'}</div>`:''}</div>`}
 function edit(l){state.draft=l?state.draft+l:state.draft.slice(0,-1);delete state.done[6];save();render(false)}
 function promptBox(n){return `<details><summary>Разобрать тему с ИИ</summary><p>Скопируйте вопрос в любой чат. Текст можно изменить.</p><textarea id="prompt" rows="6">${prompts[unit(n)]} Объясните по-русски, затем дайте одно задание без новых слов и дождитесь ответа. Обращайтесь на «вы». Не оценивайте произношение по тексту.</textarea><button class="soft" onclick="copyText()">Скопировать вопрос</button></details>`}
@@ -138,41 +144,54 @@ case 5:return `<p>Выберите букву. Под ней показан зв
 <div class="maprow">${[...'ami'].map((c,i)=>`<button aria-pressed="${segment===i}" onclick="selectPart(${i});play(['A','m','I'][${i}],this)"><b lang="fr">${c}</b><span class="phon" lang="fr-fonipa">/${c}/</span><small>${i===1?'согласный':'гласный'}</small></button>`).join('')}</div>
 <div class="actions">${aud('parts','Три звука → слово')}${aud('blend','По слогам → слитно')}</div><div class="motion" id="move" aria-live="polite">${describe(segment)}</div>
 <div class="facts"><div><span class="badge">Слово</span><b lang="fr">ami</b></div><div><span class="badge">Звучание</span><b>/ami/</b></div><div><span class="badge">Перевод</span><b>друг</b></div></div></div>
-<h2>Где проходит граница слогов?</h2><p>Слог — часть слова с одним гласным звуком. В <i class="fr" lang="fr">ami</i> два гласных звука, <span class="phon">/a/</span> и <span class="phon">/i/</span>. Значит, слогов два. Ami — существительное мужского рода. Сравните с русским «мой друг». Во французском род каждого существительного будем запоминать вместе со значением. Существительные называют, например, людей и предметы. Род будем запоминать вместе со словом.</p><div class="note"><b>Два слога · одно слово</b><span class="big fr">a · mi</span><p>Произнесите отдельно последний слог /mi/. Затем соедините оба слога без паузы. Точка показывает границу на письме для этого упражнения.</p></div>`;
+<h2>Где проходит граница слогов?</h2><p>Слог — часть слова с одним гласным звуком. В <i class="fr" lang="fr">ami</i> два гласных звука, <span class="phon">/a/</span> и <span class="phon">/i/</span>. Значит, слогов два. Ami — существительное мужского рода. Сравните с русским «мой друг». Во французском род каждого существительного будем запоминать вместе со значением. Существительные называют, например, людей и предметы. </p><div class="note"><b>Два слога · одно слово</b><span class="big fr">a · mi</span><p>Произнесите отдельно последний слог /mi/. Затем соедините оба слога без паузы. Точка показывает границу на письме для этого упражнения.</p></div>`;
 case 6:return buildWord();
 case 7:return `<p>Оставим согласный из <i>mi</i> и заменим гласный. Попробуйте прочитать новый слог вслух до открытия разбора. Это упражнение на чтение, перевод не нужен.</p><div class="jumbo fr">ma</div>`+(!state.shown[7]?revealBtn(7,'Сравнить после попытки'):choice('Как вы соединили звуки?',['/am/','/ɛma/','/ma/'],2,['Вы начали с гласного. Здесь первой стоит m. Начните с сомкнутых губ, затем откройте рот.','В начало попало полное имя буквы M. Удержите только /m/, потом откройте рот для /a/.','Сначала /m/, затем /a/. Порядок верный. Произношение вы можете сравнить самостоятельно.'])+(state.done[7]!=null?aud('ma','Сравнить с озвучкой'):''));
 default:return more(n)
 }}
-function go(k){halt();if(k===1||k==='abc')letter=0;if(typeof k==='number'){state.step=k;state.seenPages[k]=true;state.lastPosition=pos('N0'+unit(k),'N0'+unit(k)+'.B'+String(k-starts[unit(k)]+1).padStart(2,'0'));if(k===5)state.seen=true;save()}else if(k!=='home'&&(screen==='home'||typeof screen==='number'))ret=screen;screen=k;render(true)}
+function go(k){halt();replay=null;if(k===1||k==='abc')letter=0;if(typeof k==='number'){state.step=k;state.seenPages[k]=true;state.lastPosition=pos('N0'+unit(k),'N0'+unit(k)+'.B'+String(k-starts[unit(k)]+1).padStart(2,'0'));if(k===5)state.seen=true;save()}else if(k!=='home'&&(screen==='home'||typeof screen==='number'))ret=screen;screen=k;render(true)}
 function render(top){halt();root.className=screen==='home'?'cover':'';let n=screen;
 if(n==='home')root.innerHTML=home();
 else if(typeof n==='number')root.innerHTML=page(n);
 else root.innerHTML=`<button class="link" onclick="go(ret||'home')">← ${ret&&ret!=='home'?'К уроку':'На обложку'}</button><h1>${({toc:'Оглавление',dict:'Мой словарь',abc:'Французский алфавит',review:'Повторение'})[n]}</h1>${extra(n)}`;
-if(!memory)root.insertAdjacentHTML('afterbegin','<small>Сохранение недоступно. Закладка действует до закрытия страницы.</small>');if(top){window.scrollTo(0,0);root.focus({preventScroll:true})}}
+if(!memory)root.insertAdjacentHTML('afterbegin','<small>Сохранение в браузере недоступно. Скачайте резервную копию перед выходом.</small>');if(top){window.scrollTo(0,0);root.focus({preventScroll:true})}}
 const {pos,branch,route}=BAZA_CORE
-const starts=[0,1,9,13,17,24],units=['','От алфавита к слову','Имена и слоги','Первое предложение','Своя мысль по-французски']
-const unit=n=>n<9?1:n<13?2:n<17?3:4
-const prompts=['','Я знаю A, M, I и ami. Почему название M длиннее звука в ami?','Я знаю ami, Mila, Lila, il, la и là. Как соединить /l/ с гласным, не добавляя лишних звуков?','Я разбираю Mila lit. и Il lit. Почему в lit остаётся буква t? Сравните со слогом ta.','Я знаю Mila, Lila, il, lit, parle. Покажите, как при замене одного слова меняется смысл фразы.']
+const starts=[0,1,9,13,17,24,30,35,40,47,53],units=['','От алфавита к слову','Имена и слоги','Первое предложение','Своя мысль по-французски',...sections.map(a=>a[1])]
+const unit=n=>starts.findIndex(v=>v>n)-1
+const prompts=['','Я знаю A, M, I и ami. Почему название M длиннее звука в ami?','Я знаю ami, Mila, Lila, il, la и là. Как соединить /l/ с гласным, не добавляя лишних звуков?','Я разбираю Mila lit. и Il lit. Почему в lit остаётся буква t? Сравните со слогом ta.','Я знаю Mila, Lila, il, lit, parle. Покажите, как при замене одного слова меняется смысл фразы.',...promptsII]
 const words=[[5,'ami','a.mi','друг · мужской род. Точка в транскрипции разделяет слоги.'],[9,'la','la','артикль перед существительным женского рода'],[9,'là','la','здесь, там · указание на место'],[10,'il','il','он · местоимение'],[10,'Mila','mi.la','Мила · имя'],[11,'Lila','li.la','Лила · имя'],[13,'lit','li','читает · форма глагола lire, читать'],[18,'parle','paʁl','говорит · здесь форма глагола parler, говорить']]
-const keys={4:1,6:'ami',7:2,8:1,10:0,11:1,12:true,13:1,15:true,16:2,17:0,20:true,21:true,22:true}
+const keys={4:1,6:'ami',7:2,8:1,10:0,11:1,12:true,13:1,15:true,16:2,17:0,20:true,21:true,22:true,...Object.fromEntries(roundsII.map(n=>[n,true]))}
 const tasks=Object.keys(keys).map(Number)
 const listen={12:['Mila','Lila'],21:['Mila lit.','Mila parle.','Lila lit.','Lila parle.']}
 const writes={review:['Лила читает. Мила говорит.','Lila lit. Mila parle.',19],15:['Лила читает.','Lila lit.',14],20:['Мила говорит.','Mila parle.',19],22:['Лила говорит. Мила читает.','Lila parle. Mila lit.',19]}
 function board(t){return '<div class="board">'+t+'</div>'}
 function pair(a,b){return '<div class="grid2">'+[a,b].map(([word,ipa,desc,read])=>'<div class="cell"><b>'+desc+'</b><span class="fr" lang="fr">'+word+'</span><span class="phon">/'+ipa+'/</span>'+(read?aud(read,'Слушать'):'')+'</div>').join('')+'</div>'}
 function revealBtn(n,t){return '<button class="soft" onclick="state.shown['+n+']=true;save();render(false)">'+t+'</button>'}
-function status(n){return state.done[n]===undefined?(listen[n]?'Слух не проверен':'Без ответа'):state.done[n]===(n==='review'?true:keys[n])?(state.aid[n]?'Верно после подсказки':state.first[n]===(n==='review'?true:keys[n])?'Верно с первой попытки':'Верно после исправления'):'Стоит повторить'}
+function status(n){if(itemsII[n])return progressII(n)||"Без ответа";return state.done[n]===undefined?(listen[n]?'Слух не проверен':'Без ответа'):state.done[n]===(n==='review'?true:keys[n])?(state.aid[n]?'Верно после подсказки':state.first[n]===(n==='review'?true:keys[n])?'Верно с первой попытки':'Верно после исправления'):'Стоит повторить'}
 function entry(n){return '<button class="journal" onclick="go('+n+')">'+String(n).padStart(2,'0')+'　'+title[n]+'<small>'+(n===state.step?'Здесь остановились · ':'')+(tasks.includes(n)?status(n):state.seenPages[n]?'Открывали':'')+'</small></button>'}
 function summary(u){return tasks.filter(n=>!u||unit(n)===u).map(entry).join('')}
 function page(n){
-let u=unit(n),intro=starts[u]===n?'<div class="badge" style="margin-bottom:14px;color:var(--fr)">'+units[u]+'</div>':''
-return '<div class="unitline"><span class="k">Урок '+u+' из 4　·　Стр. '+n+' из 23</span><span class="track"><i style="width:'+100*n/23+'%"></i></span></div><h1>'+title[n]+'</h1>'+intro+settings()+lesson(n)+(n===8||n===12||n===16?'<details><summary>Мои ответы за урок</summary>'+summary(u)+'</details>':'')+'<nav><button onclick="go('+(n===1?"\'home\'":n-1)+')">← '+(n===1?'Обложка':'Назад')+'</button>'+(n===23?'<button class="btn" onclick="go(\'review\')">Повторение</button>':tasks.includes(n)&&state.done[n]===undefined?'<button class="link" onclick="go('+(n+1)+')">Пропустить →</button>':nextBtn(n+1,starts.includes(n+1)?'К уроку '+(u+1):'Дальше'))+'</nav><div class="subnav"><button onclick="go(\'abc\')">Алфавит</button><button onclick="go(\'dict\')">Словарь</button><button onclick="go(\'review\')">Повторение</button></div>'+([8,12,16,23].includes(n)?promptBox(n):'')
+ const u=unit(n),ch=chap(n),end=n===starts[u+1]-1
+ const intro=starts[u]===n?'<div class="badge" style="margin-bottom:14px;color:var(--fr)">'+units[u]+'</div>':''
+ const ex=itemsII[n]?exerciseII():''
+ const pending=itemsII[n]?!state.rounds[n].rows.every(x=>x.ok):tasks.includes(n)&&state.done[n]===undefined
+ const nav=n===52?'<button class="btn" onclick="go(\'review\')">К повторению</button>':pending?'<button class="link" onclick="go('+(n+1)+')">Пропустить →</button>':nextBtn(n+1,n===23?'К главе II':end?'К уроку '+(u+1):'Дальше')
+ return '<div class="unitline"><span class="k">Глава '+ch.no+'　·　Урок '+u+'　·　Стр. '+n+' / 52</span><span class="track"><i style="width:'+100*n/52+'%"></i></span></div><h1>'+title[n]+'</h1>'+intro+settings()+
+  (n<24?lesson(n):headII(n)+lessonII(n)+ex)+
+  (end&&n!==23&&n!==52?'<details><summary>Мои ответы за урок</summary>'+summary(u)+'</details>':'')+
+  '<nav><button onclick="go('+(n===1?"'home'":n-1)+')">← '+(n===1?'Обложка':'Назад')+'</button>'+nav+'</nav>'+
+  '<div class="subnav"><button onclick="go(\'abc\')">Алфавит</button><button onclick="go(\'dict\')">Словарь</button><button onclick="go(\'review\')">Повторение</button></div>'+(end?promptBox(n):'')
 }
 function extra(id){
-if(id==='abc')return alphabetPage()
-if(id==='dict')return '<p>Здесь собраны слова с уже открытых страниц. Косые черты показывают звучание.</p>'+(words.filter(w=>state.seenPages[w[0]]).map(([n,w,i,t])=>board('<div class="dict"><span class="fr big">'+w+'</span>'+aud(w,'Слушать')+'</div><span class="phon">/'+i+'/</span><p>'+t+'</p><button onclick="go('+n+')">Открыть страницу '+n+'</button>')).join('')||'Первое слово появится на странице 5.')
-if(id==='review')return '<p>Выберите задание, чтобы вернуться к нему. Первый результат сохраняется после исправления. Вы можете пройти новую пробу без подсказки.</p>'+(state.seenPages[19]?board('<h2>Напишите по памяти</h2>'+writing('review')+'<small>'+status('review')+'</small>'):'')+practice()+(tasks.filter(n=>state.seenPages[n]).map(entry).join('')||'<p>Здесь появятся задания, которые вы открывали.</p>')
-return units.slice(1).map((t,j)=>'<h2>'+(j+1)+' · '+t+'</h2>'+title.slice(starts[j+1],starts[j+2]).map((_,k)=>entry(starts[j+1]+k)).join('')).join('')+'<div class="actions"><button onclick="go(\'abc\')">Алфавит</button><button onclick="go(\'dict\')">Словарь</button><button onclick="go(\'review\')">Повторение</button></div>'
+ if(id==='abc')return alphabetPage()
+ if(id==='dict')return dictII()
+ if(id==='review')return reviewII()
+ return chapters.map(c=>'<section class="contentsII"><div class="k">Глава '+c.no+' · Страницы '+c.first+'–'+c.end+'</div><h2>'+c.label+'</h2><p>'+c.sub+'</p>'+nextBtn(c.first,'Открыть главу '+c.no)+units.slice(1).map((t,j)=>{
+ let a=starts[j+1],b=starts[j+2]-1
+ if(a<c.first||a>c.end)return ''
+ const opened=state.step>=a&&state.step<=b
+ return '<details '+(opened?'open':'')+'><summary>'+(j+1)+' · '+t+'<small>Стр. '+a+'–'+b+(opened?' · Здесь остановились':'')+'</small></summary>'+title.slice(a,b+1).map((_,k)=>entry(a+k)).join('')+'</details>'
+ }).join('')+'</section>').join('')+'<div class="actions"><button onclick="go(\'abc\')">Алфавит</button><button onclick="go(\'dict\')">Словарь</button><button onclick="go(\'review\')">Повторение</button></div>'
 }
 function practice(){
 let deck=[['Прочитайте учебное имя Mima. Какой слог идёт вторым?','/mi.ma/. Второй слог — /ma/. Начните его с сомкнутых губ.','Mima']]
@@ -181,7 +200,7 @@ if(state.seenPages[14])deck.push(['Как написать «Он читает»
 if(state.seenPages[19])deck.push(['Как сказать «Он говорит»? Затем замените «он» именем Лила.','Il parle. → Lila parle. Заменили только того, кто говорит.','Il parle. Lila parle.'])
 return !state.seenPages[5]?'<p>Для первой пробы откройте разбор ami на странице 5.</p>':deck.map(([q,a,r])=>'<details><summary>'+q+'</summary><p>'+a+'</p>'+aud(r,'Слушать')+'</details>').join('')
 }
-function mark(n,v){if(!(n in state.first))state.first[n]=v;state.done[n]=v;save()}
+function mark(n,v){rememberII(n,v===keys[n],state.aid[n]||state.first[n]!==undefined&&state.first[n]!==keys[n]);if(!(n in state.first))state.first[n]=v;state.done[n]=v;save()}
 function listenPage(n){
 if(state.listens[n]==null){state.listens[n]=Math.floor(Math.random()*listen[n].length);save()}
 let g=state.listens[n],done=state.done[n]
@@ -212,11 +231,16 @@ function writing(n){
 let q=writes[n],ok=state.done[n],a=state.text[n]||''
 return '<form onsubmit="checkText(screen);return false"><label for="written">'+(q?'<b>'+q[0]+'</b>':'Ваш ответ')+'</label><input id="written" class="scribble" autocapitalize="sentences" autocomplete="off" spellcheck="false" maxlength="90" lang="fr" value="'+esc(a)+'" oninput="draftText(this.value)"><details><summary>Латинские буквы для ввода</summary><div class="kb">'+[...(n===15?'ailmt':'aeilmprt'),' ','.','←'].map(x=>'<button type="button" onclick="typeKey(\''+x+'\')">'+(x===' '?'Пробел':x)+'</button>').join('')+'</div></details><div class="actions"><button class="btn">Проверить</button><button type="button" onclick="showKey()">Показать образец</button></div><div id="result" aria-live="polite">'+(ok==null?'':reply(n,a))+'</div></form>'
 }
-function draftText(s){state.text[screen]=s;delete state.done[screen];$('result').innerHTML='';save()}
+function draftText(s){
+ if(state.done[screen]!==undefined){
+  const fwd=document.querySelector('main nav button:last-child')
+  if(fwd){fwd.className='link';fwd.textContent='Пропустить →'}
+ }
+ state.text[screen]=s;delete state.done[screen];$('result').innerHTML='';save()}
 function typeKey(k){let b=$('written'),a=b.value;b.value=k==='←'?a.slice(0,-1):a+(/(^|\.)\s*$/.test(a)&&!a.trim()||/\.\s*$/.test(a)?k.toUpperCase():k);draftText(b.value)}
 function reply(n,a){return '<div class="note '+(state.done[n]?'ok':'wrong')+'">'+assess(a,expected(n))+'</div>'+(state.done[n]?aud(expected(n),'Сверить звучание'):'')}
-function checkText(n){let a=$('written').value;if(!a.trim()){$('result').textContent='Сначала введите ответ.';return}state.text[n]=a;mark(n,assess(a,expected(n)).startsWith('Верно.'));$('result').innerHTML=reply(n,a)}
-function showKey(){if(state.done[screen]!==true)state.aid[screen]=true;save();$('result').innerHTML='<div class="aside">Сравните с образцом <b class="fr">'+expected(screen)+'</b>. Затем закройте его и напишите самостоятельно.</div><button type="button" onclick="document.getElementById(\'result\').textContent=\'\'">Скрыть</button>'}
+function checkText(n){let a=$('written').value;if(!a.trim()){$('result').textContent='Сначала введите ответ.';return}state.text[n]=a;mark(n,assess(a,expected(n)).startsWith('Верно.'));render(false);$('result').scrollIntoView({block:'nearest'})}
+function showKey(){if(state.done[screen]!==true){state.aid[screen]=true;rememberII(screen,false)}save();$('result').innerHTML='<div class="aside">Сравните с образцом <b class="fr">'+expected(screen)+'</b>. Затем закройте его и напишите самостоятельно.</div><button type="button" onclick="document.getElementById(\'result\').textContent=\'\'">Скрыть</button>'}
 const pathGraph={payload:{start:0,edges:[],transitions:[]}}
 for(let i=0;i<4;i++)for(let j of [1,2]){pathGraph.payload.edges.push({start:i,end:i^j,edgeId:j});pathGraph.payload.transitions.push({start:i,end:i^j})}
 let path=state.path||[]
@@ -239,7 +263,7 @@ case 16:return '<p>Вслушайтесь в два примера. В перв�
 case 17:return '<p>Начните с /m/. Губы сомкнуты, голос звучит, воздух выходит через нос. Сохраните положение губ, остановите голос и на мгновение задержите воздух. Затем разомкните губы, выпуская воздух через рот. Получится /p/.</p>'+pair(['ma','ma','Голос с начала','ma'],['pa','pa','Смычка без голоса','pas'])+'<div class="actions">'+aud('P','Имя P')+'</div><p>Название P — /pe/. В слоге pa после согласного сразу звучит /a/. Легко коснитесь пальцами горла. На /m/ чувствуется вибрация, при подготовке /p/ её нет.</p>'+choice('Что у /m/ и /p/ общего?',['Губы смыкаются','Голос звучит с самого начала'],0,['Разница возникает в работе голоса и в том, как выходит воздух.','Попробуйте удерживать /m/. Перед /p/ голос выключается.'])
 case 18:return '<p>Новое действие — «говорит». Послушайте слово целиком, затем разберите его по частям.</p>'+board('<div class="display fr">pa<span class="clue">r</span>l<span class="silent">e</span></div><div class="center phon">/paʁl/　'+aud('parle','Слушать')+'</div>')+'<h2>Где образуется /ʁ/?</h2><p>В нашем образце r обозначает /ʁ/. Расслабьте кончик языка у нижних зубов. Слегка приблизьте заднюю часть языка к мягкому нёбу, словно оставляете воздуху узкий проход. Не напрягайте горло и не пытайтесь добиваться сильной вибрации.</p><div class="aside">После /pa/ переместите внимание к задней части языка для /ʁ/. Затем поднимите кончик языка для /l/. Между согласными гласного нет.</div><p>В этом произношении конечная e молчит. Слышен только один гласный /a/, поэтому слог один. В других вариантах речи конечная e может звучать.</p><details><summary>Если трудно соединить /ʁ/ и /l/</summary><p>Сначала послушайте всё слово и найдите /a/. Затем медленно соедините /aʁ/ с /l/. Верните начальный /p/. Разбирать смысл фразы можно, пока вы ещё отрабатываете произношение.</p></details>'
 case 19:return '<p>Исходная фраза — «Мила читает». Поменяйте действие, затем имя. Обратите внимание на часть предложения, которая осталась прежней.</p>'+board('<div id="studio" aria-live="polite">'+studio(0)+'</div>')+'<h2>Почему глагол остаётся тем же?</h2><p>Мы говорим об одном человеке со стороны. В грамматике это третье лицо единственного числа. И Мила, и Лила подходят под это описание. Имя можно заменить, сохранив форму глагола.</p><p>В Mila parle последним произнесённым слогом будет всё слово parle. Конечная e не создаёт добавочного слога в нашем образце.</p>'
-case 23:return freeTask()+'<p>Первая глава ведёт от знака A до предложений о двух людях. Ниже видны именно ваши ответы. Произношение вы сравниваете с образцом самостоятельно.</p>'+board('<b>Проверено заданий · '+tasks.filter(i=>i in state.done).length+' из '+tasks.length+'</b><p>В слуховых заданиях использована синтетическая речь. Нажатие на кнопку прослушивания не считается ответом.</p><button class="soft" onclick="go(\'review\')">Новая проба без образца</button>')+units.slice(1).map((t,j)=>'<h2>'+t+'</h2>'+summary(j+1)).join('')+'<p>На следующем занятии сначала попробуйте написать две фразы по памяти. Затем вернитесь к нужному разбору. Дальше в программе — названия предметов, род и артикли. Эта глава заканчивается здесь.</p>'
+case 23:return freeTask()+'<p>Первая глава ведёт от знака A до предложений о двух людях. Ниже видны именно ваши ответы. Произношение вы сравниваете с образцом самостоятельно.</p>'+board('<b>Проверено заданий · '+tasks.filter(i=>i<=23&&i in state.done).length+' из '+tasks.filter(i=>i<=23).length+'</b><p>В слуховых заданиях использована синтетическая речь. Нажатие на кнопку прослушивания не считается ответом.</p><button class="soft" onclick="newProbe()">Новая проба без образца</button>')+units.slice(1,5).map((t,j)=>'<h2>'+t+'</h2>'+summary(j+1)).join('')+'<p>На следующем занятии сначала попробуйте написать две фразы по памяти. Затем вернитесь к нужному разбору. Во второй главе вы назовёте предметы, разберёте род и артикли и уточните, что читает Мила.</p>'
 }}
 function freeTask(){
 let t=state.text.free||''
@@ -280,15 +304,15 @@ function another(n){
 }
 function copyFile(){
  const link=document.createElement('a')
- link.href=URL.createObjectURL(new Blob([JSON.stringify({format:'baza.fr.N.v1',data:state})],{type:'application/json'}))
+ link.href=URL.createObjectURL(new Blob([JSON.stringify({format:'baza.fr.N.v2',data:state})],{type:'application/json'}))
  link.download='BAZA-FR-'+new Date().toISOString().slice(0,10)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),6000)
 }
 function clean(v){
- if(!v||!Number.isInteger(v.step)||v.step<0||v.step>23||!v.done)throw Error()
+ if(!v||!Number.isInteger(v.step)||v.step<0||v.step>52||!v.done)throw Error()
  const out={step:v.step,choice:[0,1,2].includes(v.choice)?v.choice:0,draft:typeof v.draft==='string'&&/^(?!.*(.).*\1)[aim]{0,3}$/.test(v.draft)?v.draft:'',theme:v.theme==='dark'?'dark':'light',slow:v.slow===true,path:Array.isArray(v.path)?v.path.filter(i=>i===1||i===2).slice(-24):[]}
  for(let k of ['first','done','text','aid','heard','shown','seenPages','listens']){
   out[k]={}
-  for(let i of [...Array.from({length:23},(_,j)=>j+1),'free','review']){
+  for(let i of [...Array.from({length:52},(_,j)=>j+1),'free','review']){
    let x=v[k]?.[i]
    if(k==='text'?typeof x==='string'&&x.length<=160:k==='listens'?Number.isInteger(x)&&x>=0&&x<(i===12?2:4):['first','done'].includes(k)?typeof x==='boolean'||[0,1,2].includes(x)||typeof x==='string'&&/^[aim]{3}$/.test(x):typeof x==='boolean')out[k][i]=x
   }
@@ -300,27 +324,27 @@ function clean(v){
  for(let k of ['first','done','aid','heard'])if(typeof z[k]==='boolean')rec[k]=z[k]
  if(typeof z.text==='string')rec.text=z.text.slice(0,90)
  }
- return out
+ cleanII(v,out);return out
 }
 async function importFile(el){
  let f=el.files[0];if(!f)return
  try{
  if(f.size>150000)throw Error()
- let x=JSON.parse(await f.text());if(x.format!=='baza.fr.N.v1')throw Error()
+ let x=JSON.parse(await f.text());if(!['baza.fr.N.v1','baza.fr.N.v2'].includes(x.format))throw Error()
  let incoming=clean(x.data)
- if(!confirm('Восстановить главу со страницы '+incoming.step+'? Текущий прогресс этой главы будет заменён.'))return
+ if(!confirm('Восстановить книгу со страницы '+incoming.step+'? Это заменит текущий прогресс обеих глав. Сначала сохраните нужную копию.'))return
  localStorage.setItem(key,JSON.stringify(incoming));location.reload()
  }catch(e){msg('Не удалось восстановить копию. Проверьте файл и доступ к памяти браузера.')}finally{el.value=''}
 }
 if('serviceWorker' in navigator){
  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(reg=>{
  let ch=new MessageChannel()
- ch.port1.onmessage=({data})=>{$('offlineN').textContent=data.build==='v2.1.0'&&data.complete?'Глава и звук доступны офлайн.':'Обновление загружается. Откройте книгу снова при подключении к сети.'}
+ ch.port1.onmessage=({data})=>{$('offlineN').textContent=data.build==='v2.2.0'&&data.complete?'Обе главы и звук доступны офлайн.':'Обновление загружается. Откройте книгу снова при подключении к сети.'}
  reg.active.postMessage({type:'PAGES_STATUS'},[ch.port2])
  }).catch(()=>{$('offlineN').textContent='Офлайн-копия не подтверждена. Проверьте подключение.'})
 }else $('offlineN').textContent='Для автономной работы откройте сайт в обычном браузере.'
 
-save();render(true)
+prepareII();save();render(true)
 
 const panel=document.getElementById('pal'),colors=document.getElementById('colors')
 function togglePal(){panel.hidden=!panel.hidden;colors.setAttribute('aria-expanded',String(!panel.hidden));if(panel.hidden)colors.focus({preventScroll:true});else panel.querySelector('[aria-pressed=true]').focus({preventScroll:true})}

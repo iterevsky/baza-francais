@@ -1,0 +1,34 @@
+/* Глава II. Палитру и типографику наследуем от первой главы. */
+.leadII{font:clamp(21px,3.3vw,26px)/1.4 var(--serif);color:var(--ink);margin:17px 0 22px}
+.contentsII{margin:22px 0 45px}.contentsII h2{font-size:clamp(27px,6vw,39px);margin-top:12px}.contentsII details{border-bottom:1px solid var(--thin);margin:0;padding:10px 0}.contentsII summary small{margin:4px 0 0 20px}.contentsII>.btn{margin:4px 0 17px}
+.still{display:block;max-width:210px;width:100%;margin:0 auto}
+.storyII{padding:20px 3%;background:var(--frbg);border-radius:14px;display:flex;align-items:center;justify-content:space-evenly;gap:12px;margin:20px 0 26px}
+.storyII .still{width:47%;margin:0}.storyII .big{font-size:clamp(38px,7vw,60px)}.storyII .badge{color:var(--muted);margin-bottom:12px}.storyII .audio{background:var(--paper)}.storyII p{margin:10px 0 0}
+main:not(.cover) h2{margin-top:1em}.dictII{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.tileII{background:var(--page);border:1px solid var(--thin);border-radius:12px;padding:clamp(12px,2.6vw,25px);min-width:0;text-align:center}
+.tileII .fr{font-size:clamp(26px,4.7vw,42px);line-height:1.25;margin:6px auto;overflow-wrap:anywhere}
+.tileII small{margin:6px 0 10px}.tileII details{font-size:16px;margin:8px 0 0}.tileII details p{margin-top:0}
+.letterTiles{display:flex;gap:6px;margin:12px 0}.letterTiles button{flex:1;min-width:0;padding:8px 1px 6px;background:var(--paper);border:1px solid var(--thin)}
+.letterTiles [aria-pressed=true]{background:var(--frbg);box-shadow:inset 0 -3px 0 var(--fr);border-color:var(--fr)}.letterTiles .fr{display:block;font-size:clamp(32px,6vw,48px);line-height:1.35}.letterTiles .phon{font-size:17px}
+.morphTabs{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:3px 0 18px}.morphTabs button{flex-grow:1}
+.morphTabs [aria-pressed=true]{color:var(--fr);background:var(--frbg);border-color:var(--fr);box-shadow:inset 0 -3px var(--fr)}
+.sceneII{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;max-width:520px;margin:22px auto}
+.fixedII>div:nth-child(odd){opacity:.23}.fixedII>div:nth-child(2){outline:2px solid var(--fr);border-radius:12px}
+.toneII svg:not(.audio svg){display:block;width:90%;color:var(--ph);margin:6px auto;max-width:210px}.toneII .cell>.fr{font-size:clamp(20px,5vw,35px)}
+.articlesII{width:100%;table-layout:fixed;border-spacing:4px;text-align:center;font-size:15px;line-height:1.4}
+.articlesII th{background:var(--frbg);color:var(--fr);padding:10px 5px;border-radius:7px}.articlesII td{background:var(--phbg);border-radius:7px}.articlesII th:first-child{width:25%}.articlesII .audio{font-family:var(--serif);font-size:clamp(18px,3vw,24px);padding:6px 1px;width:100%;border-radius:7px}
+.readII{display:grid;grid-template-columns:1fr 2fr;align-items:start;border-bottom:1px solid var(--line);padding:16px 8px}.readII details{margin:0}.readII .fr{padding:0 5px}
+.exerciseII{margin-top:20px;scroll-margin-top:14px;padding:clamp(13px,4vw,26px);border:1px solid var(--thin);background:var(--page);border-radius:14px}
+.progressII{display:flex;align-items:center;gap:12px;justify-content:space-between;color:var(--muted)}
+.progressII>div{display:flex;gap:4px}.progressII i{display:block;background:var(--thin);width:16px;height:6px;border-radius:6px}
+.progressII .pastII{background:var(--yes)}.progressII .nowII{background:var(--diff)}
+.askII{font:clamp(22px,3.8vw,29px)/1.28 var(--serif);color:var(--ink);margin:14px 0 20px}.gapII{margin:16px 0 0}
+.exerciseII .choice{font-size:17px;background:var(--paper);line-height:1.4}.exerciseII .choice:hover{background:var(--frbg)}.exerciseII .correct{background:var(--yesbg)}.exerciseII .miss{background:var(--badbg)}
+.exerciseII #readyII{font-size:14px;color:var(--muted)}#feedbackII{scroll-margin-bottom:66px;outline:none}
+.kb button{touch-action:manipulation}label[for=responseII],label[for=ownII]{font-size:14px;color:var(--muted)}
+.scribble:focus-visible,textarea:focus-visible{outline:2px solid var(--fr);outline-offset:3px}.exerciseII input[readonly]{color:var(--yes);border-color:var(--yes)}
+main:not(.cover) .board .display{overflow-wrap:break-word}main:not(.cover) .board .display.fr{font-size:clamp(28px,5.8vw,48px)}
+@media(max-width:510px){.articlesII{font-size:13px;border-spacing:3px}.articlesII th{font-weight:600;padding:10px 2px}.articlesII th:first-child{width:27%}.articlesII .audio svg{width:12px;margin-right:1px}.articlesII .audio{font-size:17px}.tileII .audio,.storyII .audio{font-size:13px;padding:7px 9px}.tileII .audio svg{width:13px;margin-right:4px}.tileII small{font-size:13px}.storyII .still{width:42%}.storyII{gap:8px}.dictII{gap:6px}.dictII .tileII{padding:12px 4px}.tileII .fr{font-size:26px}.unitline .track{width:18%}.exerciseII .choice{padding-inline:8px}.contentsII summary{font-size:16px}.unitline .k{letter-spacing:.045em}.exerciseII .btn,.board .btn{padding:11px 13px}.morphTabs button{padding:9px 6px;font-size:14px}.readII{gap:10px}}
+@media(max-width:365px){.articlesII{font-size:12px}.articlesII th:first-child{width:28%}.articlesII .audio{font-size:16px}.articlesII .audio svg{display:none}.tileII .fr{font-size:22px}.storyII .big{font-size:33px}.tileII{padding-inline:6px}.unitline .k{font-size:10px}.progressII i{width:11px}.hero .line{gap:3px}.hero .line button{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.sceneII>div{transition:opacity .3s}}
+#dock.topII{top:max(10px,env(safe-area-inset-top));bottom:auto}

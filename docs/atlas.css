@@ -1,0 +1,49 @@
+.atlas-pane {
+  border:1px solid var(--thin); border-radius:16px; padding:clamp(12px,3vw,24px);
+  margin:18px 0; background:var(--page); color:var(--text);
+}
+.atlas-lead {font-size:16px; line-height:1.45}
+.atlas-controls {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(6px,1vw,10px); margin:15px 0 17px}
+.atlas-controls button {
+  min-width:0; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:3px 14px;
+  padding:10px 4px; background:var(--paper); border:1px solid var(--line); color:var(--fr);
+}
+.atlas-controls button:hover {border-color:var(--fr)}
+.atlas-controls button[aria-pressed=true] {background:var(--frbg); border-color:var(--fr); box-shadow:inset 0 -3px var(--fr)}
+.atlas-controls button span {display:flex; align-items:center; font:30px/1.14 var(--serif)}
+.atlas-controls svg {width:16px; height:16px; margin-right:5px; color:var(--ph)}
+.atlas-controls button em {font:18px/1.3 'DejaVu Sans',Arial,sans-serif; color:var(--ph)}
+.atlas-controls .sounding em {background:var(--ph); color:var(--paper); border-radius:5px}
+.atlas-draw {display:grid; grid-template-columns:1.25fr 1fr; gap:0; background:var(--paper); border:1px solid var(--thin); border-radius:10px; padding:12px 0}
+.atlas-part {display:grid; grid-template-rows:auto 1fr auto; justify-items:center; align-items:center; text-align:center; font-size:15px; line-height:1.25; color:var(--muted); padding:0 5px}
+.atlas-part+.atlas-part {border-left:1px solid var(--thin)}
+.atlas-part strong {font-size:17px; color:var(--ink)}
+.atlas-part svg {display:block; width:100%; max-width:258px; margin:6px auto}
+.atlas-part+.atlas-part svg {max-width:192px; width:85%}
+.atlas-stroke {fill:none; stroke:var(--muted); stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round}
+.atlas-nose {fill:var(--frbg); stroke:var(--line)}
+.atlas-roof {fill:var(--line); stroke:var(--muted)}
+.atlas-teeth {fill:var(--paper); stroke:var(--ink)}
+.atlas-skin,.atlas-tongue {fill:var(--wine); fill-opacity:.21; stroke:var(--wine); stroke-width:4}
+.atlas-part+.atlas-part .atlas-skin {stroke-width:2.4}
+.atlas-opening {fill:var(--ink);stroke:var(--wine);stroke-width:2}
+.atlas-guide {display:flex; align-items:flex-start; gap:12px; color:var(--text); font-size:16px; line-height:1.5; margin:18px 0 14px}
+.atlas-guide b {border-radius:6px; display:block; color:var(--ph); background:var(--phbg); padding:5px 9px; font:600 22px/1.3 'DejaVu Sans',Arial,sans-serif}
+.atlas-pane small {border-top:1px solid var(--thin); padding-top:12px; line-height:1.42}
+@media(max-width:550px) {
+  .atlas-controls button {flex-direction:column; padding:8px 3px}
+  .atlas-controls button span {font-size:26px}
+  .atlas-controls button em {font-size:17px}
+  .atlas-draw {grid-template-columns:1.18fr 1fr}
+  .atlas-part {font-size:13px}
+  .atlas-part strong {font-size:14px}
+  .atlas-part svg {margin:8px auto}
+  .atlas-guide {gap:8px}
+  .atlas-guide b {font-size:18px; padding:3px 6px}
+  .atlas-stroke {stroke-width:4.2}
+}
+@media(max-width:370px) {
+  .atlas-guide {display:block}
+  .atlas-guide b {font-size:16px; display:inline-block; margin-right:7px; padding:1px 4px}
+  .atlas-part {padding:0 2px}
+}
