@@ -1,0 +1,25 @@
+.writing23>h2:first-child{margin-top:0;font-size:clamp(26px,4vw,34px)}
+.writing23 label,.exerciseII>small{display:block;color:var(--muted);font:15px/1.5 var(--sans);margin:12px 0 6px}
+.writing23 textarea{resize:vertical;line-height:1.45;font-size:clamp(19px,3vw,24px)}
+#second23{margin-top:24px;padding-top:22px;border-top:1px solid var(--thin)}
+#summary23{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+#summary23 div{padding:14px;background:var(--frbg);color:var(--fr);border-radius:12px;line-height:1.35}
+#summary23 b{font:600 16px/1.4 var(--sans)}#summary23 small{display:block;margin-top:5px;color:var(--ink)}
+.delta23{font:clamp(22px,4vw,33px)/1.6 var(--serif);color:var(--fr);text-align:center;background:var(--frbg);border-radius:12px;padding:10px}
+.delta23 strong{font-weight:400;color:var(--diff);background:var(--diffbg);border-bottom:2px solid}
+.cmp23 button.audio{font-size:19px}
+#pair23{margin:18px 0}#pair23 .audio{margin-top:5px}
+#reveal23{display:block;margin:15px auto}
+#reveal23[hidden],#answerII[hidden],#second23[hidden]{display:none!important}
+.progressII>div{min-width:0}.progressII i{flex-shrink:1}
+@media(max-width:500px){#summary23{grid-template-columns:1fr}.progressII i{width:11px}.cmp23 button.audio{font-size:17px}}
+
+.figureKey{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));column-gap:26px;row-gap:3px;text-align:left;color:var(--ink);padding-left:25px;margin:14px 0 5px;font:16px/1.5 var(--sans)}
+.figureKey li::marker{color:var(--fr);font-weight:bold}
+.sense23{scroll-margin-top:96px}
+.sense23 [hidden]{display:none!important}
+.sense23 .actions{gap:10px}
+.sense23 .actions button{min-height:44px}
+.sense23 .ask23,.sense23 .contrast23{margin-top:20px}
+.sense23 .note{margin:12px 0}
+.sense23 .ask23 button:disabled{opacity:.7}

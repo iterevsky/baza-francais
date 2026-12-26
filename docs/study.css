@@ -1,0 +1,71 @@
+/* Объяснения и короткие опыты в основном маршруте. */
+.s23-lab {
+  margin:20px 0; padding:clamp(13px,3vw,22px);
+  background:var(--page); border:1px solid var(--thin); border-radius:14px;
+  color:var(--text); font-size:16px; line-height:1.52;
+}
+.s23-lab [hidden] {display:none!important}
+.s23-lab .badge {color:var(--fr);letter-spacing:.075em}
+.s23-lab p {margin:10px 0 14px}
+.s23-caption,.s23-listen,.s23-pair {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.s23-lab .s23-past {color:var(--yes);font:600 13px/1.3 var(--sans)}
+.s23-past:empty,.s23-reply:empty {display:none}
+.s23-options,.s23-steps {display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+.s23-options button,.s23-spell button,.s23-steps button {
+  color:var(--fr);background:var(--paper);border:1px solid var(--line);
+  padding:8px 5px;min-height:48px;line-height:1.3;
+}
+.s23-lab button[aria-pressed=true] {color:var(--fr);background:var(--frbg);border-color:var(--fr);box-shadow:inset 0 -3px var(--fr)}
+.s23-lab button:focus-visible,.s23-add button:focus-visible {outline:3px solid var(--diff);outline-offset:3px}
+.s23-lab .s23-options button:disabled {opacity:1;cursor:default}
+.s23-lab .s23-options button:disabled[aria-pressed=true] {color:var(--yes);border-color:var(--yes);background:var(--yesbg);box-shadow:inset 0 -3px var(--yes)}
+.s23-options button[lang=fr] {font:normal 24px/1.2 var(--serif)}
+.s23-cuts {grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.s23-cuts button[lang=fr] {font-size:clamp(18px,5.5vw,30px);padding-inline:1px}
+.s23-cuts span {color:var(--diff);font-weight:700}
+.s23-ready {display:block;margin:10px 0 0}
+.s23-reply:not(:empty) {
+  margin-top:14px;border-left:3px solid;padding:12px;border-radius:0 9px 9px 0;
+  scroll-margin-bottom:72px;
+}
+.s23-fix:not(:empty) {color:var(--diff);background:var(--diffbg)}
+.s23-ok:not(:empty) {color:var(--yes);background:var(--yesbg)}
+.s23-reply .audio {display:flex;margin-top:9px}
+.s23-steps {grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.s23-steps.s23-rhythm {grid-template-columns:.8fr 1.3fr}
+.s23-steps button {padding:8px 1px 12px;color:var(--ph);font:normal clamp(17px,4.2vw,26px)/1.5 "DejaVu Sans",Arial,sans-serif}
+.s23-steps svg {display:block;width:14px;height:14px;margin:0 auto 4px}
+.s23-rhythm button {font:normal clamp(23px,5.5vw,34px)/1.5 var(--serif);color:var(--fr)}
+.s23-steps em {font-style:normal;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;color:var(--diff)}
+.s23-steps button.sounding {background:var(--phbg);color:var(--ph);box-shadow:inset 0 -3px var(--ph);border-color:var(--ph)}
+.s23-action {margin:14px 0;min-height:3.1em}
+.s23-pair {background:var(--phbg);padding:10px 14px;border-radius:10px;gap:8px}
+.s23-pair small {color:var(--ph);flex:1 1 230px}
+.s23-pair .audio {background:var(--paper)}
+.s23-line {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+.s23-spell {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(36px,48px);gap:4px}
+.s23-spell button {padding:4px 2px;font:normal 28px/1.3 var(--serif)}
+.s23-add .aside {font-size:16px}
+.s23-add .s23-result p:last-child {margin-bottom:0}
+@media(max-width:430px){
+ .s23-steps:not(.s23-rhythm){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .s23-steps:not(.s23-rhythm) button{font-size:21px}
+ .s23-steps:not(.s23-rhythm) svg{display:inline-block;margin:0 4px 0 0}
+ .s23-lab{padding:13px 11px}
+ .s23-spell{grid-auto-columns:minmax(36px,44px)}
+ .s23-line{gap:4px;margin-top:14px}
+ .s23-action{min-height:4.7em}
+ .s23-caption .badge{letter-spacing:.035em}
+}
+@media(prefers-reduced-motion:no-preference){
+ .s23-lab button {transition:background .17s,border-color .17s,box-shadow .17s}
+ .s23-add .changed {display:inline-block}
+}
+.s23-extra {display:block;margin-top:13px;color:var(--muted);font-size:13px;line-height:1.4}
+.s23-spell button {min-width:0}
+.s23-line .audio {min-height:44px}
+@media(max-width:560px){
+ .s23-line {display:grid;grid-template-columns:1fr 45px;gap:7px}
+ .s23-line .audio {justify-content:center;font-size:0;padding:0;width:45px;height:45px}
+ .s23-line .audio svg {margin:0}
+}

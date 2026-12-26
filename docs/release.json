@@ -1,5 +1,5 @@
 {
-  "appVersion": "2.2.0",
+  "appVersion": "2.3.1",
   "scope": [
     "N01",
     "N02",
@@ -22,9 +22,19 @@
       "last": 52
     }
   ],
-  "clips": 131,
+  "clips": 177,
   "voice": "Piper fr_FR-siwis-medium",
   "legacy": "alpha6.html",
   "review": "Synthetic voice. AI reviewed. Human phonetic review pending.",
-  "upgradeFrom": "2.1.0"
+  "upgradeFrom": "2.2.0",
+  "features": [
+    "Слогоделение и ритм",
+    "Разбор артикуляции",
+    "Слуховые пары",
+    "Связный рассказ",
+    "Понимание текста",
+    "Повторение по навыкам"
+  ],
+  "progress": "baza.fr.book.v2",
+  "baseCommit": "57d7d4c39ecdfcb6c790ddebd239bc2158afc90f"
 }
