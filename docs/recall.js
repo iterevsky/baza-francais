@@ -97,8 +97,18 @@ skill23('52b','Услышать местоимение и артикль',
  ['Il lit le livre.','Elle lit un livre.','Il lit un livre.','Elle lit le livre.'].map(w=>dictation23(w,(w.startsWith('Il')?'В начале /il/. ':'В начале /ɛl/. ')+(w.includes(' un ')?'Дальше слышен носовой гласный перед livre.':'Перед livre слышен /lə/.'))))
 // Старая история страницы остаётся в plan. В редакции 2.3 сроки относятся к конкретным умениям.
 function load23(v,out){
- out.own24={}
- for(const n of [72,92,112]){
+ out.notes271={};out.last271=[0,1,2,3].includes(v.last271)?v.last271:0
+ for(const i of [0,1,2,3]){
+  const r=v.notes271?.[i]
+  if(typeof r?.text==='string')out.notes271[i]={text:r.text.slice(0,150),checked:r.checked===true}
+ }
+ out.transfer261={}
+ for(const n of [192,212,232]){
+  const r=v.transfer261?.[n]
+  if(typeof r?.text==='string'&&Number.isInteger(r.i)&&r.i>=0&&r.i<transfer261[n][2].length)out.transfer261[n]={text:r.text.slice(0,170),i:r.i,checked:r.checked===true}
+ }
+ out.own24={};if(typeof v.story26?.text==='string')out.story26={text:v.story26.text.slice(0,260),checked:v.story26.checked===true};if(typeof v.mail251?.text==='string')out.mail251={text:v.mail251.text.slice(0,150),checked:v.mail251.checked===true}
+ for(const n of [72,92,112,132,152,172,192,212,232,252,272,292]){
   const r=v.own24?.[n]
   if(r&&typeof r.text==='string')out.own24[n]={text:r.text.slice(0,150),checked:r.checked===true}
  }
@@ -112,7 +122,7 @@ function load23(v,out){
   }
  }
  out.errors23={}
- for(let i=1;i<=21;i++){const e=v.errors23?.[i];if(e&&Number.isInteger(e.n)&&e.n>0&&e.n<=last24&&typeof e.value==='string')out.errors23[i]={n:e.n,value:e.value.slice(0,190)}}
+ for(let i=1;i<=57;i++){const e=v.errors23?.[i];if(e&&Number.isInteger(e.n)&&e.n>0&&e.n<=last24&&typeof e.value==='string')out.errors23[i]={n:e.n,value:e.value.slice(0,190)}}
  if(!out.origin&&Array.isArray(v.pair23)&&v.pair23.length===2&&v.pair23.every(s=>typeof s==='string'&&/^(Mila|Lila) (parle|lit)\.$/.test(s) )&&v.pair23[0][0]!==v.pair23[1][0]&&v.pair23[0].slice(1)===v.pair23[1].slice(1)&&out.text.free?.trim().replace(/\s+/g,' ').replace(/ \./g,'.')===v.pair23[1])out.pair23=v.pair23
  out.story23=typeof v.story23==='string'?v.story23.slice(0,190):''
  out.script23={}
