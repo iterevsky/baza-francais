@@ -63,7 +63,7 @@ $('dock').classList.toggle('topII',!!diagram&&diagram.top>90&&diagram.bottom>inn
 function error(){
 if(job!==ticket)return
 halt()
-let message='Запись не воспроизвелась. При подключении к сети снова откройте учебник и проверьте офлайн-копию.'
+let message='Запись не воспроизвелась. Проверьте аудиовыход и повторите попытку. Если нет звука только у отдельных записей, проверьте офлайн-копию и поддержку FLAC в браузере.'
 if($('ear'))$('ear').textContent=message;else msg(message)
 }
 function run(){
@@ -74,7 +74,7 @@ if(t==='abcAll')pickLetter(i)
 if(t==='parts'&&i<3)selectPart(i);if(t==='parts'&&i===3)document.querySelectorAll('.maprow button').forEach(b=>b.setAttribute('aria-pressed','true'))
 $('now').textContent=(k[0]==='?'||btn?.hasAttribute('data-study-blind')||(screen===6&&k==='ami')?'Аудирование':k==='pas'&&(screen===17||t==='pa')?'pa':k==='m'?'/m/':k==='lit'?' /li/ ':k.replace(/^II-/,'').replace(/#\d+$/,''))+(list.length>1?'   ·   '+(i+1)+' / '+list.length:'')
 $('elapsed').style.width='0%'
-audioTag.src='data:audio/wav;base64,'+clips[j];audioTag.preservesPitch=true;audioTag.playbackRate=state.slow?0.8:1
+audioTag.src='data:audio/'+(clips[j].startsWith('ZkxhQw')?'flac':'wav')+';base64,'+clips[j];audioTag.preservesPitch=true;audioTag.playbackRate=state.slow?0.8:1
 audioTag.onerror=error
 audioTag.ontimeupdate=()=>{if(job===ticket&&audioTag.duration)$('elapsed').style.width=(100*audioTag.currentTime/audioTag.duration)+'%'}
 audioTag.onended=()=>{
@@ -97,9 +97,9 @@ const audioInfo='<p>Звук встроен в книгу. Кнопка 1× пе
 function nextBtn(n,t){return `<button class="btn" onclick="go(${n})">${t}<span><svg viewBox="0 0 23 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 8h19m-7-7 7 7-7 7"/></svg></span></button>`}
 function home(){let s=state.step;return `<section class="hero"><div><div class="k">БАЗА. FRANÇAIS · Цель курса — B1</div>
 <h1>${s?'С возвращением!':'Французский<br><i class="fr">с нуля<span class="accent">.</span></i>'}</h1>
-${s?`<div class="k">Глава ${chap(s).no} &nbsp; / &nbsp; Урок ${unit(s)}</div><h2>${title[s]}</h2><p>Вы остановились на странице ${s} из ${last24}. Можно продолжить с этого места или вернуться к началу урока.</p>${nextBtn(s,'Продолжить')}<div class="line"><button class="link" onclick="go(${starts[unit(s)]})">С начала урока</button><button onclick="go('toc')">Оглавление</button></div><div class="line"><button class="link" onclick="go('review')">Повторение и практика${dueList().length?' · '+dueList().length:''}</button><button onclick="go('dict')">Мой словарь</button></div>${resume23()}`:`<p>Добро пожаловать! Здесь французский язык изучают последовательно, как в академическом учебнике. Послушайте слово, разберите его по звукам и сразу попробуйте прочитать другое.</p><p>Начнём с алфавита. Даже если вы впервые видите французские буквы, уже в первой главе вы составите свои первые предложения.</p>${nextBtn(1,'Начать обучение')}<small>Сейчас доступны четырнадцать глав · 57 уроков · 292 страницы</small>`}
+${s?`<div class="k">Глава ${chap(s).no} &nbsp; / &nbsp; Урок ${unit(s)}</div><h2>${title[s]}</h2><p>Вы остановились на странице ${s} из ${last24}. Можно продолжить с этого места или вернуться к началу урока.</p>${nextBtn(s,'Продолжить')}<div class="line"><button class="link" onclick="go(${starts[unit(s)]})">С начала урока</button><button onclick="go('toc')">Оглавление</button></div><div class="line"><button class="link" onclick="go('review')">Повторение и практика${dueList().length?' · '+dueList().length:''}</button><button onclick="go('dict')">Мой словарь</button></div>${resume23()}`:`<p>Добро пожаловать! Здесь французский язык изучают последовательно, как в академическом учебнике. Послушайте слово, разберите его по звукам и сразу попробуйте прочитать другое.</p><p>Начнём с алфавита. Даже если вы впервые видите французские буквы, уже в первой главе вы составите свои первые предложения.</p>${nextBtn(1,'Начать обучение')}<small>Сейчас доступны семнадцать глав · 69 уроков · 352 страницы</small>`}
 </div><aside>${$('art').innerHTML}</aside></section>
-<div class="strip"><div class="actions">${aud('A','Проверить звук · A')}<small>Французский голос уже в книге. Наушники по желанию.</small></div><details><summary>Как заниматься и где сохраняется прогресс</summary><p>Начните с примера. Выберите букву, послушайте её название и повторите вслух. После ответа появится объяснение. В блоке «Буквы и звуки» можно самостоятельно отметить, какие буквы слышны. Повторять можно сколько угодно. Тренировки идут сразу за теорией.</p><p>Вся программа ведёт к B1 — умению понимать основную мысль знакомой темы и поддерживать разговор. В этой копии доступны четырнадцать глав. Вы сможете прочитать первые слова, составить рассказ, объяснить, что ищете, и задать вопрос собеседнику. В диалогах можно скрыть текст и ответить за одного из героев.</p><p>Оглавление открывает страницы урока. Словарь и алфавит можно просматривать без потери места. На страницах уроков есть вопросы для разбора с ИИ. Ничего не отправляется автоматически.</p><p>Резервную копию можно скачать через «Мой прогресс и резервная копия» внизу страницы. Место и ответы остаются в этом браузере, если доступно локальное хранение. В другом браузере и после очистки данных они могут исчезнуть. Время чтения не считается оценкой.</p>${audioInfo}</details></div>`}
+<div class="strip"><div class="actions">${aud('A','Проверить звук · A')}<small>Французский голос уже в книге. Наушники по желанию.</small></div><details><summary>Как заниматься и где сохраняется прогресс</summary><p>Начните с примера. Выберите букву, послушайте её название и повторите вслух. После ответа появится объяснение. В блоке «Буквы и звуки» можно самостоятельно отметить, какие буквы слышны. Повторять можно сколько угодно. Тренировки идут сразу за теорией.</p><p>Вся программа ведёт к B1 — умению понимать основную мысль знакомой темы и поддерживать разговор. В этой копии доступны семнадцать глав. Вы сможете прочитать первые слова, составить рассказ, объяснить, что ищете, и задать вопрос собеседнику. В диалогах можно скрыть текст и ответить за одного из героев.</p><p>Оглавление открывает страницы урока. Словарь и алфавит можно просматривать без потери места. На страницах уроков есть вопросы для разбора с ИИ. Ничего не отправляется автоматически.</p><p>Резервную копию можно скачать через «Мой прогресс и резервная копия» внизу страницы. Место и ответы остаются в этом браузере, если доступно локальное хранение. В другом браузере и после очистки данных они могут исчезнуть. Время чтения не считается оценкой.</p>${audioInfo}</details></div>`}
 const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ',ipa='a be se de ø ɛf ʒe aʃ i ʒi ka ɛl ɛm ɛn o pe ky ɛʁ ɛs te y ve dubləve iks iɡʁɛk zɛd'.split(' ');
 let letter=0,ret=0;
 function vowels(button){
@@ -374,13 +374,47 @@ async function importFile(el){
  }catch(e){msg('Не удалось восстановить копию. Проверьте файл и доступ к памяти браузера.')}finally{el.value=''}
 }
 if('serviceWorker' in navigator){
+ let ready281=false
+ const fresh281=()=>{
+  ready281=true
+  $('offlineN').innerHTML='Обновление готово. <button class="link" onclick="location.reload()">Открыть заново</button>'
+ }
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  $('offlineN').innerHTML='Офлайн-копия обновлена. <button class="link" onclick="location.reload()">Открыть заново</button>'
+  if(wasControlled281)fresh281()
  })
+ const wasControlled281=!!navigator.serviceWorker.controller
+ let reg281
+ const view281=(s)=>{
+  if(ready281)return
+  $('offlineN').textContent=s+' '
+  const b=document.createElement('button');b.className='link';b.textContent='Проверить обновление'
+  b.onclick=async()=>{
+   if(!reg281){location.reload();return}
+   b.disabled=true;b.textContent='Проверяем…'
+   try{
+    await reg281.update()
+    let worker=reg281.installing||reg281.waiting
+    if(!worker){if(!ready281)view281('Новых версий не найдено. '+lastStatus281);return}
+    if(!ready281)$('offlineN').textContent='Загружаем и проверяем файлы учебника…'
+    const listen=()=>{
+     if(worker.state==='activated')fresh281()
+     if(worker.state==='redundant')view281('Не удалось загрузить все файлы. Сохранённая копия по-прежнему доступна.')
+    }
+    worker.addEventListener('statechange',listen);listen()
+   }catch{view281('Не удалось проверить обновление. Проверьте подключение к сети.')}
+  }
+  $('offlineN').append(b)
+ }
+ let lastStatus281=''
  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(reg=>{
- let ch=new MessageChannel()
- ch.port1.onmessage=({data})=>{$('offlineN').textContent=data.build==='v2.7.1'&&data.complete?'Все четырнадцать глав и звук доступны офлайн.':'Обновление загружается. Откройте книгу снова при подключении к сети.'}
- reg.active.postMessage({type:'PAGES_STATUS'},[ch.port2])
+  reg281=reg
+  const ch=new MessageChannel()
+  ch.port1.onmessage=({data})=>{
+   if(data.build!=='v2.8.1'){fresh281();return}
+   lastStatus281=data.complete?'Все семнадцать глав и звук доступны офлайн.':'Офлайн-копия неполная. Откройте учебник при подключении к сети.'
+   view281(lastStatus281)
+  }
+  reg.active.postMessage({type:'PAGES_STATUS',repair:true},[ch.port2])
  }).catch(()=>{$('offlineN').textContent='Офлайн-копия не подтверждена. Проверьте подключение.'})
 }else $('offlineN').textContent='Для автономной работы откройте сайт в обычном браузере.'
 

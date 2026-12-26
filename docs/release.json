@@ -1,5 +1,5 @@
 {
-  "appVersion": "2.7.1",
+  "appVersion": "2.8.1",
   "scope": [
     "N01",
     "N02",
@@ -57,9 +57,21 @@
     "N54",
     "N55",
     "N56",
-    "N57"
+    "N57",
+    "N58",
+    "N59",
+    "N60",
+    "N61",
+    "N62",
+    "N63",
+    "N64",
+    "N65",
+    "N66",
+    "N67",
+    "N68",
+    "N69"
   ],
-  "pages": 292,
+  "pages": 352,
   "chapters": [
     {
       "first": 1,
@@ -116,13 +128,25 @@
     {
       "first": 273,
       "last": 292
+    },
+    {
+      "first": 293,
+      "last": 312
+    },
+    {
+      "first": 313,
+      "last": 332
+    },
+    {
+      "first": 333,
+      "last": 352
     }
   ],
-  "clips": 932,
+  "clips": 1169,
   "voice": "Piper fr_FR-siwis-medium",
   "legacy": "alpha6.html",
   "review": "Synthetic voice. AI reviewed. Human phonetic review pending.",
-  "upgradeFrom": "2.4.1",
+  "upgradeFrom": "2.7.1",
   "features": [
     "Слогоделение и ритм",
     "Разбор артикуляции",
@@ -149,8 +173,31 @@
     "Числа перед гласными и согласными",
     "Место и направление",
     "Счёт и часы по записи",
-    "Пересказ сообщения от третьего лица"
+    "Пересказ сообщения от третьего лица",
+    "Календарь встреч и привычек",
+    "Ближайшее будущее",
+    "Предпочтения и планы",
+    "Фонетический опыт с отрицанием",
+    "Проверка обновления"
   ],
   "progress": "baza.fr.book.v2",
-  "baseCommit": "04523fa24906025148e65d5f9b850f4d15fa3579"
+  "baseCommit": "40313ac3d5f48cfade004ae77f16b74dc3c19223",
+  "audioBanks": {
+    "sound-03.js": 43,
+    "sound-04.js": 46,
+    "sound-05.js": 46,
+    "sound-06.js": 44,
+    "sound-07.js": 48,
+    "sound-08.js": 45,
+    "sound-09.js": 62,
+    "sound-10.js": 80,
+    "sound-11.js": 87,
+    "sound-12.js": 86,
+    "sound-13.js": 83,
+    "sound-14.js": 85,
+    "sound-15.js": 86,
+    "sound-16.js": 75,
+    "sound-17.js": 76
+  },
+  "audioFormat": "WAV + FLAC (chapters III–XVII), mono, 22050 Hz"
 }
