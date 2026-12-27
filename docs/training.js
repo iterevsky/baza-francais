@@ -14,6 +14,9 @@ function cleanII(v,out){
   const row=out.rounds[n]={order:z.order,at:z.at,rows:[]}
   for(const i of z.order){
    const entry=z.rows?.[i]||{},obj=row.rows[i]={}
+   if(typeof entry.forecast==='string')obj.forecast=entry.forecast.slice(0,80)
+   if(entry.revealed===true)obj.revealed=true
+   if([1,2,3].includes(entry.probe)&&[75,77,145,147].includes(+n))obj.probe=entry.probe
    for(const k of ['heard','aid','ok','first'])if(typeof entry[k]==='boolean')obj[k]=entry[k]
    if(typeof entry.text==='string')obj.text=entry.text.slice(0,130)
   }
@@ -75,6 +78,10 @@ function keypadII(n,id='responseII'){
 }
 // У сохранённого черновика до первого выбора позиции продолжаем с конца.
 const editedInputs=new WeakSet()
+document.addEventListener('mousedown',ev=>{
+ if(ev.target.closest('.kb button')&&document.activeElement?.matches('input,textarea')&&
+    document.activeElement.closest('form')===ev.target.closest('form'))ev.preventDefault()
+})
 function inputPosition(el){
  const end=el.value.length
  const fresh=!editedInputs.has(el)&&el.selectionEnd===0
@@ -130,10 +137,11 @@ function answerFocus(result,position){
 }
 function showAudioII(btn){
  const z=queryII()
- if(z.n>52)btn.setAttribute('data-study-blind','')
- play(z.n>52?z.item.audio:'?'+z.item.audio,btn,()=>{
+ btn.setAttribute('data-study-blind','')
+ const track=z.n>52||z.n===33&&z.item.audio==='fé'?z.item.audio:'?'+z.item.audio
+ play(track,btn,()=>{
   if(queryII()?.e!==z.e)return
-  z.e.heard=true;save();$('readyII').textContent='Можно ответить.';$('answerII').hidden=false
+  z.e.heard=true;save();$('readyII').textContent='Можно ответить.';if(!$('reveal23'))$('answerII').hidden=false
  })
 }
 function editII(value){
@@ -156,8 +164,9 @@ function verifyII(s){
   answerFocus('feedbackII',position)
   return
  }
+ if([75,77,145,147].includes(n)&&t.opts){if(!e.revealed)return;if(!e.probe)e.probe=3}
  const ok=matches23(t,s,n);e.ok=ok;e.text=s
- if(e.first===undefined)e.first=ok&&!e.aid
+ if(e.first===undefined)e.first=ok&&!e.aid&&(!e.probe||e.probe===1)
  if(!ok)mistake23(n,s)
  record23(z,ok,e.aid||!e.first)
  if(r){
@@ -178,17 +187,20 @@ function verifyII(s){
 function exerciseII(){
  const {n,item:t,r,e}=queryII()
  const done=r&&r.rows.every(x=>x.ok)
- const wait=!!t.read&&!e.revealed&&e.ok===undefined
+ const pre=[75,77,145,147].includes(n)&&!!t.opts
+ const wait=(pre||!!t.read)&&!e.revealed&&e.ok===undefined
  const intro=t.read?'<small>Прочитайте вслух. Сначала попробуйте сами, затем откройте варианты.</small>':''
  const compare=t.contrast?'<div class="actions cmp23">'+t.contrast.map(x=>aud(Object.hasOwn(recordings,x)?x:'?'+x,x)).join('')+'</div>':''
  const out='<div class="exerciseII">'+(r?'<div class="progressII"><span class="badge">Проба '+(r.at+1)+' из '+r.order.length+'</span><div>'+r.order.map((ix,k)=>'<i class="'+(r.rows[ix].ok?'pastII':k===r.at?'nowII':'')+'"></i>').join('')+'</div></div>':'')+
  intro+'<div class="askII">'+(t.word?'<div class="fr display" lang="fr">'+t.q+'</div>':t.q)+'</div>'+
  (t.audio?'<div class="actions"><button type="button" class="audio" onclick="showAudioII(this)">▷　Прослушать</button><span id="readyII" role="status">'+(e.heard?'Можно ответить.':'Сначала дослушайте запись.')+'</span></div>':'')+
- (wait?'<button type="button" class="soft" id="reveal23" onclick="reveal23()">Сверить чтение</button>':'')+
+ (pre&&wait?probeBox(n,t,e):'')+
+ (wait?'<button type="button" class="soft" id="reveal23" onclick="reveal23()">'+(pre?'Сравнить с вариантами':'Сверить чтение')+'</button>':'')+
+ (pre&&!wait?'<p id="ownProbe">'+probeResult(n,t,e)+'</p>':'')+
  '<div id="answerII" '+((t.audio&&!e.heard)||wait?'hidden':'')+'>'+
  (t.opts?t.opts.map((x,i)=>'<button type="button" class="choice '+(e.ok===true&&e.text===x?'correct':e.ok===false&&e.text===x?'miss':'')+'" '+(e.ok&&e.text!==x?'disabled':'')+' onclick="verifyII(queryII().item.opts['+i+'])"><span>'+(i+1)+'</span>'+x+'</button>').join(''):
  '<form onsubmit="verifyII(this.elements.submission.value);return false"><label for="responseII">Ваш ответ</label><input class="scribble" id="responseII" name="submission" maxlength="125" lang="fr" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" '+(e.ok?'readonly':'')+' value="'+esc(e.text||'')+'" oninput="editII(this.value)">'+(e.ok?'':(n===34?'<div class="kb">'+['é','è','ê'].map(c=>'<button type="button" onclick="insertII(\'responseII\',\''+c+'\')">'+c+'</button>').join('')+'</div>':'')+keypadII(n)+'<div class="actions"><button type="submit" class="btn">Проверить</button><button type="button" onclick="keyII()">Образец</button></div>')+'</form>')+
- '<div id="feedbackII" aria-live="polite" tabindex="-1">'+(e.ok===true?'<div class="note ok"><b>'+(e.aid?'Верно после подсказки':e.first?'Верно':'Верно после исправления')+' · '+t.ans+'</b>'+t.why+'</div>'+ (compare||(t.track?aud(t.track,'Сверить звучание'):''))+(r?(done?'<p>Вы разобрали все примеры этой страницы.</p><button class="soft" onclick="retryII()">Ещё раз без ответов</button>':'<p><button class="btn" onclick="nextII()">Следующий пример →</button></p>'):'<div class="actions"><button class="btn" onclick="continueII()">Следующая проба</button><button onclick="go(\'review\')">К повторению</button></div>'):e.ok===false?'<div class="note wrong"><b>Попробуйте ещё раз</b>'+adviceII(t,e.text)+'</div>'+compare:'')+'</div></div></div>'
+ '<div id="feedbackII" aria-live="polite" tabindex="-1">'+(e.ok===true?'<div class="note ok"><b>'+(e.aid?'Верно после подсказки':e.probe&&e.probe!==1?'Верный выбор · '+probeLabel(e.probe):e.first?'Верно':'Верно после исправления')+' · '+t.ans+'</b>'+t.why+'</div>'+ (compare||(t.track?aud(t.track,'Сверить звучание'):''))+(r?(done?'<p>Вы разобрали все примеры этой страницы.</p><button class="soft" onclick="retryII()">Ещё раз без ответов</button>':'<p><button class="btn" onclick="nextII()">Следующий пример →</button></p>'):'<div class="actions"><button class="btn" onclick="continueII()">'+(sprint?'Дальше':dueList().length?'Следующая проба':'Все темы')+'</button><button onclick="go(\'review\')">К повторению</button></div>'):e.ok===false?'<div class="note wrong"><b>Попробуйте ещё раз</b>'+adviceII(t,e.text)+'</div>'+compare:'')+'</div></div></div>'
  return out
 }
 function moveII(){
@@ -216,5 +228,5 @@ function progressII(n){
 function dictII(){
  const rows=words.concat(lexII).filter(w=>state.seenPages[w[0]]&&visibleWord24(w)&&(![29,51].includes(w[0])||state.rounds[w[0]]?.rows[itemsII[w[0]].findIndex(t=>t.track===w[1])]?.ok))
  if(!rows.length)return '<p>Первое слово появится на странице 5.</p>'
- return '<p>Слова из открытых страниц. Попробуйте сначала вспомнить смысл, затем разверните перевод. В записи /a.mi/ точка обозначает границу слогов.</p><div class="dictII">'+rows.map(([n,w,i,t,x,gate])=>'<article class="tileII"><small>Урок '+unit(n)+'</small><div class="fr" lang="fr">'+w+'</div><div class="phon">/'+i+'/</div>'+aud(w,'Слушать')+'<details><summary>Значение</summary><p>'+t+'</p>'+(x&&(!gate||state.seenPages[gate])?aud(x,x):'')+'<button onclick="go('+n+')">Страница '+n+' →</button></details></article>').join('')+'</div>'
+ return '<p>Слова из открытых страниц. Попробуйте сначала вспомнить смысл, затем разверните перевод. В записи /a.mi/ точка обозначает границу слогов.</p><div class="dictII">'+rows.map(([n,w,i,t,x,gate])=>'<article class="tileII" data-unit="'+unit(n)+'"><small>Урок '+unit(n)+'</small><div class="fr" lang="fr">'+w+'</div><div class="phon">/'+i+'/</div>'+aud(w,'Слушать')+'<details><summary>Значение</summary><p>'+t+'</p>'+(x&&(!gate||state.seenPages[gate])?aud(x,x):'')+'<button onclick="go('+n+')">Страница '+n+' →</button></details></article>').join('')+'</div>'
 }

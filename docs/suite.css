@@ -159,3 +159,19 @@
 .contrast28 .out28 p .fr{display:block;font-size:1.25em}
 
 #ear281 .tabs24{margin-top:12px}#ear281 button:disabled{opacity:.5}#offlineN button{font-size:inherit}
+
+#end29 .k{margin:1.4rem 0 .65rem}#end29 .tabs24{margin:.6rem 0}#end29 .note{margin:1em 0}#end29 .fr{font-size:1.24rem;line-height:1.45}#end29 .scribble{margin-top:.75rem}#end29 .actions{margin-block:.8rem}
+
+#try291{padding-top:.7rem}#try291 .tabs24{margin:10px 0}#try291 .fr{font-size:1.25rem;line-height:1.55}#try291 label,#try291 small{display:block;margin:12px 0 6px}#work291{scroll-margin-top:6rem;border-top:1px solid var(--line);padding-top:1.2rem;margin-top:1.1rem}#try291 .actions{margin-block:.8rem}#try291 textarea{width:100%;resize:vertical}#try291 .note{overflow-wrap:anywhere}#try291 .note button{white-space:normal}#try291 [hidden]{display:none!important}
+
+#meet30 .k,#meet30 .actions{margin-block:1rem}#meet30 label,#meet30 small{display:block;margin-block:.75rem}#meet30 textarea{width:100%}
+#meet30 .fr{font-size:1.25rem;line-height:1.45}#meet30 button:disabled{opacity:.58}#meet30 .tabs24{margin-block:1rem}.fact30{display:flex;flex-wrap:wrap;gap:.55rem}.fact30 div{flex:1 1 4.1rem;padding:.55rem .35rem;border:1px solid var(--line);border-top:3px solid var(--fr);border-radius:10px;text-align:center;background:var(--surface)}.fact30 div:nth-child(2){border-top-color:var(--teal)}.fact30 div:last-child{border-top-color:var(--wine)}.fact30 dt{font:600 .82rem var(--sans);color:var(--muted)}.fact30 dd{font:1.24rem var(--serif);margin:.35rem 0 0;overflow-wrap:anywhere;color:var(--fr)}
+
+#try291 label.spoken291{display:flex;gap:.65rem;align-items:flex-start}
+#try291 .spoken291 input{width:1.1rem;height:1.1rem;flex:none;margin-top:.18rem;accent-color:var(--teal)}
+#try291 .initial291{overflow-wrap:anywhere;white-space:pre-line}
+#try291 button[disabled]{opacity:.6;cursor:default}
+#verify301{margin-top:1.25rem;border-top:1px solid var(--line);padding-top:1rem}
+#verify301 summary,#done301{scroll-margin-top:5rem}
+#verify301 .record301{margin-block:.6rem}
+#verify301 .note,#verify301 .fr{overflow-wrap:anywhere}

@@ -1,0 +1,47 @@
+[hidden]{display:none!important}
+.book-tools,.book-summary,.book-search{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:14px 0}
+.book-tools{justify-content:center;gap:4px;border-top:1px solid var(--line);padding-top:9px}
+.book-tools button{font-weight:600;padding:8px 14px}
+.book-tools button:nth-child(2){background:var(--tint);color:var(--teal);letter-spacing:.06em}
+.book-summary{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 20px;font-size:15px;justify-content:space-between;line-height:1.4}
+.book-summary b{color:var(--teal);font-size:18px;font-variant-numeric:tabular-nums}
+.book-search{display:grid;grid-template-columns:minmax(0,4fr) minmax(86px,1fr)}
+.book-field,.book-ai{font-size:16px}
+.book-field input,.book-field select,.book-field textarea,.book-ai textarea{width:100%;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px;font:inherit;border-radius:8px;display:block;margin-top:5px}
+.book-field textarea,.book-ai textarea{line-height:1.5;resize:vertical}
+.book-field select{white-space:nowrap;text-overflow:ellipsis}
+.book-ai textarea{font-size:16px}
+.book-field input:focus,.book-field select:focus,.book-field textarea:focus{outline:2px solid var(--teal);outline-offset:2px}
+.book-invite{border-left:4px solid var(--teal);padding:12px 20px;background:var(--tint);margin:20px 0;border-radius:0 10px 10px 0}
+.book-invite p{margin:6px 0}
+.book-work{display:flex;align-items:start;gap:12px;margin:12px 0;font-size:16px;cursor:pointer}
+.book-work input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--teal)}
+.book-sample{font:normal 1.27em/1.45 var(--serif);color:var(--fr)}
+.book-ai summary{color:var(--teal)}
+#blitzClock{font-variant-numeric:tabular-nums}
+@media(max-width:600px){
+ .book-tools{display:grid;grid-template-columns:1fr 1fr}
+ .book-tools button{padding:7px 2px;font-size:14px}
+ .book-summary{padding:12px 14px;gap:8px;font-size:14px}
+ .book-invite{padding:12px}
+ .unitline{flex-wrap:wrap;gap:8px}
+ .unitline .k{font-size:11px;line-height:1.6;letter-spacing:.08em}
+ .unitline .track{min-width:72px;flex-grow:1}
+ .book-search{gap:8px}
+ .book-field select{font-size:16px}
+}
+.book-verbs{display:grid;grid-template-columns:minmax(54px,.85fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+.book-verbs label{min-width:0}.book-verbs input{max-width:100%;min-width:0;background:var(--surface);color:var(--ink);font-size:16px;padding:8px 3px;border:1px solid var(--line);border-radius:6px}
+.book-verbs small{display:block;font-size:14px;color:var(--teal)}
+.book-verbs [aria-invalid=true]+small{color:var(--bad)}
+.book-verbs button,.book-verbs p{grid-column:1/-1;margin:0}
+.book-invite h2{margin-top:6px;font-size:clamp(22px,4vw,30px)}
+.book-invite i{font-style:normal;font-weight:600;color:var(--fr)}
+.book-invite details{background:var(--surface)}
+.book-work textarea{font-size:16px}
+@media(max-width:460px){.book-verbs{gap:6px;font-size:15px}.book-verbs small{font-size:13px}}
+.listenExtra22,.plan22{margin-block:1.25rem;overflow-wrap:anywhere;background:var(--surface)}
+.listenExtra22 .book-field,.plan22 .book-field{display:grid;gap:.5rem;min-width:0;margin:1rem 0}
+.listenExtra22 textarea,.plan22 textarea{background:var(--surface);color:var(--ink);font:inherit;font-size:max(16px,1em);min-width:0;width:100%;max-width:100%;padding:.7em;border:1px solid var(--line);border-radius:8px;resize:vertical}
+#probe22 button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+#labMore22 .note p{white-space:pre-wrap}

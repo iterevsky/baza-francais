@@ -1,0 +1,19 @@
+/* Аудирование. Цвета и кегли берём из текущей темы книги. */
+.ear210{margin:1.25em 0;padding:clamp(13px,3vw,23px);border:1px solid var(--thin);border-radius:15px;background:var(--page);overflow-wrap:anywhere}
+.ear210 [hidden]{display:none!important}
+.ear210 fieldset{border:0;margin:12px 0 0;padding:0;min-width:0}
+.ear210 label,.ear210 small{display:block;margin:9px 0}
+.ear210 label{font-weight:600;line-height:1.4}
+.ear210 small,.origin210{color:var(--muted);line-height:1.5}
+.ear210 textarea.scribble{min-height:64px;width:100%;font-family:var(--sans);font-size:1rem;line-height:1.5;padding:10px;resize:vertical}
+.ear210 .actions,.ear210 button{max-width:100%;white-space:normal}
+.ear210 .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ear210 .soft{border:1px solid var(--thin)}
+.ear210 .k{letter-spacing:.07em}
+.ear210 [role=status]{color:var(--teal);margin:9px 0}
+.ear210 [tabindex]:focus-visible{outline:2px solid var(--teal);outline-offset:4px}
+.ear210 .first210{border-left:3px solid var(--teal);margin:.65em 0;padding-left:12px;white-space:pre-wrap}
+.ear210 .first210 b{display:block;font-weight:600}
+.ear210 .first210 p{margin:5px 0}
+.ear210 .role210{font-size:.92em;color:var(--fr);font-weight:650}
+.origin210{display:block;margin:.6em 0;overflow-wrap:anywhere}

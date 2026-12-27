@@ -97,6 +97,14 @@ skill23('52b','Услышать местоимение и артикль',
  ['Il lit le livre.','Elle lit un livre.','Il lit un livre.','Elle lit le livre.'].map(w=>dictation23(w,(w.startsWith('Il')?'В начале /il/. ':'В начале /ɛl/. ')+(w.includes(' un ')?'Дальше слышен носовой гласный перед livre.':'Перед livre слышен /lə/.'))))
 // Старая история страницы остаётся в plan. В редакции 2.3 сроки относятся к конкретным умениям.
 function load23(v,out){
+ if(v.meeting30)out.meeting30=restore30(v.meeting30)
+ if(v.ind291)out.ind291=restore291(v.ind291)
+ const c29=v.case29
+ if(c29&&typeof c29.q==='string'&&typeof c29.p==='string'&&[0,1].includes(c29.index)){
+  const asked=c29.asked===true&&normII(c29.q)===visit29,heard=asked&&c29.heard===true
+  const choice=heard&&[0,1].includes(c29.choice)?c29.choice:-1
+  out.case29={q:c29.q.slice(0,110),p:c29.p.slice(0,110),index:c29.index,choice,asked,heard,done:choice===c29.index&&c29.done===true&&normII(c29.p)===times29[c29.index][2]}
+ }
  if(typeof v.call28?.text==='string')out.call28={text:v.call28.text.slice(0,250),checked:v.call28.checked===true}
  out.notes271={};out.last271=[0,1,2,3].includes(v.last271)?v.last271:0
  for(const i of [0,1,2,3]){
@@ -109,7 +117,7 @@ function load23(v,out){
   if(typeof r?.text==='string'&&Number.isInteger(r.i)&&r.i>=0&&r.i<transfer261[n][2].length)out.transfer261[n]={text:r.text.slice(0,170),i:r.i,checked:r.checked===true}
  }
  out.own24={};if(typeof v.story26?.text==='string')out.story26={text:v.story26.text.slice(0,260),checked:v.story26.checked===true};if(typeof v.mail251?.text==='string')out.mail251={text:v.mail251.text.slice(0,150),checked:v.mail251.checked===true}
- for(const n of [72,92,112,132,152,172,192,212,232,252,272,292,312,332,352]){
+ for(const n of [72,92,112,132,152,172,192,212,232,252,272,292,312,332,352,372,392,412,432,452,472]){
   const r=v.own24?.[n]
   if(r&&typeof r.text==='string')out.own24[n]={text:r.text.slice(0,150),checked:r.checked===true}
  }
@@ -123,7 +131,7 @@ function load23(v,out){
   }
  }
  out.errors23={}
- for(let i=1;i<=69;i++){const e=v.errors23?.[i];if(e&&Number.isInteger(e.n)&&e.n>0&&e.n<=last24&&typeof e.value==='string')out.errors23[i]={n:e.n,value:e.value.slice(0,190)}}
+ for(let i=1;i<=93;i++){const e=v.errors23?.[i];if(e&&Number.isInteger(e.n)&&e.n>0&&e.n<=last24&&typeof e.value==='string')out.errors23[i]={n:e.n,value:e.value.slice(0,190),task:typeof e.task==="string"?e.task.slice(0,550):"",aid:!!e.aid}}
  if(!out.origin&&Array.isArray(v.pair23)&&v.pair23.length===2&&v.pair23.every(s=>typeof s==='string'&&/^(Mila|Lila) (parle|lit)\.$/.test(s) )&&v.pair23[0][0]!==v.pair23[1][0]&&v.pair23[0].slice(1)===v.pair23[1].slice(1)&&out.text.free?.trim().replace(/\s+/g,' ').replace(/ \./g,'.')===v.pair23[1])out.pair23=v.pair23
  out.story23=typeof v.story23==='string'?v.story23.slice(0,190):''
  out.script23={}
@@ -174,29 +182,32 @@ function prepareII(){
 function schedule23(g,ok,i=-1){
  const old=state.schedule23[g.id],today=dueDay()
  // Старая страница остаётся открытой с ответами. Поднять интервал может только отдельная проба.
- if(ok&&old&&(i<0||old.due>today))return
+ if(ok&&old&&(i<0||old.due>today)){if(i>=0)old.ix=i;return}
  const level=ok?Math.min((old?.level||0)+1,4):0
  state.schedule23[g.id]={level,due:dueDay([0,1,3,7,14][level]),ix:i<0?(old?.ix??-1):i}
 }
 function rememberII(n,ok,aided=false){
- const g=byPage23[n]?.[0];if(g)schedule23(g,ok&&!aided)
+ const g=byPage23[n]?.[0];if(g){journalBook(g,ok,aided,false);schedule23(g,ok&&!aided)}
 }
 function record23(z,ok,aided){
  if(!z.r){
   const g=skills23[z.skill]
+  if(sprint)markBlitz(z,ok,aided)
+  journalBook(g,ok,aided,true,z)
   schedule23(g,ok&&!aided,z.i)
   // Не выдаём только что показанный образец повторно за независимую пробу.
   if(ok&&aided&&g.bank.length===1)state.schedule23[g.id].due=dueDay(1)
   return
  }
  const g=byPage23[z.n].find(g=>g.ix.includes(z.i)),rows=g.ix.map(i=>z.r.rows[i])
+ journalBook(g,ok,aided,false,z)
  if(!ok||aided)schedule23(g,false)
  else if(rows.every(e=>e.ok&&e.first&&!e.aid))schedule23(g,true)
 }
 function availableII(){
  return Object.values(skills23).filter(g=>state.seenPages[g.page]&&(g.page!==52||state.script23.ownII?.done||state.script23.story23?.done||state.schedule23[g.id])).sort((a,b)=>a.page-b.page)
 }
-function dueList(){return availableII().filter(g=>state.schedule23[g.id]?.due<=dueDay()).sort((a,b)=>state.schedule23[a.id].due.localeCompare(state.schedule23[b.id].due))}
+function dueList(){return availableII().filter(g=>touchedBook(g)&&state.schedule23[g.id]?.due<=dueDay()).sort((a,b)=>state.schedule23[a.id].due.localeCompare(state.schedule23[b.id].due))}
 function unfinished23(){
  return [...tasks,23,52].sort((a,b)=>a-b).filter(n=>{
   if(!state.seenPages[n])return false
@@ -216,7 +227,15 @@ function matches23(t,s,n){
  return v===a
 }
 function reveal23(){
- const z=queryII();z.e.revealed=true;$('reveal23').hidden=true;$('answerII').hidden=false
+ const z=queryII()
+ if(z.item.audio&&!z.e.heard){msg('Сначала дослушайте запись.');return}
+ if([75,77,145,147].includes(z.n)&&z.item.opts){
+  if(!z.e.forecast?.trim()){msg('Сначала ответьте на короткий вопрос или выберите «Пока не знаю».');return}
+  z.e.probe=gradeProbe(z.n,z.item,z.e.forecast)
+  const box=$('probe22')
+  if(box)box.outerHTML='<p id="ownProbe">'+probeResult(z.n,z.item,z.e)+'</p>'
+ }
+ z.e.revealed=true;save();$('reveal23').hidden=true;$('answerII').hidden=false
  $('answerII').querySelector('button')?.focus({preventScroll:true})
 }
 function aidWhenLeaving23(){
@@ -232,13 +251,14 @@ function startSkill23(id,i){
  const g=skills23[id],pool=g.bank,prev=state.schedule23[id]?.ix??-1
  let j=i??(prev+1)%pool.length
  if(i==null&&prev<0&&[12,17,21,28,33,37,39,45,49,51,52].includes(g.page)&&!(g.id==='51a'))j=Math.floor(Math.random()*pool.length)
- const item={...pool[j]}
+ const item=pool[j].opts?{...pool[j]}:pool[j]
  if(item.opts)item.opts=shuffleII(item.opts)
  replay={skill:g.id,n:g.page,i:j,e:{},item}
  render(true)
 }
 function beginII(n,i){const g=byPage23[n]?.[0];if(g)startSkill23(g.id,i)}
 function continueII(){
+ if(sprint){nextBlitz();return}
  const a=availableII(),next=dueList().find(g=>g.id!==replay.skill)
  if(next)startSkill23(next.id)
  else if(state.schedule23[replay.skill]?.due<=dueDay()&&a.length)startSkill23(replay.skill)
@@ -249,11 +269,11 @@ function reviewII(){
  const all=availableII(),due=dueList()
  const row=(g,main=false)=>{
   const p=state.schedule23[g.id]
-  const when=p?(p.due<=dueDay()?'Сегодня':'Повторить '+p.due.split('-').reverse().join('.')):'По желанию'
+  const when=p?(p.due<=dueDay()?'Сегодня':'Повторить '+p.due.split('-').reverse().join('.')):(!g.ix.length?'Дополнительное умение':solvedBook(g)?'Выполнено в уроке':touchedBook(g)?'Была попытка':'Только открыто')
   return '<button class="'+(main?'btn':'journal')+'" onclick="startSkill23(\''+g.id+'\')">'+(main?'Начать повторение':skillLabel23(g)+'<small>Стр. '+g.page+' · '+when+'</small>')+'</button>'
  }
  const open=unfinished23()
- return '<p>Сначала попробуйте ответить по памяти. Задания из уроков и результаты повторения сохраняются отдельно.</p>'+
+ return (typeof transferReminder2102==='function'?transferReminder2102():'')+(state.seenPages?.[412]||state.ind291?trial291():'')+'<p>Сначала попробуйте ответить по памяти. Задания из уроков и результаты повторения сохраняются отдельно.</p>'+
  (due.length?board('<div class="badge">Сегодня · '+due.length+'</div><h2>'+skillLabel23(due[0])+'</h2>'+row(due[0],true)+(due.length>1?'<details><summary>Все задания на сегодня</summary>'+due.map(g=>row(g)).join('')+'</details>':'')):
  board('<h2>'+(all.length?'На сегодня заданий нет':'Первые шаги')+'</h2>'+(all.length?'<p>Для дополнительной практики выберите тему ниже.</p>':nextBtn(state.step||1,state.step?'К уроку':'Начать обучение'))))+
  (open.length?'<details><summary>Остались в уроках · '+open.length+'</summary>'+open.map(entry).join('')+'</details>':'')+
@@ -267,17 +287,6 @@ function pair23(){
  if(state.origin)return '<div class="note">Первая фраза — <i lang="fr">'+esc(state.origin[0])+'</i>. Теперь измените только имя.</div>'
  return state.pair23?'<div class="note ok"><b>Смена имени выполнена</b><p lang="fr">'+state.pair23.join(' ')+'</p>'+state.pair23.map(w=>aud(w,w)).join(' ')+'</div>':'<small>Смена имени пока не завершена. Проверьте обе фразы в задании выше.</small>'
 }
-function mistake23(n,value){state.errors23[unit(n)]={n,value:value.slice(0,190)}}
-function promptExtra23(n){
- const e=state.errors23[unit(n)]
- return e?'<button type="button" onclick="attach23('+n+',this)">Добавить мой ответ со стр. '+e.n+'</button>':''
-}
-function attach23(n,b){
- const e=state.errors23[unit(n)]
- $('prompt').value+='\nМой ответ в теме «'+title[e.n]+'», страница '+e.n+' — «'+e.value+'». Сначала уточните условие, если его не хватает. Помогите мне найти причину ошибки и предложите похожее новое задание.'
- b.disabled=true;b.textContent='Ответ добавлен'
-}
-// Последняя страница. Три независимые записи, ни одну не засчитывает листание.
 const episodes23={
  ownII:['Сообщение и вопрос','Собеседник не знает, о какой книге идёт речь. Напишите «Мила читает книгу. Она говорит. Ты говоришь?». Можно заменить Милу Лилой. В вопросе сохраните обычный порядок слов.','Три фразы по-французски'],
  story23:['Другая ситуация','Вы с собеседником вместе выбрали книгу. Речь именно о ней. Переведите только две фразы «Лила говорит. Она читает книгу».','Две связанные фразы'],
@@ -349,13 +358,13 @@ function checkOwnII(id='ownII'){
  rec.checked=true;rec.done=!!a.ok
  if(a.ok){
   rec.done=true
+  journalBook(skills23['52a'],true,!!rec.failed,false)
   if(id==='ownII')schedule23(skills23['52a'],!rec.failed)
   if(id==='story23')$('second23').hidden=false
   if(id==='switch23'&&!state.schedule23['52b'])state.schedule23['52b']={level:0,due:dueDay(1),ix:-1}
  }else if(v.trim()){
-  rec.failed=true;mistake23(52,v);schedule23(skills23['52a'],false)
-  const box=$('prompt')?.closest('details')
-  if(box&&!box.querySelector('[onclick^="attach23"]'))box.insertAdjacentHTML('beforeend',promptExtra23(52))
+  rec.failed=true;mistake23(52,v,id);journalBook(skills23['52a'],false,false,false);schedule23(skills23['52a'],false)
+  if($('addBook'))$('addBook').innerHTML='<button onclick="attach23(52,this)">Добавить ошибку со стр. 52</button>'
  }
  save();$(slot23(id)).innerHTML=scriptResult23(id);$('summary23').innerHTML=summary23()
  $(slot23(id)).scrollIntoView({block:'nearest'})
