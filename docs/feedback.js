@@ -109,10 +109,12 @@
  }
  // Обязательное местоимение должно быть видно и в одиночной карточке.
  for(const [t,n] of active){
+  if(n>472)continue
   if(!t.audio&&!t.opts&&t.ans.startsWith('Nous ')&&!forms.has(t)&&!/\bnous\b/i.test(t.q))t.q+=' Начните с Nous.'
   questions(t,n)
  }
  accept24=function(t,s,a){
+  if(t.v211)return accept211(t,s)
   if(originalAccept(t,s,a))return true
   const f=forms.get(t)
   return !!f&&!f.restricted&&f.alt.includes(s)
@@ -310,7 +312,7 @@
   const names=['je','j’','tu','il','elle','nous','vous','ils','elles','lila','mila','paul']
   return names.includes(w)&&names.includes(v)
  }
- hint24=function(t,s){return diagnose(t,s)||originalHint(t,s)}
+ hint24=function(t,s){if(t.v211)return explain211(t,s);return diagnose(t,s)||originalHint(t,s)}
  adviceII=function(t,v){
   if(t.new24||t.opts||t.noun||t.contrast)return originalAdvice(t,v)
   return diagnose(t,normII(v))||originalAdvice(t,v)
@@ -413,6 +415,9 @@
  exerciseII=function(){
   const html=originalExercise(),{n,item:t,e}=queryII()
   if(e.ok&&n===292&&t.audio===counterOffer.audio)return html+'<div class="actions">'+aud('D’accord, à dix heures !','Слушать подтверждение встречи')+'</div>'
+  if(t.v211&&e.ok&&!t.opts&&e.text&&normII(e.text)!==normII(t.ans)){
+   return html.replace(' · '+t.ans+'</b>',()=> ' · '+esc(e.text)+'</b>Ваш вариант подходит. Образец урока — '+t.ans+'<br>')
+  }
   if(!e.ok||t.audio||t.opts)return html
   const f=forms.get(t),alternative=f&&!f.restricted&&f.alt.includes(normII(e.text||''))
   let out=html

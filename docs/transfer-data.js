@@ -135,6 +135,7 @@ const transferPairs2102={
  ['Передайте три факта об Алексе. Ему 31 год. Его зовут Alex. Он живёт в Москве. Напишите три предложения в этом порядке, каждое начните с Il. Используйте avoir, s’appeler, habiter и Moscou. Число словами.','Il a trente et un ans. Il s’appelle Alex. Il habite à Moscou.','Сначала восстановите возраст с avoir, затем имя и место жительства. Проверьте союз внутри числа.']
  ]
 }
+lessons211.forEach((u,i)=>{transferPairs2102[477+5*i]=u.transfer})
 function loadTransfer2102(v,out){
  const date=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x)?x:''
  for(const [k,r] of Object.entries(out.work210)){

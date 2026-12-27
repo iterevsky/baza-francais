@@ -6,7 +6,7 @@ function loadEdition(v,out){
  out.lab22=cleanLabs22(v.lab22)
  out.warm22=Array.isArray(v.warm22)?v.warm22.slice(0,15).map(x=>typeof x==='string'?x.slice(0,520):''):[]
  out.acDraft210={}
- for(let i=1;i<=93;i++)if(typeof v.acDraft210?.[i]==='string')out.acDraft210[i]=v.acDraft210[i].slice(0,2400)
+ for(let i=1;i<=121;i++)if(typeof v.acDraft210?.[i]==='string')out.acDraft210[i]=v.acDraft210[i].slice(0,2400)
  if([0,1,2].includes(v.palette))out.palette=v.palette
  out.log210=[]
  if(Array.isArray(v.log210))for(const e of v.log210.slice(-400)){
@@ -15,7 +15,7 @@ function loadEdition(v,out){
  }
  out.recent210=Array.isArray(v.recent210)?v.recent210.filter(x=>typeof x==='string'&&/^[\w-]{1,30}:\d{1,3}$/.test(x)).slice(-140):[]
  out.work210={}
- for(let i=1;i<=23;i++){
+ for(let i=1;i<=30;i++){
   let r=v.work210?.[i]
   if(typeof r?.text==='string')out.work210[i]={text:r.text.slice(0,1050),seen:!!r.seen,
   next:typeof r.next==='string'?r.next.slice(0,1050):'',day:typeof r.day==='string'&&/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(r.day)?r.day:'',
@@ -169,7 +169,7 @@ function makePromptBook(n){
  const blind=!!root.querySelector('.ear210 [data-listen-action="play"]')||!!((q?.item.audio&&!q.e.ok)||((n===12||n===21)&&state.done[n]!==true))
  const lex=words.concat(lexII).filter(w=>w[0]<n&&state.seenPages[w[0]]&&visibleWord24(w)&&(![29,51].includes(w[0])||state.rounds[w[0]]?.rows.every(x=>x.ok))&&w[1].length<23&&!/[.?!]/.test(w[1])).map(w=>w[1])
  const context=blind?'Это незавершённое задание на слух. Не воспроизводите и не угадывайте текст. Объясните, на что обратить внимание при повторном прослушивании.':'Тема страницы — '+title[n].replace(/[.?!]+$/,'')+'. '+(q?taskBook(n):'Спросите, какой шаг у меня вызывает трудность.')+' Используйте только примеры из этого списка или фрагмент, который я пришлю. '+([...new Set(lex)].slice(-24).join(', ')||'Сначала запросите мой пример.')
- el.value='БАЗА. FRANÇAIS, урок '+u+', страница '+n+'. '+units[u].replace(/[.?!]+$/,'')+'. Я начинаю учить французский. '+context+' Не считайте открытые темы уже усвоенными. Задайте один уточняющий вопрос и дождитесь ответа. Объясните по-русски, обращайтесь ко мне на «Вы». Затем предложите похожую задачу без готового ответа. Не оценивайте произношение по тексту.'
+ el.value='БАЗА. FRANÇAIS, урок '+u+', страница '+n+'. '+units[u].replace(/[.?!]+$/,'')+'. Я начинаю учить французский. '+context+(!blind&&n>472?' '+lessons211[u-94].prompt:'')+' Не считайте открытые темы уже усвоенными. Задайте один уточняющий вопрос и дождитесь ответа. Объясните по-русски, обращайтесь ко мне на «Вы». Затем предложите похожую задачу без готового ответа. Не оценивайте произношение по тексту.'
  if(err&&!blind)$('addBook').innerHTML='<button onclick="attach23('+n+',this)">Добавить ошибку со стр. '+err.n+'</button>'
 }
 function attach23(n,b){

@@ -47,10 +47,10 @@
  function define(id,lines,asks,names=[]){
   bank.set(String(id),{lines,asks,names})
  }
- for(const n of Object.keys(dialogue241)){
+ for(const n of [...Object.keys(dialogue241),...Object.keys(pages24).filter(x=>pages24[x].listen)]){
   const [kind,rows]=pages24[n].parts.find(b=>b[0]==='dialogue'||b[0]==='story')
   const talk=kind==='dialogue'
-  define(n,rows.map(r=>r[talk?1:0]),prompts[n]||['Что произошло?','Какую деталь вы услышали?'],talk?rows.map(r=>r[0]):[])
+  define(n,rows.map(r=>r[talk?1:0]),pages24[n].listen||prompts[n]||['Что произошло?','Какую деталь вы услышали?'],talk?rows.map(r=>r[0]):[])
  }
  define(172,mail251,prompts[172])
  define(213,['Nous parlons.'],prompts[213])
@@ -87,7 +87,7 @@
    if(!s || typeof s!=='object')continue
    const a=asks.map((_,i)=>typeof s.a?.[i]==='string'?s.a[i].slice(0,230):'')
    const heard=s.heard===true
-   const mode=s.mode==='ear'&&heard&&a.every(valid)?'ear':s.mode==='text'?'text':''
+   const mode=s.mode==='ear'&&heard&&a.every(valid)?'ear':s.mode==='text'&&(!(+id>472)||heard)?'text':''
    out[id]={a,heard,mode}
   }
   for(let i=0;i<2;i++)for(let j=0;j<3;j++){
@@ -120,8 +120,8 @@
   }else{
    body+='<p>'+(asks.length===1?'Определите последний слог.':'Запомните главное и одну деталь. Запишите ответ своими словами по-русски или по-французски.')+'</p>'
    if(names.length)body+='<small>Обе роли озвучены одним синтетическим голосом. Во время записи следите за сменой ролей.</small>'
-   body+='<div class="actions"><button type="button" class="audio" data-study-blind data-listen-action="play">▷　Слушать целиком</button><button type="button" class="soft" data-listen-action="read">С текстом</button></div>'+
-    '<small>«С текстом» сразу откроет образец без слухового зачёта.</small>'+
+   body+='<div class="actions"><button type="button" class="audio" data-study-blind data-listen-action="play">▷　Слушать целиком</button><button type="button" class="soft" data-listen-action="read" '+(+id>472&&!r.heard?'disabled':'')+'>С текстом</button></div>'+
+    (+id>472?'<small>После первого прослушивания можно открыть текст. Если записать свой ответ до сверки, он сохранится для сравнения.</small>':'<small>«С текстом» сразу откроет образец без слухового зачёта.</small>')+
     '<div role="status">'+(r.heard?'Запись прослушана. Теперь ответьте.':'Дослушайте до конца, чтобы записать ответ.')+'</div>'+
     '<fieldset '+(r.heard?'':'disabled')+'>'+asks.map((q,i)=>'<label for="hypo210-'+id+'-'+i+'">'+q+'</label><textarea class="scribble" id="hypo210-'+id+'-'+i+'" data-hypo="'+i+'" rows="2" maxlength="230">'+esc(r.a[i])+'</textarea>').join('')+
     '<div class="actions"><button type="button" class="btn" data-listen-action="answer">Сохранить ответ и сверить</button></div></fieldset>'
@@ -141,7 +141,7 @@
  const classicBook=book24
  book24=function(n){
   const html=classicBook(n)
-  if(!dialogue241[n]&&n!==213)return html
+  if(!dialogue241[n]&&n!==213&&!pages24[n]?.listen)return html
   const fragment=template(html),r=record(n)
   const anchor=fragment.querySelector(n===213?'.try24':'.talk24,.story26')
   if(!anchor)return html
@@ -305,6 +305,8 @@
    play('list24:'+spec.lines.join('|'),btn,()=>{
     if(!area.isConnected||r.mode)return
     r.heard=true
+    const view=area.querySelector('[data-listen-action="read"]')
+    if(view)view.disabled=false
     const form=area.querySelector('fieldset')
     if(form.disabled){
      // В некоторых версиях Chromium поле внутри прежде отключённого
@@ -330,7 +332,7 @@
    }
    r.a=fields.map(t=>t.value.trim().slice(0,230))
    r.mode='ear'
-  }else if(btn.dataset.listenAction==='read')r.mode='text'
+  }else if(btn.dataset.listenAction==='read'){if(+id>472&&!r.heard)return;r.mode='text'}
   else return
   halt()
   repaint(id,area)

@@ -25,6 +25,7 @@ const jobsBook=[
 ['Гость и житель','Вы сейчас во Франции, но живёте в другой стране. Исправьте догадку, что вы живёте в Париже, назовите город и страну проживания и задайте встречный вопрос.','Je suis en France. Je n’habite pas à Paris. J’habite à Moscou, en Russie. Et vous ?','Текущее место и место жительства различены|В отрицании сохранены n’ и pas|Город и страна получили нужные предлоги','Замените страну на Канаду, город можно опустить. Перескажите о знакомой.'],
 ['Новый участник группы','Придумайте нового участника. Сначала задайте три вопроса о его имени, возрасте и месте жительства. Ответьте за него от первого лица. Теперь закройте ответы и представьте его группе. Укажите возраст словами от 13 до 39.','Tu t’appelles comment ? Tu as quel âge ? Tu habites où ? — Je m’appelle Paul. J’ai trente et un ans. J’habite à Lyon. → Il s’appelle Paul. Il a trente et un ans. Il habite à Lyon.','Вопросы запрашивают три разных факта|В пересказе согласованы лицо и глаголы|Возраст передан через avoir и совпадает в обеих версиях','Измените пол, страну и возраст. Добавьте одну привычку и план этого человека на выходные.']
 ]
+jobsBook.push(...course211.map(c=>c.job))
 let workIndex=0
 function openWorkBook(i){workIndex=i;go('work')}
 function workRow(){return state.work210[workIndex+1]??={text:'',criteria:[],seen:false}}
@@ -93,5 +94,5 @@ function workProgressBook(){
   const parts=[jobWritten(r.text)?(r.help?'текст с опорой':'есть свой текст'):'пока без текста',r.seen?'открыт образец':'',r.criteria?.filter(Boolean).length===3?'три критерия отмечены':'',r.oral?'произнесено вслух':'',jobWritten(r.next)?r.later?'второй текст в другой день':'есть второй текст':'']
   return '<button class="journal" onclick="openWorkBook('+i+')">'+chapters[i].no+' · '+j[0]+'<small>'+parts.filter(Boolean).join(' · ')+'</small></button>'
  })
- return '<details><summary>Мастерская речи · '+Object.values(state.work210).filter(r=>jobWritten(r.text)).length+' из 23 текстов</summary><p>Устная проба и помощь отмечаются вами. Книга не записывает голос. Запись в другой день показывает, что вы вернулись к задаче. Правильность текста и произношение требуют отдельной оценки.</p>'+rows.join('')+'</details>'
+ return '<details><summary>Мастерская речи · '+Object.values(state.work210).filter(r=>jobWritten(r.text)).length+' из 30 текстов</summary><p>Устная проба и помощь отмечаются вами. Книга не записывает голос. Запись в другой день показывает, что вы вернулись к задаче. Правильность текста и произношение требуют отдельной оценки.</p>'+rows.join('')+'</details>'
 }

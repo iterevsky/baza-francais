@@ -131,7 +131,7 @@ function load23(v,out){
   }
  }
  out.errors23={}
- for(let i=1;i<=93;i++){const e=v.errors23?.[i];if(e&&Number.isInteger(e.n)&&e.n>0&&e.n<=last24&&typeof e.value==='string')out.errors23[i]={n:e.n,value:e.value.slice(0,190),task:typeof e.task==="string"?e.task.slice(0,550):"",aid:!!e.aid}}
+ for(let i=1;i<=121;i++){const e=v.errors23?.[i];if(e&&Number.isInteger(e.n)&&e.n>0&&e.n<=last24&&typeof e.value==='string')out.errors23[i]={n:e.n,value:e.value.slice(0,190),task:typeof e.task==="string"?e.task.slice(0,550):"",aid:!!e.aid}}
  if(!out.origin&&Array.isArray(v.pair23)&&v.pair23.length===2&&v.pair23.every(s=>typeof s==='string'&&/^(Mila|Lila) (parle|lit)\.$/.test(s) )&&v.pair23[0][0]!==v.pair23[1][0]&&v.pair23[0].slice(1)===v.pair23[1].slice(1)&&out.text.free?.trim().replace(/\s+/g,' ').replace(/ \./g,'.')===v.pair23[1])out.pair23=v.pair23
  out.story23=typeof v.story23==='string'?v.story23.slice(0,190):''
  out.script23={}

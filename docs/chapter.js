@@ -97,9 +97,9 @@ const audioInfo='<p>Звук встроен в книгу. Кнопка 1× пе
 function nextBtn(n,t){return `<button class="btn" onclick="go(${n})">${t}<span><svg viewBox="0 0 23 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 8h19m-7-7 7 7-7 7"/></svg></span></button>`}
 function home(){let s=state.step;return `<section class="hero"><div><div class="k">БАЗА. FRANÇAIS · Начальный курс</div>
 <h1>${s?'С возвращением!':'Французский<br><i class="fr">с нуля<span class="accent">.</span></i>'}</h1>
-${s?`<div class="k">Глава ${chap(s).no} &nbsp; / &nbsp; Урок ${unit(s)}</div><h2>${title[s]}</h2><p>Вы остановились на странице ${s} из ${last24}. Можно продолжить с этого места или вернуться к началу урока.</p>${nextBtn(s,'Продолжить')}<div class="line"><button class="link" onclick="go(${starts[unit(s)]})">С начала урока</button><button onclick="go('toc')">Оглавление</button></div><div class="line"><button class="link" onclick="go('review')">Повторение и практика${dueList().length?' · '+dueList().length:''}</button><button onclick="go('dict')">Мой словарь</button></div>${resume23()}`:`<p>Добро пожаловать! Здесь французский язык изучают последовательно, как в академическом учебнике. Послушайте слово, разберите его по звукам и сразу попробуйте прочитать другое.</p><p>Начнём с алфавита. Даже если вы впервые видите французские буквы, уже в первой главе вы составите свои первые предложения.</p>${nextBtn(1,'Начать обучение')}<small>Начальный курс · 23 главы · 93 урока · 472 страницы</small>`}
+${s?`<div class="k">Глава ${chap(s).no} &nbsp; / &nbsp; Урок ${unit(s)}</div><h2>${title[s]}</h2><p>Вы остановились на странице ${s} из ${last24}. Можно продолжить с этого места или вернуться к началу урока.</p>${nextBtn(s,'Продолжить')}<div class="line"><button class="link" onclick="go(${starts[unit(s)]})">С начала урока</button><button onclick="go('toc')">Оглавление</button></div><div class="line"><button class="link" onclick="go('review')">Повторение и практика${dueList().length?' · '+dueList().length:''}</button><button onclick="go('dict')">Мой словарь</button></div>${resume23()}`:`<p>Добро пожаловать! Здесь французский язык изучают последовательно, как в академическом учебнике. Послушайте слово, разберите его по звукам и сразу попробуйте прочитать другое.</p><p>Начнём с алфавита. Даже если вы впервые видите французские буквы, уже в первой главе вы составите свои первые предложения.</p>${nextBtn(1,'Начать обучение')}<small>Начальный курс · 30 глав · 121 урок · 612 страниц</small>`}
 </div><aside>${$('art').innerHTML}</aside></section>
-${s?bookTools()+progressBook():''}<div class="strip"><div class="actions">${aud('A','Проверить звук · A')}<small>Французский голос уже в книге. Наушники по желанию.</small></div><details><summary>Как заниматься и где сохраняется прогресс</summary><p>Начните с примера. Выберите букву, послушайте её название и повторите вслух. После ответа появится объяснение. В блоке «Буквы и звуки» можно самостоятельно отметить, какие буквы слышны. Повторять можно сколько угодно. Тренировки идут сразу за теорией.</p><p>Вся программа ведёт к B1 — умению понимать основную мысль знакомой темы и поддерживать разговор. Эти 23 главы дают начальную подготовку. Для уровня B1 понадобятся следующие части курса и практика общения. От первых слов вы дойдёте до рассказа о себе и своих планах. Вы научитесь уточнять, что имел в виду собеседник, приглашать его и договариваться о встрече. В диалогах можно скрыть текст и ответить за одного из героев.</p><p>Оглавление открывает страницы урока. Словарь и алфавит можно просматривать без потери места. На страницах уроков есть вопросы для разбора с ИИ. Ничего не отправляется автоматически.</p><p>Резервную копию можно скачать через «Мой прогресс и резервная копия» внизу страницы. Место и ответы остаются в этом браузере, если доступно локальное хранение. В другом браузере и после очистки данных они могут исчезнуть. Время чтения не считается оценкой.</p>${audioInfo}</details></div>`}
+${s?bookTools()+progressBook():''}<div class="strip"><div class="actions">${aud('A','Проверить звук · A')}<small>Французский голос уже в книге. Наушники по желанию.</small></div><details><summary>Как заниматься и где сохраняется прогресс</summary><p>Начните с примера. Выберите букву, послушайте её название и повторите вслух. После ответа появится объяснение. В блоке «Буквы и звуки» можно самостоятельно отметить, какие буквы слышны. Повторять можно сколько угодно. Тренировки идут сразу за теорией.</p><p>Вся программа ведёт к B1 — умению понимать основную мысль знакомой темы и поддерживать разговор. Эти 30 глав дают начальную подготовку. Для уровня B1 понадобятся следующие части курса и практика общения. От первых слов вы дойдёте до рассказа о себе и своих планах. Вы научитесь уточнять, что имел в виду собеседник, приглашать его и договариваться о встрече. Вы сможете описать свой маршрут по городу, уточнить время отправления и спросить цену в магазине. В диалогах можно скрыть текст и ответить за одного из героев.</p><p>Оглавление открывает страницы урока. Словарь и алфавит можно просматривать без потери места. На страницах уроков есть вопросы для разбора с ИИ. Ничего не отправляется автоматически.</p><p>Резервную копию можно скачать через «Мой прогресс и резервная копия» внизу страницы. Место и ответы остаются в этом браузере, если доступно локальное хранение. В другом браузере и после очистки данных они могут исчезнуть. Время чтения не считается оценкой.</p>${audioInfo}</details></div>`}
 const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ',ipa='a be se de ø ɛf ʒe aʃ i ʒi ka ɛl ɛm ɛn o pe ky ɛʁ ɛs te y ve dubləve iks iɡʁɛk zɛd'.split(' ');
 let letter=0,ret=0;
 function vowels(button){
@@ -379,48 +379,130 @@ async function importFile(el){
 }
 if(location.protocol==='file:')$('offlineN').textContent='Локальный просмотр · прогресс сайта хранится отдельно.'
 else if('serviceWorker' in navigator){
- let ready281=false
- const fresh281=()=>{
-  ready281=true
-  $('offlineN').innerHTML='Обновление готово. <button class="link" onclick="location.reload()">Открыть заново</button>'
+ const sw=navigator.serviceWorker, line=$('offlineN'), edition='v2.11.0'
+ let initial=sw.controller
+ let registration, watching, timer, port, serial=0, fresh=false, checking=false, manual=false
+ let count=0, total=0
+ const stop=()=>{
+  clearTimeout(timer)
+  if(port){port.close();port=null}
+  serial++
+  checking=false
  }
- navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  if(wasControlled281)fresh281();wasControlled281=true
+ const freshCopy=()=>{
+  if(fresh)return
+  stop();fresh=true
+  line.innerHTML='Обновление готово. <button class="link" onclick="location.reload()">Открыть заново</button>'
+ }
+ function show(text,retry=false){
+  if(fresh)return
+  stop()
+  line.textContent=text+' '
+  const b=document.createElement('button')
+  b.className='link'
+  b.textContent=retry?'Повторить попытку':'Проверить обновление'
+  b.onclick=()=>startCheck(!retry)
+  line.append(b)
+ }
+ function pending(text){
+  if(fresh)return
+  line.textContent=text
+  clearTimeout(timer)
+  timer=setTimeout(()=>{
+   show('За 40 секунд не получено новых данных. Проверьте подключение и свободное место.',true)
+  },40000)
+ }
+ const failed=()=>show('Офлайн-копия не подтверждена. Проверьте подключение и свободное место.',true)
+ function status(active){
+  if(!active){failed();return}
+  if(!initial)initial=active
+  stop();checking=true
+  const ticket=serial, ch=new MessageChannel()
+  pending('Проверяем офлайн-копию…')
+  port=ch.port1
+  port.onmessage=({data})=>{
+   if(ticket!==serial||fresh)return
+   if(data?.type==='PAGES_REPAIR'){
+    pending('Восстанавливаем офлайн-копию. Проверено файлов — '+data.checked+' из '+data.total+'.')
+    return
+   }
+   if(data?.build!==edition){
+    freshCopy();return
+   }
+   if(data.complete){
+    show((manual?'Новых версий не найдено. ':'')+'Все 30 глав и звук доступны офлайн.')
+   }else{
+    show('Офлайн-копия неполная. Доступно файлов — '+data.ready+' из '+data.total+'. Проверьте подключение и свободное место.',true)
+   }
+  }
+  try{active.postMessage({type:'PAGES_STATUS',repair:true,progress:true},[ch.port2])}catch{failed()}
+ }
+ function follow(worker){
+  if(!worker||fresh)return
+  if(watching===worker&&checking)return
+  stop();checking=true;watching=worker
+  const ticket=serial
+  const changed=()=>{
+   if(ticket!==serial||fresh)return
+   if(worker.state==='redundant'){
+    watching=null
+    show(initial?'Обновление не установлено. Предыдущая версия остаётся открытой.':'Не удалось загрузить и проверить все файлы. Проверьте подключение и свободное место.',true)
+   }else if(worker.state==='activated'){
+    watching=null
+    if(initial&&worker!==initial)freshCopy()
+    else status(worker)
+   }else if(worker.state==='installing'){
+    pending(total?'Проверено и сохранено файлов — '+count+' из '+total+'.':'Загружаем и проверяем файлы учебника…')
+   }else pending('Завершаем установку офлайн-копии…')
+  }
+  worker.addEventListener('statechange',changed)
+  changed()
+ }
+ sw.addEventListener('controllerchange',()=>{
+  if(initial&&sw.controller&&sw.controller!==initial)freshCopy()
  })
- let wasControlled281=!!navigator.serviceWorker.controller
- let reg281
- const view281=(s)=>{
-  if(ready281)return
-  $('offlineN').textContent=s+' '
-  const b=document.createElement('button');b.className='link';b.textContent='Проверить обновление'
-  b.onclick=async()=>{
-   if(!reg281){location.reload();return}
-   b.disabled=true;b.textContent='Проверяем…'
-   try{
-    await reg281.update()
-    let worker=reg281.installing||reg281.waiting
-    if(!worker){if(!ready281)view281('Новых версий не найдено. '+lastStatus281);return}
-    if(!ready281)$('offlineN').textContent='Загружаем и проверяем файлы учебника…'
-    const listen=()=>{
-     if(worker.state==='activated')fresh281()
-     if(worker.state==='redundant')view281('Не удалось загрузить все файлы. Сохранённая копия по-прежнему доступна.')
-    }
-    worker.addEventListener('statechange',listen);listen()
-   }catch{view281('Не удалось проверить обновление. Проверьте подключение к сети.')}
-  }
-  $('offlineN').append(b)
+ sw.addEventListener('message',({data,source})=>{
+  if(fresh||data?.type!=='PAGES_PROGRESS'||source?.state!=='installing')return
+  if(registration?.installing&&source!==registration.installing)return
+  if(watching&&watching!==source)return
+  if(watching===source&&data.ready<=count)return
+  count=data.ready;total=data.total
+  if(watching!==source||!checking)follow(source)
+  else pending('Проверено и сохранено файлов — '+count+' из '+total+'.')
+ })
+ function observe(reg){
+  if(reg===registration)return
+  registration=reg
+  reg.addEventListener('updatefound',()=>{
+   if(reg!==registration||!reg.installing||fresh)return
+   if(reg.installing!==watching){count=0;total=0}
+   follow(reg.installing)
+  })
  }
- let lastStatus281=''
- navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(reg=>{
-  reg281=reg
-  const ch=new MessageChannel()
-  ch.port1.onmessage=({data})=>{
-   if(data.build!=='v2.10.2'){fresh281();return}
-   lastStatus281=data.complete?'Все 23 главы и звук доступны офлайн.':'Офлайн-копия неполная. Откройте учебник при подключении к сети.'
-   view281(lastStatus281)
+ async function startCheck(update){
+  if(fresh)return
+  stop();checking=true;manual=update;watching=null;count=0;total=0
+  const ticket=serial
+  pending(update?'Проверяем обновления…':'Проверяем офлайн-копию…')
+  try{
+   let reg=registration
+   if(!reg||(!reg.active&&!reg.installing&&!reg.waiting)){
+    reg=await sw.register('./sw.js',{updateViaCache:'none'})
+    observe(reg)
+   }else if(!reg.installing&&!reg.waiting){
+    await reg.update()
+   }
+   if(ticket!==serial||fresh)return
+   const worker=reg.installing||reg.waiting||(reg.active?.state==='activating'?reg.active:null)
+   if(worker){follow(worker);return}
+   if(initial&&reg.active&&reg.active!==initial){freshCopy();return}
+   status(reg.active)
+  }catch{
+   if(ticket!==serial||fresh)return
+   show(update?'Не удалось проверить обновление. Проверьте подключение к сети.':'Не удалось подтвердить офлайн-копию. Проверьте подключение к сети.',true)
   }
-  reg.active.postMessage({type:'PAGES_STATUS',repair:true},[ch.port2])
- }).catch(()=>{$('offlineN').textContent='Офлайн-копия не подтверждена. Проверьте подключение.'})
+ }
+ startCheck(false)
 }else $('offlineN').textContent='Для автономной работы откройте сайт в обычном браузере.'
 
 prepareII();save()

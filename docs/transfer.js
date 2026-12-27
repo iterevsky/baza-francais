@@ -35,11 +35,13 @@ function trRow2102(n){
  return base+' · новая фраза — '+trSummary2102(a)+' · в другой день — '+(trNext2102(n)===-2?'позже':trSummary2102(b))
 }
 function trNorm2102(s,n){
+ if(n>472)return norm211(s)
  let t=normII(s).replace(/(\bvingt|\btrente)-et-un\b/gi,'$1 et un')
  return n===202?t.toLowerCase().replace(/\s*[,;]\s*/g,', ').replace(/\.$/,''):t
 }
 function trHint2102(n,i,s){
  const [,key,why]=transferPairs2102[n][i]
+ if(n>472)return explain211({ans:key,why,v211:n},s)
  const x=trNorm2102(s,n),y=trNorm2102(key,n)
  const clean=v=>v.normalize('NFD').replace(/\p{M}/gu,'')
  if(/[а-яё]/i.test(x))return 'В ответе есть кириллица. Воспользуйтесь клавиатурой под полем.'
@@ -68,7 +70,7 @@ function trBody2102(n,i){
  const id='trWrite'+n
  const top='<div class="ac-tag">'+(i?'На другой день':'Новая фраза')+' · урок '+unit(n)+' · с. '+n+'</div>'
  const extra=n===57?'<details><summary>Объясните, почему здесь нельзя взять окончания parler. Затем проверьте себя.</summary><p>В инфинитиве lire нет окончания -er. Вспомните его ряд целиком — je lis, tu lis, elle lit. Одно произношение /li/ не подсказывает последнюю букву.</p></details>':n===202?'<details><summary>У кого вещь и чья она?</summary><p>Сотрудник говорит гостю от лица коллег <i>Nous avons votre valise.</i> Чемодан у сотрудников, но принадлежит гостю. В <i>Nous avons notre valise.</i> держатели и владельцы совпадают.</p></details>':''
- if(row.ok)return top+'<p>'+esc(q)+'</p><p lang="fr" class="ac-example">'+esc(row.text)+'</p><p><b>Верно · '+trSummary2102(row)+'</b></p><p>'+why+'</p>'+extra+
+ if(row.ok)return top+'<p>'+esc(q)+'</p><p lang="fr" class="ac-example">'+esc(row.text)+'</p><p><b>Верно · '+trSummary2102(row)+'</b></p><p>'+why+'</p>'+(n>472?aud(ans,'Сверить звучание'):'')+extra+
   (!i?'<p class="ac-tip">В другой день откройте «Повторение». Там будет другая задача на ту же тему.</p>':'<p class="ac-tip">Обе письменные пробы завершены. Результат остаётся в «Прогрессе».</p>')
  return top+'<h2>'+(i?'Проверьте себя до повторения':'Измените ситуацию')+'</h2><p>'+esc(q)+'</p>'+
  '<form onsubmit="trCheck2102(this,'+n+','+i+');return false"><label for="'+id+'">Ваш ответ</label>'+
