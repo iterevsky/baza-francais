@@ -192,11 +192,11 @@ const writes={review:['Лила читает. Мила говорит.','Lila li
 function board(t){return '<div class="board">'+t+'</div>'}
 function pair(a,b){return '<div class="grid2">'+[a,b].map(([word,ipa,desc,read])=>'<div class="cell"><b>'+desc+'</b><span class="fr" lang="fr">'+word+'</span><span class="phon">/'+ipa+'/</span>'+(read?aud(read,'Слушать'):'')+'</div>').join('')+'</div>'}
 function revealBtn(n,t){return '<button class="soft" onclick="state.shown['+n+']=true;save();render(false)">'+t+'</button>'}
-function status(n){
+function exerciseStatus2111(n){
  if(n===23)return state.pair23?'Смена имени выполнена':state.origin?'Осталось изменить имя':'Составьте две фразы'
  if(n===52)return 'Письменные задания · '+Object.keys(episodes23).filter(id=>state.script23[id]?.done).length+' из 3'
  if(itemsII[n])return progressII(n)||"Без ответа";return state.done[n]===undefined?(listen[n]?'Слух не проверен':'Без ответа'):state.done[n]===(n==='review'?true:keys[n])?(state.aid[n]?'Верно после подсказки':state.first[n]===(n==='review'?true:keys[n])?'Верно с первой попытки':'Верно после исправления'):'Стоит повторить'}
-function entry(n){return '<button class="journal" onclick="go('+n+')">'+String(n).padStart(2,'0')+'　'+title[n]+'<small>'+(n===state.step?'Здесь остановились · ':'')+((tasks.includes(n)||([23,52].includes(n)&&state.seenPages[n]))?status(n):state.seenPages[n]?'Открывали':'')+'</small></button>'}
+function entry(n){return '<button class="journal" onclick="go('+n+')">'+String(n).padStart(2,'0')+'　'+title[n]+'<small>'+(n===state.step?'Здесь остановились · ':'')+((tasks.includes(n)||([23,52].includes(n)&&state.seenPages[n]))?exerciseStatus2111(n):state.seenPages[n]?'Открывали':'')+'</small></button>'}
 function summary(u){return tasks.filter(n=>!u||unit(n)===u).map(entry).join('')}
 function page(n){
  const u=unit(n),ch=chap(n),end=n===starts[u+1]-1
@@ -379,10 +379,12 @@ async function importFile(el){
 }
 if(location.protocol==='file:')$('offlineN').textContent='Локальный просмотр · прогресс сайта хранится отдельно.'
 else if('serviceWorker' in navigator){
- const sw=navigator.serviceWorker, line=$('offlineN'), edition='v2.11.0'
+ ;(()=>{
+ 'use strict'
+ const sw=navigator.serviceWorker, line=$('offlineN'), edition='v2.11.1'
  let initial=sw.controller
  let registration, watching, timer, port, serial=0, fresh=false, checking=false, manual=false
- let count=0, total=0
+ let count=0, total=0, failureText=""
  const stop=()=>{
   clearTimeout(timer)
   if(port){port.close();port=null}
@@ -413,9 +415,9 @@ else if('serviceWorker' in navigator){
   },40000)
  }
  const failed=()=>show('Офлайн-копия не подтверждена. Проверьте подключение и свободное место.',true)
- function status(active){
+ function checkOffline2111(active){
   if(!active){failed();return}
-  if(!initial)initial=active
+  if(!initial&&active.state==='activated')initial=active
   stop();checking=true
   const ticket=serial, ch=new MessageChannel()
   pending('Проверяем офлайн-копию…')
@@ -432,7 +434,7 @@ else if('serviceWorker' in navigator){
    if(data.complete){
     show((manual?'Новых версий не найдено. ':'')+'Все 30 глав и звук доступны офлайн.')
    }else{
-    show('Офлайн-копия неполная. Доступно файлов — '+data.ready+' из '+data.total+'. Проверьте подключение и свободное место.',true)
+    show('Офлайн-копия неполная. Доступно файлов — '+data.ready+' из '+data.total+'. '+(data.detail||'Проверьте подключение и свободное место.'),true)
    }
   }
   try{active.postMessage({type:'PAGES_STATUS',repair:true,progress:true},[ch.port2])}catch{failed()}
@@ -446,11 +448,11 @@ else if('serviceWorker' in navigator){
    if(ticket!==serial||fresh)return
    if(worker.state==='redundant'){
     watching=null
-    show(initial?'Обновление не установлено. Предыдущая версия остаётся открытой.':'Не удалось загрузить и проверить все файлы. Проверьте подключение и свободное место.',true)
+    show(failureText||(initial?'Обновление не установлено. Предыдущая версия остаётся открытой.':'Не удалось загрузить и проверить все файлы. Проверьте подключение и свободное место.'),true)
    }else if(worker.state==='activated'){
     watching=null
     if(initial&&worker!==initial)freshCopy()
-    else status(worker)
+    else checkOffline2111(worker)
    }else if(worker.state==='installing'){
     pending(total?'Проверено и сохранено файлов — '+count+' из '+total+'.':'Загружаем и проверяем файлы учебника…')
    }else pending('Завершаем установку офлайн-копии…')
@@ -462,7 +464,22 @@ else if('serviceWorker' in navigator){
   if(initial&&sw.controller&&sw.controller!==initial)freshCopy()
  })
  sw.addEventListener('message',({data,source})=>{
-  if(fresh||data?.type!=='PAGES_PROGRESS'||source?.state!=='installing')return
+  if(fresh||!source||source.scriptURL!==new URL('./sw.js',location.href).href)return
+  if(data?.type==='PAGES_RETRY'&&data.build===edition&&checking&&(!watching||watching===source)){
+   pending('Повторная загрузка файла '+String(data.path).slice(0,100)+' · попытка '+data.attempt+' из 2.')
+   return
+  }
+  if(data?.type==='PAGES_INSTALL_ERROR'&&data.build===edition){
+   if(watching&&source!==watching)return
+   if(registration?.installing&&source!==registration.installing)return
+   if(registration?.active===source)return
+   failureText='Офлайн-копия пока не готова. '+String(data.detail||'').slice(0,180)
+   if(initial)failureText+=' Сохранённая версия не изменена.'
+   watching=null
+   show(failureText,true)
+   return
+  }
+  if(data?.type!=='PAGES_PROGRESS'||source?.state!=='installing')return
   if(registration?.installing&&source!==registration.installing)return
   if(watching&&watching!==source)return
   if(watching===source&&data.ready<=count)return
@@ -475,13 +492,13 @@ else if('serviceWorker' in navigator){
   registration=reg
   reg.addEventListener('updatefound',()=>{
    if(reg!==registration||!reg.installing||fresh)return
-   if(reg.installing!==watching){count=0;total=0}
+   if(reg.installing!==watching){count=0;total=0;failureText=''}
    follow(reg.installing)
   })
  }
  async function startCheck(update){
   if(fresh)return
-  stop();checking=true;manual=update;watching=null;count=0;total=0
+  stop();checking=true;manual=update;watching=null;count=0;total=0;failureText=''
   const ticket=serial
   pending(update?'Проверяем обновления…':'Проверяем офлайн-копию…')
   try{
@@ -496,13 +513,14 @@ else if('serviceWorker' in navigator){
    const worker=reg.installing||reg.waiting||(reg.active?.state==='activating'?reg.active:null)
    if(worker){follow(worker);return}
    if(initial&&reg.active&&reg.active!==initial){freshCopy();return}
-   status(reg.active)
+   checkOffline2111(reg.active)
   }catch{
    if(ticket!==serial||fresh)return
    show(update?'Не удалось проверить обновление. Проверьте подключение к сети.':'Не удалось подтвердить офлайн-копию. Проверьте подключение к сети.',true)
   }
  }
  startCheck(false)
+ })()
 }else $('offlineN').textContent='Для автономной работы откройте сайт в обычном браузере.'
 
 prepareII();save()
