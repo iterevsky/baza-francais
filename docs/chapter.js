@@ -202,7 +202,7 @@ function page(n){
  const pending=itemsII[n]?!state.rounds[n].rows.every(x=>x.ok):tasks.includes(n)&&state.done[n]!==keys[n]
  const nav=n===last24?'<button class="btn" onclick="go(\'review\')">К повторению</button>':pending?'<button class="link" onclick="go('+(n+1)+')">Пропустить →</button>':nextBtn(n+1,n===ch.end?'К главе '+chap(n+1).no:end?'К уроку '+(u+1):'Дальше')
  return '<div class="unitline"><span class="k">Глава '+ch.no+'　·　Урок '+u+'　·　Место в книге · стр. '+n+' / '+last24+'</span><span class="track"><i style="width:'+100*n/last24+'%"></i></span></div><h1>'+title[n]+'</h1>'+intro+settings()+
-  (n<24?studyPage(n,lesson(n)):headII(n)+(n>52?book24(n):studyPage(n,lessonII(n)))+ex+after24(n)+(n===45?oldRound23():''))+
+  (n<24?firstSteps.illustration(n)+studyPage(n,lesson(n)):headII(n)+(n>52?book24(n):studyPage(n,lessonII(n)))+ex+after24(n)+(n===45?oldRound23():''))+
   lab241(n)+supportBook(n)+(typeof listeningLab==='function'?listeningLab(n):'')+(typeof transferPanel2102==='function'?transferPanel2102(n):'')+(end?academyLesson(u):'')+(end&&n!==23&&n!==52&&n!==ch.end?'<details><summary>Мои ответы за урок</summary>'+summary(u)+'</details>':'')+
   promptBox(n)+'<nav><button onclick="go('+(n===1?"'home'":n-1)+')">← '+(n===1?'Обложка':'Назад')+'</button>'+nav+'</nav>'+
   '<div class="subnav"><button onclick="go(\'abc\')">Алфавит</button><button onclick="go(\'dict\')">Словарь</button><button onclick="go(\'review\')">Повторение</button></div>'+bookTools()
@@ -378,7 +378,7 @@ if(location.protocol==='file:')$('offlineN').textContent='Локальный п�
 else if('serviceWorker' in navigator){
  ;(()=>{
  'use strict'
- const sw=navigator.serviceWorker, line=$('offlineN'), edition='v2.12.0'
+ const sw=navigator.serviceWorker, line=$('offlineN'), edition='v2.12.1'
  let initial=sw.controller
  let registration, watching, timer, port, serial=0, fresh=false, checking=false, manual=false
  let count=0, total=0, failureText=""

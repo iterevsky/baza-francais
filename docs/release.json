@@ -1,5 +1,5 @@
 {
-  "appVersion": "2.12.0",
+  "appVersion": "2.12.1",
   "scope": [
     "N01",
     "N02",
@@ -250,7 +250,7 @@
   "voice": "Piper fr_FR-siwis-medium",
   "legacy": "alpha6.html",
   "review": "Synthetic voice. AI reviewed. Human phonetic review pending.",
-  "upgradeFrom": "2.11.1",
+  "upgradeFrom": "2.12.0",
   "features": [
     "Слогоделение и ритм",
     "Разбор артикуляции",
@@ -309,7 +309,8 @@
     "Повторная загрузка отдельного файла при сбое сети и сведения о причине ошибки",
     "Обложка с целью курса, методикой и отдельной закладкой",
     "Шесть разделов введения с озвучкой и заданиями перед главой I",
-    "Объяснения и практика в главах I–III"
+    "Объяснения и практика в главах I–III",
+    "Базыч и Базье на обложке и на страницах 5 и 13. Просмотр иллюстраций без смены закладки."
   ],
   "progress": "baza.fr.book.v2",
   "audioBanks": {
@@ -343,7 +344,7 @@
     "sound-30.js": 126
   },
   "audioFormat": "WAV + FLAC (chapters III–XXX), mono, 22050 Hz",
-  "baseCommit": "0519a1feb7a32bdf2c4c56a764d29100d91d6e73",
+  "baseCommit": "3863fc9583245fcd6d72e65c3b532232102b5908",
   "audioEdits": [
     "U",
     "I",

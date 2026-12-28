@@ -9,7 +9,70 @@ const firstSteps = (() => {
   const line = (key,ru,voice=key) => `<div class="pro-line"><div><span lang="fr">${key}</span><small>${ru}</small></div>${listen(voice,'Слушать').replace('<button ', '<button aria-label="Слушать · '+key+'" ')}</div>`
   const board = content => `<div class="pro-sample">${content}</div>`
   const cue = (s) => `<p class="pro-cue">${s}</p>`
-  const figure = () => `<figure class="pro-art"><img src="paris.webp" width="800" height="1000" fetchpriority="high" alt="Книга и чашка кофе на террасе у Сены. За мостом видна Эйфелева башня."></figure>`
+  const scenes = [
+    {
+      file:'campagne', name:'План кампании', page:0,
+      alt:'Базыч в треуголке измеряет циркулем путь к слову Bonjour ! Базье следит за маршрутом на карте.',
+      lines:['Начнём с '+fr('Bonjour !'),'А дальше?','Дальше они ответят. Вот тут и начнутся трудности.']
+    },
+    {
+      file:'ami', name:'Первое слово', page:5,
+      alt:'Базье сидит на первом из трёх кубиков A, M, I. Базыч прячет за спиной смятый черновик.',
+      lines:['Первое слово в нашем учебнике — «друг». Я сам выбирал.','Я видел черновик. Там было «император».']
+    },
+    {
+      file:'lit', name:'Немая буква', page:13,
+      alt:'Базыч направил слуховую трубу на слово lit. Базье сидит на доске над буквой t.',
+      lines:['Я слышу, как в Лионе упала вилка.','А букву '+fr('t')+' в '+fr('lit')+'?','Нет.','Значит, слух у тебя отличный.']
+    }
+  ]
+  const dialogue = s => '<div class="pro-say">'+s.lines.map((line,i)=>
+    '<p><b>'+(i%2?'Базье':'Базыч')+'</b><span>'+line+'</span></p>').join('')+'</div>'
+  const picture = s => '<button type="button" class="pro-image" aria-label="Увеличить иллюстрацию «'+s.name+'»" onclick="firstSteps.openArt('+s.page+')">'+
+    '<img src="media/'+s.file+'.webp" '+(s.page?'width="1536" height="1024"':'width="1122" height="1402" fetchpriority="high"')+' alt="'+s.alt+'"></button>'
+  function illustration(n){
+    const s=scenes.find(item=>item.page===n)
+    if(!s)return ''
+    if(!n)return '<figure class="pro-art">'+picture(s)+'</figure>'
+    const word=n===5?'ami':'lit'
+    return '<figure class="pro-scene">'+picture(s)+'<figcaption>'+dialogue(s)+
+      '<div class="pro-word">'+listen(word,'<i lang="fr">'+word+'</i>')+
+      (n===5?'друг':'читает')+'</div></figcaption></figure>'
+  }
+  // Просмотр рисунков не открывает уроки и не трогает учебную закладку.
+  function openArt(n){
+    const box=document.createElement('dialog')
+    box.className='pro-gallery'
+    box.setAttribute('aria-labelledby','pro-art-title')
+    box.innerHTML='<div class="pro-toolbar"><button type="button" aria-label="Предыдущая иллюстрация">←</button>'+
+      '<div id="pro-art-title" aria-live="polite"></div><button type="button" aria-label="Следующая иллюстрация">→</button>'+
+      '<button type="button" aria-label="Закрыть" autofocus>×</button></div><img alt=""><div class="pro-script"></div>'
+    let i=scenes.findIndex(s=>s.page===n)
+    const [prev,next,close]=box.querySelectorAll('button')
+    function display(offset){
+      i=(i+offset+scenes.length)%scenes.length
+      const s=scenes[i], img=box.querySelector('img')
+      img.src='media/'+s.file+'.webp'
+      img.alt=s.alt
+      box.querySelector('#pro-art-title').textContent=(s.page?'С. '+s.page+' · ':'')+s.name
+      box.querySelector('.pro-script').innerHTML=dialogue(s)
+      box.scrollTop=0
+    }
+    prev.onclick=()=>display(-1)
+    next.onclick=()=>display(1)
+    close.onclick=()=>box.close()
+    box.onclick=e=>{if(e.target===box)box.close()}
+    box.onkeydown=e=>{
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+        e.preventDefault()
+        display(e.key==='ArrowRight'?1:-1)
+      }
+    }
+    box.onclose=()=>box.remove()
+    display(0)
+    document.body.append(box)
+    box.showModal()
+  }
   function home(){
     const n=state.step
     const bookmark = n?`<section class="pro-mark" aria-label="Закладка"><div><small>Ваша закладка · Глава ${chap(n).no} · Урок ${unit(n)}</small><b>${title[n]}</b></div><button class="btn" onclick="go(${n})">Продолжить · с. ${n} <span aria-hidden="true">→</span></button></section>`:''
@@ -18,15 +81,17 @@ const firstSteps = (() => {
         <div class="pro-title">
           <div class="pro-kicker">Начальный курс <b>✦</b> Цель программы — B1</div>
           <h1>Французский<br> <em>с нуля</em><span>.</span></h1>
-          <p>Добро пожаловать! Здесь Вы научитесь понимать французскую речь, читать и поддерживать разговор. Начнём со знакомства. Послушайте, как представляется Мила.</p>
-          <div class="pro-voice">${listen('Bonjour, je m’appelle Mila.','<span lang="fr">Bonjour, je m’appelle Mila.</span>')}<small>Здравствуйте, меня зовут Мила.</small></div>
+          <p>Сегодня Вы поздороваетесь по-французски и прочтёте первое слово. Дальше научитесь знакомиться, задавать вопросы и понимать ответы. Послушайте приветствие и повторите его вслух.</p>
+          <div class="pro-voice">${listen('Bonjour !','<span lang="fr">Bonjour !</span>')}<small>Здравствуйте!</small></div>
+          <div class="pro-campaign"><div class="pro-kicker">План кампании</div>${dialogue(scenes[0])}</div>
           <div class="pro-start">${jump(1,'Введение в язык <span aria-hidden="true">→</span>',n?'pro-link':'btn')}<button class="pro-link" onclick="go(${n?"'abc'":"1"})">Алфавит со звуком</button></div>
         </div>
-        ${figure()}
+        ${illustration(0)}
         ${bookmark}
       </section>
       <section class="pro-method">
         <div class="pro-kicker">Как мы учимся</div><h2>От звука к собственной фразе</h2>
+        <div class="pro-voice">${listen('Bonjour, je m’appelle Mila.','<span lang="fr">Bonjour, je m’appelle Mila.</span>')}<small>Здравствуйте, меня зовут Мила.</small></div>
         <ol><li><b>Слушайте</b>Прослушайте пример целиком. Затем повторите его вслух, сохраняя ритм. При желании замедлите запись до 0,8×.</li>
         <li><b>Разбирайтесь</b>Сравните две реплики. Найдите, что изменилось в звучании, на письме и в смысле. Сверьтесь с объяснением.</li>
         <li><b>Говорите сами</b>Закройте образец и скажите фразу о другом человеке. На следующий день вспомните её и проверьте себя по записи.</li></ol>
@@ -177,5 +242,5 @@ const firstSteps = (() => {
   function contents(){
     return `<section class="pro-contents"><h2>Введение в язык</h2><div class="pro-links">${jump(1,'Начать знакомство →','pro-link')}<button class="pro-link" onclick="go('abc')">Алфавит со звуком</button></div><details><summary>Шесть разделов введения</summary>${menu(0)}</details></section>`
   }
-  return {home,page,answer,contents,tryIt}
+  return {home,page,answer,contents,tryIt,illustration,openArt}
 })()
