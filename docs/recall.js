@@ -375,7 +375,7 @@ function summary23(){
  Object.keys(episodes23).map(id=>'<div><b>'+episodes23[id][0]+'</b><small>'+(state.script23[id]?.done?'Выполнено':state.script23[id]?.checked&&state[id]?.trim()?'Проверьте ответ':state[id]?.trim()?'Черновик':'Ещё не выполнено')+'</small></div>').join('')
 }
 function finishII(){
- return '<p>Сначала напишите короткий рассказ с вопросом. Затем проверьте, как одно изменение ситуации меняет фразу. После каждого ответа можно свериться с записью.</p>'+
+ return '<p>В первой записи соедините два сообщения и вопрос. Во второй напишите две связанные фразы. Когда обе фразы во второй записи будут верны, откроется третье задание. В нём измените только последнее предложение. После верного ответа можно послушать запись. Мастерская речи и самостоятельная проба — по желанию.</p>'+
  board(scriptInput23('ownII'))+board(scriptInput23('story23')+'<div id="second23" '+(!state.script23.story23?.done?'hidden':'')+'>'+scriptInput23('switch23')+'</div>')+
  '<details><summary>Проверка понимания · по желанию</summary><div>'+meaning23()+'</div></details>'+
  '<h2>Что осталось повторить</h2><div id="summary23">'+summary23()+'</div>'+

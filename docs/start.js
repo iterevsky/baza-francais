@@ -11,4 +11,7 @@ root.addEventListener('click',e=>{
  if(screen==='dict'&&e.target.closest('.tileII .audio'))aidPageBook(bookPage?.n)
 },true)
 state.log210??=[];state.recent210??=[];state.work210??={}
+// У введения есть своя ссылка. Закладка урока при этом остаётся на месте.
+const introLink = /^#intro(?:-([1-6]))?$/.exec(location.hash)
+if(introLink)screen='pre'+(introLink[1]||'1')
 save();render(true);saveHistoryBook()
