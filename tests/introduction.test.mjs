@@ -119,3 +119,13 @@ test('FR2-01 · каждый вариант введения имеет язык
   }
   assert.deepEqual(actualFrench,expectedFrench)
 })
+
+test('Введение · после исправления видны исходная ошибка и последний ответ на языке примера',()=>{
+ const d=cleanIntro()
+ d.answers[1]={first:0,last:1,firstMode:'choice',lastMode:'choice'}
+ state.intro=cleanIntro(d)
+ const html=rendered.page(1)
+ assert.match(html,/Первая попытка · ошибка .*Bonjour, Nora !.*Последний ответ — «<span lang="fr">Je m’appelle Nora[.]<.span>»/)
+ assert.doesNotMatch(html,/Последний выбор · выбор/)
+ state.intro=cleanIntro()
+})

@@ -17,8 +17,8 @@ const canon=parse('../tests/canon.json')
 
 test('Версия сайта, PWA, пакета и импорта согласована',()=>{
   assert.equal(book.baseCommit,canon.commit)
-  assert.equal(book.upgradeFrom,'2.12.1')
-  assert.equal(book.appVersion,'2.13.1')
+  assert.equal(book.upgradeFrom,'2.13.1')
+  assert.equal(book.appVersion,'2.14.0')
   assert.equal(book.progress,'baza.fr.book.v3')
   assert.equal(book.migrateFrom,'baza.fr.book.v2')
   const code=read('chapter.js')+read('progress.js')
@@ -39,7 +39,7 @@ test('Офлайн-копия содержит все локальные рес�
   assert.ok(files.output===files.current,'Нужно сверить изменения и выполнить npm run build.')
   const declared=JSON.parse(files.current.split('FILES=')[1].split(';')[0])
   assert.deepEqual(declared,files.files)
-  for(const path of ['route.js','route.css','progress.js','progress.css','alpha6.html','media/ami.webp','media/lit.webp','media/campagne.webp']){
+  for(const path of ['reader.js','reader.css','tour.js','companions.js','companions.css','route.js','route.css','progress.js','progress.css','alpha6.html','media/ami.webp','media/lit.webp','media/campagne.webp']){
     assert.ok(Object.hasOwn(declared,path),path)
     if(!path.startsWith('media/'))assert.ok(index.includes('"'+path+'"'),path)
   }

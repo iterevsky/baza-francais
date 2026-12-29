@@ -1,0 +1,152 @@
+/* Набор книги. Семантические цвета берём из выбранной читателем палитры. */
+:root{--ring:#1157ba;--veil:#0819329c}
+:root[data-theme=dark]{--ring:#a2d8ff;--veil:#020b1dbd}
+body :is(button,summary,a,input,textarea,select,[tabindex]):focus-visible,
+body .note[tabindex="-1"]:focus,body .pro-result:focus,body #feedbackII:focus,body #result:focus{
+ outline:3px solid var(--ring)!important;outline-offset:3px;scroll-margin-block:16px 96px
+}
+body :is(.note.ok[tabindex],.pro-result[data-ok=true],#feedbackII:has(.ok),#result:has(.ok)):focus{
+ outline-color:var(--yes)!important
+}
+body main[tabindex="-1"]:focus-visible{outline-offset:-2px!important;outline-width:2px!important}
+body>header,body:has(.pro-home)>header,body:has(.pro-article)>header{
+ max-width:1180px;padding:11px 28px;gap:12px
+}
+header .book-path{display:flex;gap:5px;margin-left:auto;flex-wrap:wrap}
+header .book-path button{color:var(--ink);font-size:14px;padding:8px 12px;font-weight:550;border-radius:5px}
+header .book-path [aria-current]{background:var(--tint);color:var(--teal)}
+header .tools{border-left:1px solid var(--line);padding-left:10px}
+header .tools button{width:42px;padding:4px;display:grid;place-items:center;color:var(--teal)}
+#helpLink span,.tour-invite span{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;border:1.7px solid;font:700 14px/1 var(--serif)}
+.pro-home .pro-cover{padding-top:clamp(22px,3.2vw,46px);padding-bottom:26px}
+.pro-home .pro-title h1{margin:18px 0}
+.pro-home .pro-title>.pro-voice{margin:10px 0 18px}
+.pro-home .pro-start{gap:6px 16px}
+.pro-home .pro-start .btn:has(small){text-align:left;line-height:1.3;padding:12px 18px}
+.pro-start .btn small{color:inherit;font-size:13px;line-height:1.4;font-weight:400;margin-top:2px}
+.tour-invite{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 5px;color:var(--teal);font-size:15px}
+.pro-shortcut{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap;margin-top:6px}
+.pro-shortcut .pro-link{font-size:15px}
+.pro-shortcut small{font-size:14px}
+body main:has(.unitline){padding-top:26px}
+main .unitline{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+main .unitline .k,.step-index{font:600 13px/1.6 var(--sans);letter-spacing:.025em;text-transform:none;color:var(--muted)}
+.step-index{color:var(--teal)}
+.step-line{display:flex;gap:4px;height:4px;margin-top:9px}
+.step-line i{flex:1;background:var(--line);border-radius:2px}
+.step-line .here{background:var(--teal)}
+.step-line .before{background:color-mix(in srgb,var(--teal) 50%,var(--line))}
+main details.step-menu{padding:0;margin:0;border:0}
+.step-menu summary{font:600 15px/1.5 var(--sans);color:var(--teal);padding:10px 0;min-height:44px;overflow-wrap:anywhere}
+.step-menu [role=group]{display:grid;background:var(--surface);border:1px solid var(--line);padding:6px;border-radius:7px}
+.step-menu button{display:flex;align-items:baseline;gap:10px;text-align:left;padding:9px 10px;font-size:15px;line-height:1.45;color:var(--ink);font-weight:500}
+.step-menu button span:first-child{font:italic 18px var(--serif);width:1.5em;flex:none;text-align:center}
+.step-menu button[aria-current]{background:var(--tint);box-shadow:inset 3px 0 var(--teal);font-weight:650}
+.step-menu small{font-size:13px}
+main .step-menu+h1{margin:10px 0 18px;font-size:clamp(34px,4vw,52px);text-wrap:balance;overflow-wrap:anywhere}
+.lesson-aim{font:400 clamp(19px,2.2vw,23px)/1.45 var(--serif);color:var(--ink)}
+main .unitline~.options{margin:12px 0 18px;padding:7px 0;border-block:1px solid var(--thin);gap:6px}
+main .options .kind-name,.reader-label{font:700 12px/1.45 var(--sans);letter-spacing:.085em;text-transform:uppercase;color:var(--teal)}
+main .options .kind-name{margin-right:auto}
+main .options.sound-step .kind-name,[data-kind=ear]>.reader-label{color:var(--ph)}
+main .options .kind-name+span{margin:0 5px 0 0}
+main .reader-label{margin:0 0 11px}
+main .paper:has(.reader-label) h2{font-size:clamp(23px,3.2vw,30px);margin:5px 0 18px;line-height:1.22}
+main [data-kind=check],main .board:has(#own){border-top:3px solid var(--teal)!important;border-radius:5px 5px 12px 12px}
+main [data-kind=ear],main .listening-task{border-top:3px solid var(--ph);border-radius:5px 5px 12px 12px}
+main .reader-label.table-label{color:var(--diff);margin:24px 0 6px}
+main .table-label+.table24,main .table-label+.articlesII{margin-top:0;border-top:2px solid var(--diff)}
+main .example24 .reader-label{color:var(--fr);margin:0 0 5px}
+main .note:not(.wrong,.ok){border-color:var(--teal)}
+main .scribble::placeholder{color:var(--muted);opacity:1;font:400 16px var(--sans)}
+main .task-state{margin:12px 0 0;font-size:14px;color:var(--muted)}
+main .task-state+nav{margin-top:10px}
+main .next-title{text-align:right;margin:8px 0 24px;text-wrap:pretty}
+main .reading-tools{border-top:1px solid var(--line);padding:4px 0;font-size:15px}
+main .reading-tools summary{min-height:44px}
+.practice-lead{max-width:35em}
+.practice-list{border-top:1px solid var(--line)}
+.practice-list>div{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.practice-list button,.practice-more button{text-align:left}
+.practice-list .try-link{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;padding:12px}
+.try-link b{font:400 24px/1.2 var(--serif);color:var(--ink)}
+.try-link small,.practice-more small{margin-top:3px;line-height:1.4}
+.lesson-link{font-size:14px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.practice-more{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.practice-more button{background:var(--surface);border:1px solid var(--thin);padding:14px}
+.practice-more button:hover{background:var(--tint)}
+.rehearsal button:first-child{margin-right:auto}
+.reader-help,.tour-card{border:1px solid var(--line);padding:20px 24px 22px;background:var(--paper);color:var(--ink);border-radius:12px;box-shadow:0 14px 60px #0003}
+.reader-help{width:min(480px,94vw);max-height:90dvh}
+.reader-help::backdrop{background:var(--veil)}
+.help-title,.tour-top,.tour-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.help-title h2,.reader-help p{margin:0}
+.help-title button{font-size:24px}
+.reader-help>.btn{margin:14px 0}
+.reader-help details{border-top:1px solid var(--line);margin:10px 0 0}
+.reader-help p,.tour-card p{font-size:16px;line-height:1.5}
+html:has(dialog[open].book-tour),body:has(dialog[open].book-tour){overflow:hidden;scroll-behavior:auto}
+dialog.book-tour{inset:0;box-sizing:border-box;width:100%;height:100%;max-width:100%;max-height:100%;margin:0;padding:0;border:none;overflow:hidden;background:transparent;color:var(--ink);overscroll-behavior:contain}
+.book-tour::backdrop{background:transparent}
+.book-tour .tour-ring,.book-tour .tour-ring:hover{position:absolute;border-radius:6px;box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--ring),0 0 0 150vmax var(--veil);background:transparent;min-height:0;padding:0}
+.tour-card{position:absolute;z-index:1;width:min(390px,100% - 28px);overflow:auto;padding:11px 21px 20px}
+.tour-top b{font:650 12px/1.5 var(--sans);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.tour-top button{padding:6px;font-size:14px}
+.tour-card h2{font-size:28px;margin:4px 0 8px}
+.tour-card p{margin:0 0 17px}
+.tour-foot{flex-wrap:wrap}
+.tour-foot button{padding:9px 12px;font-size:15px}
+.tour-foot .btn{border-radius:5px;background:var(--ink);color:var(--paper);margin-left:auto}
+@media(max-width:840px){
+ body>header,body:has(.pro-home)>header,body:has(.pro-article)>header{display:grid;grid-template-columns:1fr auto;gap:0 6px;padding:5px 5% 4px}
+ header .brand{justify-self:start;font-size:clamp(16px,4.3vw,20px);min-width:0}
+ header .book-path{grid-column:1/-1;grid-row:2;width:100%;justify-content:space-between;gap:0;border-top:1px solid var(--thin)}
+ header .book-path button,#toc{font-size:clamp(13px,3.6vw,15px);padding:5px 6px}
+ header .tools{border:none;padding:0;gap:0}
+ .practice-more{grid-template-columns:1fr}
+}
+@media(max-width:740px){
+ .pro-home .pro-cover{padding-top:17px}
+ .pro-home .pro-title h1{margin:6px 0 14px}
+ .pro-home .pro-art{width:min(65%,235px,25svh);margin-bottom:12px}
+ .pro-home .pro-start{margin-top:15px;gap:4px 12px;justify-content:center}
+ .pro-home .pro-start .btn:has(small){justify-content:space-between;padding:10px 18px}
+ .pro-home .pro-title>p{line-height:1.45}
+ .pro-shortcut{justify-content:center;margin:0}
+ .pro-shortcut small{font-size:13px}
+ body main:has(.unitline){padding-top:16px}
+ .step-menu summary{font-size:14px}
+ main .unitline .k,.step-index{font-size:12px;letter-spacing:0}
+ main .options .kind-name{font-size:11px;letter-spacing:.04em}
+ main .options .kind-name+span{font-size:12px}
+ .try-link b{font-size:21px}
+ .practice-list .try-link,.lesson-link{padding:8px 4px}
+ .practice-list .lesson-link{max-width:90px;line-height:1.5}
+}
+@media(max-width:420px){
+ .tour-card,.reader-help{padding:9px 15px 15px}
+ .tour-card h2{font-size:24px}
+ .tour-card p{font-size:15px;margin-bottom:14px}
+ .tour-foot{gap:4px}
+ .tour-foot button,.tour-top button{font-size:14px;padding:6px}
+ .tour-foot .btn{padding:8px 10px}
+ .tour-top b{font-size:11px}
+ .tour-top{gap:4px}
+}
+@media(max-width:375px){
+ header .tools button,#colors,#sun{width:36px;min-width:36px}
+ header .book-path button,#toc{padding-inline:3px;font-size:12.5px}
+ main .options .kind-name+span{font-size:0}
+ main .options .kind-name+span::after{content:"Звук";font-size:12px}
+ .step-index,main .unitline .k{font-size:11.5px}
+}
+@media(max-height:520px){
+ .tour-card{padding:4px 14px 12px;width:min(540px,100% - 28px)}
+ .tour-card h2{font-size:21px;margin:0}
+ .tour-card p{font-size:14px;line-height:1.3;margin:6px 0}
+ .tour-top{position:sticky;top:-4px;background:var(--paper)}
+}
+@media print{
+ .book-path,.tour-invite,.pro-shortcut,.step-menu,.step-line,.reading-tools,.tour-card,.book-tour,.next-title,.options{display:none!important}
+ [data-kind],.table24,.note{break-inside:avoid}
+}

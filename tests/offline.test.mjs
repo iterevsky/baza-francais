@@ -14,7 +14,7 @@ const unrelated='baza-fr-public:https://example.invalid/other/:v2.12.1:old'
 const sample={'index.html':'нова́я книга','media/ami.mp3':'0123456789'}
 const files=Object.fromEntries(Object.entries(sample).map(([name,data])=>[name,sha(data)]))
 
-function fixture({damaged=false}={}){
+function fixture({damaged=false,quota={}}={}){
   const calls=[],events={},messages=[]
   const old=new Map([[scope+'index.html','старая книга'],[scope+'media/ami.mp3',sample['media/ami.mp3']]])
   const data=new Map([[previous,old],[unrelated,new Map()]])
@@ -22,11 +22,15 @@ function fixture({damaged=false}={}){
     keys:async()=>[...data.keys()],
     delete:async id=>data.delete(id),
     open:async id=>{
+      if(quota.open)throw new DOMException('cache unavailable','QuotaExceededError')
       if(!data.has(id))data.set(id,new Map())
       const entries=data.get(id)
       return {
         match:async url=>entries.has(url)?new Response(entries.get(url)):undefined,
-        put:async (url,r)=>entries.set(url,await r.text())
+        put:async (url,r)=>{
+          if(quota.put)throw new DOMException('cache full','QuotaExceededError')
+          entries.set(url,await r.text())
+        }
       }
     }
   }
@@ -54,6 +58,67 @@ function fixture({damaged=false}={}){
   }
   return {emit,active,data,calls,self,messages}
 }
+
+test('Недостаток места в кэше не блокирует проверенную запись из сети',async()=>{
+  const quota={}
+  const {emit,data,active}=fixture({quota})
+  await emit('install')
+  await emit('activate')
+  const url=scope+'media/ami.mp3'
+  data.get(active).delete(url)
+  for(const phase of ['put','open']){
+    quota[phase]=true
+    const response=await emit('fetch',{request:new Request(url,{headers:{Range:'bytes=3-6'}})})
+    assert.equal(response.status,206)
+    assert.equal(await response.text(),'3456')
+    assert.equal(data.get(active).has(url),false)
+    quota[phase]=false
+  }
+})
+
+test('При нехватке места причина передаётся читателю. Предыдущая копия остаётся до успешного повтора',async()=>{
+  for(const phase of ['open','put']){
+    const quota={[phase]:true}
+    const {emit,data,active,self,messages}=fixture({quota})
+    const legacy='baza-fr-public:'+scope+':v2.13.1:installed'
+    data.set(legacy,new Map(data.get(previous)))
+    await assert.rejects(emit('install'),{name:'QuotaExceededError'})
+    assert.equal(data.has(active),false)
+    assert.ok(!self.activated)
+    assert.equal(data.get(legacy).get(scope+'index.html'),'старая книга')
+    assert.ok(data.has(unrelated))
+    const alert=messages.find(m=>m.type==='PAGES_INSTALL_ERROR'&&m.quota)
+    assert.match(alert.detail,/Недостаточно места/)
+    const old=messages.find(m=>m.type==='PAGES_INSTALL_ERROR'&&m.build==='v2.13.1'&&m.targetBuild)
+    assert.equal(old.targetBuild,alert.build)
+    assert.match(old.detail.slice(0,180),/не очищая данные сайта/)
+    quota[phase]=false
+    await emit('install')
+    assert.ok(self.activated)
+    assert.ok(data.has(legacy))
+    await emit('activate')
+    assert.equal(data.has(legacy),false)
+    assert.ok(data.has(unrelated))
+  }
+})
+
+test('Неполный кэш при исчерпании квоты не получает ложный статус готовности и восстанавливается',async()=>{
+  const quota={}
+  const {emit,data,active}=fixture({quota})
+  await emit('install')
+  data.get(active).delete(scope+'media/ami.mp3')
+  const messages=[]
+  const ask=()=>emit('message',{ports:[{postMessage:m=>messages.push(m)}],data:{type:'PAGES_STATUS',repair:true}})
+  quota.put=true
+  await ask()
+  assert.equal(messages.at(-1).complete,false)
+  assert.equal(messages.at(-1).quota,true)
+  assert.equal(messages.at(-1).ready,1)
+  quota.put=false
+  await ask()
+  assert.equal(messages.at(-1).complete,true)
+  assert.equal(messages.at(-1).quota,false)
+})
 
 test('Сбой проверки SHA-256 не активирует смешанную офлайн-копию и не удаляет рабочую',async()=>{
   const {emit,data,active,self,calls,messages}=fixture({damaged:true})

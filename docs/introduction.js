@@ -109,20 +109,23 @@ const firstSteps = (() => {
   function home(){
     const n=state.step
     const introReturn=resume(n?'pro-link':'btn')
-    const introStart=introReturn&&getIntroPosition()===1?'':jump(1,'Введение в язык <span aria-hidden="true">→</span>',n||introReturn?'pro-link':'btn')
+    const first=!n&&!introReturn
+    const introStart=introReturn&&getIntroPosition()===1?'':jump(1,first?'<span>Начать самостоятельно<small>Введение в язык</small></span><span aria-hidden="true">→</span>':'Введение в язык <span aria-hidden="true">→</span>',first?'btn':'pro-link')
+    const tour=first?'<button class="tour-invite" onclick="bookTour.start()"><span aria-hidden="true">?</span>Показать, как пользоваться</button>':''
     const bookmark = n?`<section class="pro-mark" aria-label="Закладка"><div><small>Ваша закладка · Глава ${chap(n).no} · Урок ${unit(n)}</small><b>${title[n]}</b></div><button class="btn" onclick="resumeBookmark()">Продолжить · с. ${n} <span aria-hidden="true">→</span></button></section>`:''
     return `<div class="pro-home">
       <section class="pro-cover">
+        ${bookmark}
         <div class="pro-title">
-          <div class="pro-kicker">Начальный курс <b>✦</b> Цель программы — B1</div>
+          <div class="pro-kicker">Начальный том <b>✦</b> 30 глав · 121 урок</div>
           <h1>Французский<br> <em>с нуля</em><span>.</span></h1>
           <p>Во введении вместе с Милой Вы разберёте, как звучат слова и как из них складывается фраза. Сегодня Вы сможете представиться и прочесть первое слово.</p>
-          <div class="pro-start">${introReturn}${introStart}<button class="pro-link" onclick="go(${n?"'abc'":"1"})">Алфавит со звуком</button></div>
+          <div class="pro-start">${introReturn}${introStart}${tour}</div>
+          <div class="pro-shortcut"><button class="pro-link" onclick="go(${n?"'abc'":"1"})">Алфавит со звуком</button><small>${n?'Открыть без переноса закладки':'Глава I · Урок 1'}</small></div>
           <div class="pro-voice">${listen('Bonjour !','<span lang="fr">Bonjour !</span>')}<small>Здравствуйте! Послушайте и повторите.</small></div>
           <div class="pro-campaign"><div class="pro-kicker">План кампании</div>${dialogue(scenes[0])}</div>
         </div>
         ${illustration(0)}
-        ${bookmark}
       </section>
       <section class="pro-method">
         <div class="pro-kicker">Как мы учимся</div><h2>От звука к собственной фразе</h2>
@@ -185,9 +188,12 @@ const firstSteps = (() => {
     if(!entry)return ''
     const [,rows,correct]=quiz[i]
     const ok=entry.last===correct, first=entry.first
+    const quote=k=>rows[k][2]==='fr'?'<span lang="fr">'+rows[k][0]+'</span>':rows[k][0]
+    const changed=first!==entry.last||entry.firstMode!==entry.lastMode
+    const method=mode=>mode==='choice'?'':' · '+modeName(i,mode)
     return (ok?'':'<b>Ещё раз. </b>')+rows[entry.last][1]+
-      '<small>Первая попытка · '+modeName(i,entry.firstMode)+' · '+(first===correct?'верно':'ошибка')+
-      ' («'+rows[first][0]+'»). Последний выбор · '+modeName(i,entry.lastMode)+'.</small>'
+      '<small>Первая попытка'+method(entry.firstMode)+' · '+(first===correct?'верно':'ошибка')+
+      ' («'+quote(first)+'»).'+(changed?' Последний ответ'+method(entry.lastMode)+' — «'+quote(entry.last)+'».':'')+'</small>'
   }
   function test(i){
     const [q,answers,correct,audio]=quiz[i],n=i+1,d=state.intro

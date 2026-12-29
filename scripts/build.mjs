@@ -28,7 +28,7 @@ export function verifyLinks(html,files,manifest){
   const paths=[...html.matchAll(/\b(?:href|src)="([^"]+)"/g)].map(m=>m[1]).filter(v=>!v.startsWith('#'))
   for(const icon of manifest.icons) paths.push(icon.src)
   for(const path of paths) assert.ok(Object.hasOwn(files,path.replace(/^\.\//,'')),'Нет ресурса: '+path)
-  for(const need of ['chapter.js','chapter.css','introduction.js','introduction.css','start.js','listening.js','manifest.webmanifest','edition.js','atlas.js','core.js','suite.js','course211.js','feedback.js','study.js','recall.js','academy.js','workshops.js','blitz.js','transfer.js','voice.js','voice2.js','voice3.js','voice4.js','banks.js']){
+  for(const need of ['reader.js','reader.css','tour.js','companions.js','companions.css','chapter.js','chapter.css','introduction.js','introduction.css','start.js','listening.js','manifest.webmanifest','edition.js','atlas.js','core.js','suite.js','course211.js','feedback.js','study.js','recall.js','academy.js','workshops.js','blitz.js','transfer.js','voice.js','voice2.js','voice3.js','voice4.js','banks.js']){
     assert.ok(paths.includes(need),'Не подключено: '+need)
   }
   for(const need of Object.keys(files).filter(name=>/^sound-\d+\.js$/.test(name)))

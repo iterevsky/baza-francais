@@ -87,7 +87,11 @@ def run(browser,base):
         result=p.locator('.pro-result')
         def observe(last,stage):
             expect(result).to_have_attribute('data-ok',str(last==0).lower())
-            expect(result).to_contain_text('Первая попытка · выбор · '+('ошибка' if first else 'верно'))
+            prefix='Первая попытка · выбор · ' if VERSION=='2.13.1' else 'Первая попытка · '
+            expect(result).to_contain_text(prefix+('ошибка' if first else 'верно'))
+            if VERSION!='2.13.1':
+                expect(result).not_to_contain_text('выбор · выбор')
+                if first!=last:expect(result).to_contain_text('Последний ответ — «'+expected6[last]+'»')
             expect(result).to_contain_text(expected6[first])
             expect(opt.nth(last)).to_have_attribute('aria-pressed','true')
             assert all(x['attr']=='ru' for x in check(p,6,'ru'))

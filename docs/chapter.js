@@ -155,7 +155,7 @@ const examples=[
 ['M m','ɛm','m','Сомкните губы и включите голос. Воздух проходит через нос. Удержите звук, не добавляя гласный до или после него.'],
 ['I i','i','i','Приподнимите переднюю часть языка к нёбу. Губы не округляйте. Воздух проходит свободно.']];
 function trio(){let i=state.choice,r=examples[i];return `<p>Для первого слова возьмём A, M и I. Букву M называют /ɛm/. Сравните с русским «эм» и началом слова «мама». В начале слова губы сразу сомкнуты. Так получается /m/. Знак /ɛ/ обозначает первый гласный в названии M. Для /i/ поднимите переднюю часть языка, губы не округляйте. Выберите по очереди все три буквы и сравните их названия со звуками в слове.</p><div class="letters">${examples.map((v,j)=>`<button class="letter" aria-pressed="${j===i}" onclick="state.choice=${j};save();render(false)">${v[0][0]}</button>`).join('')}</div><div class="paper"><div class="jumbo fr">${r[0]}</div><div class="two center"><div><strong>Имя буквы</strong><span class="big ipa">${i===1?'/<span class="clue">ɛ</span>m/':'/'+r[1]+'/'}</span>${aud(['A','M','I'][i],'Имя')}</div><div><strong>Звук в слове</strong><span class="big ipa">/${r[2]}/</span>${aud(['A','m','I'][i],'Звук')}</div></div>${i===1?'<p class="note">Выделенный /ɛ/ слышен в названии буквы. В слове ami оставляем только /m/.</p>':''}<p>${r[3]}</p>${i===2?'<details><summary>Посмотреть положение языка</summary><img class="figure" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE1IDY1IDQ2NyAzNDAiIHJvbGU9ImltZyI+PHJlY3QgeD0iMTUiIHk9IjY1IiB3aWR0aD0iNDY3IiBoZWlnaHQ9IjM0MCIgZmlsbD0iI2ZmZmNmNSIgLz48dGV4dCB4PSIyOCIgeT0iODQiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucyIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmaWxsPSIjMTcyZTQzIj7ihpAg0J/QtdGA0LXQtDwvdGV4dD48dGV4dCB4PSIyMDIiIHk9Ijg0IiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI0MDAiIHRleHQtYW5jaG9yPSJzdGFydCIgZmlsbD0iIzE3MmU0MyI+4oaRINCS0LXRgNGFPC90ZXh0Pjx0ZXh0IHg9IjM3MCIgeT0iODQiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucyIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmaWxsPSIjMTcyZTQzIj7Ql9Cw0LQg4oaSPC90ZXh0PjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgOCkiPjxwYXRoIGQ9Ik0xMzYgOTEgUTEyNiAxMTggOTQgMTQ1IEw1OSAxNjkgUTQ4IDE4NCA2OCAxODkgTDg0IDE4OCBNMTA0IDE4NCBMMTEwIDIwMyBNOTYgMjY1IFE4OCAyOTIgMTI5IDMwOSBMMjM0IDM0MyBRMjgzIDM2MCAyOTMgMzg3IE00MzAgMzg3IEw0MzAgMTQyIFE0MjYgOTIgMzQ4IDkyIEwxOTcgOTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzYxNzM4MSIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+PHBhdGggZD0iTTg1IDE4NyBRMTU0IDEwMCAyNDkgMTA3IEwzNTMgMTEwIFEzOTAgMTExIDQwOSAxNDMgTDM1MSAxNTMgTDMwOCAxNTUgUTIwOSAxMjggMTQ5IDE4MCBMMTExIDE4MSIgZmlsbD0iI2RiZWVlYSIgc3Ryb2tlPSIjNTM3ODdhIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgLz48cGF0aCBkPSJNMTE4IDE5OCBRMTY0IDEyMSAzMTAgMTUxIEwzMTAgMTY2IFExODIgMTQ2IDE0NCAyMDcgWiIgZmlsbD0iI2U2Y2RhOSIgc3Ryb2tlPSIjMTcyZTQzIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgLz48cGF0aCBkPSJNMzEwIDE1MSBRMzY3IDEzNSA0MzAgMTQ0IEw0MzAgMTYyIFEzNjIgMTU0IDMxMCAxNjZaIiBmaWxsPSIjZWRhYTg2IiBzdHJva2U9IiMxNzJlNDMiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBpZD0idmVsdW0iIC8+PHBhdGggZD0iTTExNyAxOTYgTDE0MyAyMDAgTDEzNiAyMjQgTDEyMCAyMjRaIE0xMjAgMjQ3IEwxMzcgMjQ3IEwxNDIgMjcyIEwxMTggMjczWiIgZmlsbD0id2hpdGUiIHN0cm9rZT0iIzE3MmU0MyIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+PHBhdGggZD0iTTExMiAyMDIgUTg2IDIwMSA4NiAyMTcgUTg2IDIyOCAxMTMgMjI1WiBNMTE0IDI0NSBRODYgMjQzIDg2IDI1NiBRODYgMjcwIDExMSAyNjVaIiBmaWxsPSIjZTdhNGE2IiBzdHJva2U9IiM5NjNiNDIiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPjxwYXRoIGQ9Ik0xNDYgMjU5IEMxNjYgMjA1IDE5NCAxODIgMjQyIDE4NiBDMzI2IDE4MyAzNTggMjI0IDM1OCAyODkgUTM1NCAzMzUgMzMwIDM3OSBMMjk4IDM3OSBRMjc1IDMzMyAxOTYgMzE1IFExNDIgMjk5IDE0NiAyNTlaIiBmaWxsPSIjZjBiOGFmIiBzdHJva2U9IiM5NjNiNDIiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBpZD0idG9uZ3VlIiAvPjxwYXRoIGQ9Ik0zOTAgMzYzIFE0MDkgMjMyIDM0MSAxOTIgQzI5NCAxNjUgMTk3IDE1OCAxNjMgMjA4IFExNTEgMjM1IDExOSAyMzUgSDM1IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDY5NjQiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBpZD0ib3JhbC1mbG93IiAvPjxwYXRoIGQ9Ik00NyAyMjYgTDMyIDIzNSBMNDcgMjQ0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDY5NjQiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPjxwYXRoIGQ9Ik01MyAyODYgTDkzIDI1OSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTcyZTQzIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPjxjaXJjbGUgY3g9IjUzIiBjeT0iMjg2IiByPSIxMyIgZmlsbD0iIzE3MmU0MyIgLz48dGV4dCB4PSI1MyIgeT0iMjkyIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IndoaXRlIj4xPC90ZXh0PjxwYXRoIGQ9Ik0xNTEgMzAzIEwxMzIgMjY3IiBmaWxsPSJub25lIiBzdHJva2U9IiMxNzJlNDMiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+PGNpcmNsZSBjeD0iMTUxIiBjeT0iMzAzIiByPSIxMyIgZmlsbD0iIzE3MmU0MyIgLz48dGV4dCB4PSIxNTEiIHk9IjMwOSIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSJ3aGl0ZSI+MjwvdGV4dD48Y2lyY2xlIGN4PSIyNDgiIGN5PSIyODQiIHI9IjEzIiBmaWxsPSIjMTcyZTQzIiAvPjx0ZXh0IHg9IjI0OCIgeT0iMjkwIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IndoaXRlIj4zPC90ZXh0PjxwYXRoIGQ9Ik0yMTQgMTE0IEwyMjAgMTU0IiBmaWxsPSJub25lIiBzdHJva2U9IiMxNzJlNDMiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+PGNpcmNsZSBjeD0iMjE0IiBjeT0iMTE0IiByPSIxMyIgZmlsbD0iIzE3MmU0MyIgLz48dGV4dCB4PSIyMTQiIHk9IjEyMCIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSJ3aGl0ZSI+NDwvdGV4dD48cGF0aCBkPSJNMzUyIDEwOSBMMzU5IDE1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTcyZTQzIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPjxjaXJjbGUgY3g9IjM1MiIgY3k9IjEwOSIgcj0iMTMiIGZpbGw9IiMxNzJlNDMiIC8+PHRleHQgeD0iMzUyIiB5PSIxMTUiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucyIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiPjU8L3RleHQ+PGNpcmNsZSBjeD0iMjY3IiBjeT0iMTMyIiByPSIxMyIgZmlsbD0iIzE3MmU0MyIgLz48dGV4dCB4PSIyNjciIHk9IjEzOCIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSJ3aGl0ZSI+NjwvdGV4dD48cGF0aCBkPSJNNDYxIDMwOSBMNDA2IDMwOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTcyZTQzIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPjxjaXJjbGUgY3g9IjQ2MSIgY3k9IjMwOSIgcj0iMTMiIGZpbGw9IiMxNzJlNDMiIC8+PHRleHQgeD0iNDYxIiB5PSIzMTUiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucyIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiPjc8L3RleHQ+PC9nPjwvc3ZnPg==" alt="Профиль. Передняя часть языка поднята, губы не округлены, воздух выходит через рот."><small>На схеме рот слева. Розовая область — язык. Передняя часть языка поднята. Зелёная стрелка показывает путь воздуха.</small><ol class="figureKey"><li>Губы</li><li>Зубы</li><li>Язык</li><li>Твёрдое нёбо</li><li>Мягкое нёбо</li><li>Полость носа</li><li>Глотка</li></ol><div class="illustr"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjUwMCAxMDAgMTY4IDEwMiIgcm9sZT0iaW1nIj48cmVjdCB4PSI1MDAiIHk9IjEwMCIgd2lkdGg9IjE2OCIgaGVpZ2h0PSIxMDIiIGZpbGw9IiNmZmZjZjUiIC8+PGVsbGlwc2UgY3g9IjU4NCIgY3k9IjE1MSIgcng9Ijc5IiByeT0iMjQiIGZpbGw9IiNlN2E0YTYiIHN0cm9rZT0iIzk2M2I0MiIgc3Ryb2tlLXdpZHRoPSIyIiAvPjxlbGxpcHNlIGN4PSI1ODQiIGN5PSIxNTEiIHJ4PSI2MiIgcnk9IjkiIGZpbGw9IiMxNzJlNDMiIHN0cm9rZT0iIzk2M2I0MiIgc3Ryb2tlLXdpZHRoPSIyIiAvPjwvc3ZnPg==" alt="Вид губ спереди"><small><b>Губы спереди</b><br>Для /i/ оставьте губы неокруглёнными.</small></div></details>':''}</div><p>У A и I в нашем примере название совпадает со звуком. У M название состоит из двух звуков, /ɛ/ и /m/. Первый — гласный, похожий на начало русского «это». В слове нам понадобится только второй. Сравните с русским «мир». Букву называют «эм», но в начале слова мы не добавляем «э».</p>`}
-function choice(q,opts,correct,feedback){return `<div class="paper"><h2>${q}</h2>${opts.map((x,i)=>`<button class="choice ${state.done[screen]===i?(i===correct?'correct':'miss'):''}" onclick="answer(${i})" aria-pressed="${state.done[screen]===i}"><span>${i+1}</span>${x}</button>`).join('')}<div aria-live="polite">${state.done[screen]!=null?`<div class="note ${state.done[screen]===correct?'ok':'wrong'}"><b>${state.done[screen]===correct?'Верно':'Попробуйте ещё раз'}</b>${feedback[state.done[screen]]}</div>`:''}</div></div>`}
+function choice(q,opts,correct,feedback,at=screen){return `<div class="paper"><h2>${q}</h2>${opts.map((x,i)=>`<button class="choice ${state.done[at]===i?(i===correct?'correct':'miss'):''}" onclick="answer(${i})" aria-pressed="${state.done[at]===i}"><span>${i+1}</span>${x}</button>`).join('')}<div aria-live="polite">${state.done[at]!=null?`<div class="note ${state.done[at]===correct?'ok':'wrong'}"><b>${state.done[at]===correct?'Верно':'Попробуйте ещё раз'}</b>${feedback[state.done[at]]}</div>`:''}</div></div>`}
 function answer(n){if(n!==keys[screen])mistake23(screen,choiceTextBook(n));rememberII(screen,n===keys[screen],state.aid[screen]||state.first[screen]!==undefined&&state.first[screen]!==keys[screen]);if(!(screen in state.first))state.first[screen]=n;state.done[screen]=n;save();render(false)}
 function buildWord(){let v=state.draft,checked=state.done[6]===v;return `<p>Вспомните, как пишется «друг». Нажимайте буквы по порядку. В слове каждая из трёх встречается один раз.</p><div class="paper center">${aud('ami','Послушать слово')}<div class="out fr" aria-live="polite">${painted(v,checked)}</div><div class="letters">${[...'iam'].map(l=>`<button class="letter" ${v.includes(l)?'disabled':''} onclick="edit('${l}')">${l}</button>`).join('')}</div><p><button onclick="edit('')" ${!v?'disabled':''}>Стереть букву</button><button class="btn" ${v.length!==3?'disabled':''} onclick="checkBuildWord()">Проверить</button></p></div><div aria-live="polite">${checked?`<div class="note ${v==='ami'?'ok':'wrong'}"><b>${v==='ami'?'Верно. ami — друг.':'Проверим порядок'}</b>${v==='ami'?'В начале слышим /a/, в середине смыкаем губы для /m/, в конце звучит /i/.':v[0]!=='a'?'Проверьте первую букву. В начале рот открыт для /a/. Какая буква здесь нужна первой?':'Первая буква верна. Проверьте вторую. В середине губы смыкаются. Вспомните, какой звук вы так произносили.'}</div>`:''}</div>`}
 function edit(l){
@@ -191,7 +191,7 @@ case 2:return `<div class="paper center"><div class="k">Первая буква 
 <details><summary>Проверьте себя. Какое слово указывает на место?</summary><p><b lang="fr" class="fr">Là</b> — «здесь» или «там». Если вы узнали слово по знаку над a, вы уже воспользовались французской орфографией.</p></details><h2>От гласного к согласному</h2><p>Скажите /a/ ещё раз и, не выключая голос, сомкните губы. Теперь вы слышите гудение. Воздух выходит через нос, а губы преграждают ему путь через рот. Получился <b>согласный</b> /m/.</p>
 <p>Теперь узнаем, как произносить /m/ и /i/. Этого хватит для первого слова.</p>`;
 case 3:return trio()+`<div class="earbox"><div class="badge">Сравните на слух</div><p>Сначала имя M, затем один согласный. Послушайте, как /m/ соединяется с /i/ в слоге mi, затем в конце слова ami.</p><div class="actions">${aud('M','M · /ɛm/')}${aud('m','/m/')}${aud('mi','mi')}${aud('ami','ami')}</div>${aud('contrast','Вся цепочка')}</div>`;
-case 4:return '<p>Название M звучит как /ɛm/. Сомкните губы и протяните только /m/. Губы сомкнуты с самого начала, голос звучит. Открывать рот для начального гласного не нужно.</p>'+choice('Какой звук возьмём от M для нашего слова?',['/ɛm/','/m/'],1,['Так называется буква. Попробуйте начать сразу с сомкнутых губ. Нужен один звук без гласного в начале.','Губы сомкнуты с самого начала. Получился один согласный.'])+'<p>У гласных /a/ и /i/ воздух свободно проходит через рот. У /m/ губы создают преграду. Поэтому /m/ называют согласным.</p>';
+case 4:return '<p>Название M звучит как /ɛm/. Сомкните губы и протяните только /m/. Губы сомкнуты с самого начала, голос звучит. Открывать рот для начального гласного не нужно.</p>'+choice('Какой звук возьмём от M для нашего слова?',['/ɛm/','/m/'],1,['Так называется буква. Попробуйте начать сразу с сомкнутых губ. Нужен один звук без гласного в начале.','Губы сомкнуты с самого начала. Получился один согласный.'],4)+(state.done[4]!==undefined?'<p>У гласных /a/ и /i/ воздух свободно проходит через рот. У /m/ губы создают преграду. Поэтому /m/ называют согласным.</p>':'');
 case 5:return `<p>Выберите букву. Под ней показан звук, а ниже — что нужно сделать, чтобы его произнести.</p>
 <div class="paper"><div class="dict"><span class="badge frtext">Разбор слова</span>${aud('ami','Слово целиком')}</div>
 <div class="maprow">${[...'ami'].map((c,i)=>`<button aria-pressed="${segment===i}" onclick="selectPart(${i});play(['A','m','I'][${i}],this)"><b lang="fr">${c}</b><span class="phon" lang="fr-fonipa">/${c}/</span><small>${i===1?'согласный':'гласный'}</small></button>`).join('')}</div>
@@ -217,7 +217,7 @@ function go(k,back=false,preview){
   state.seenPages[k]=true
   if(k===5)state.seen=true
   save()
- }else if(!back&&k!=='home'&&!(wasPreview&&k==='toc')&&(screen==='home'||typeof screen==='number'||/^pre[1-8]$/.test(screen)))ret=screen
+ }else if(!back&&k!=='home'&&!(wasPreview&&k==='toc')&&!(wasPreview==='practice'&&k==='practice')&&(screen==='home'||typeof screen==='number'||/^pre[1-8]$/.test(screen)))ret=screen
  screen=k
  render(true)
  restoreBook(k,back)
@@ -228,12 +228,14 @@ function render(top){
  if(n==='home')root.innerHTML=home()
  else if(/^pre[1-8]$/.test(n))root.innerHTML=firstSteps.visit(Number(n.slice(3)))
  else if(typeof n==='number')root.innerHTML=bookRoute.banner(n)+page(n)
+ else if(n==='practice')root.innerHTML=bookReader.practice()
  else if(n==='review'&&replay&&sprint)root.innerHTML=blitzRound()
  else {
   const back=/^pre[1-8]$/.test(ret)?'К введению':ret&&ret!=='home'?'К уроку':'На обложку'
   root.innerHTML=`<button class="link" onclick="backBook()">← ${back}</button><h1>${({toc:'Оглавление',dict:'Мой словарь',abc:'Французский алфавит',review:'Повторение',guide:'Справочник',stats:'Мой прогресс',blitz:'БЛИЦ',work:'Мастерская речи'})[n]}</h1>${extra(n)}`
   if(n==='toc')bookRoute.restore()
  }
+ bookReader.decorate(root,n)
  if(!memory)root.insertAdjacentHTML('afterbegin','<small>Сохранение в браузере недоступно. Скачайте резервную копию перед выходом.</small>')
  if(top){window.scrollTo(0,0);root.focus({preventScroll:true})}
  else if(source&&!source.isConnected)bookRoute.focusAfter(source)
@@ -253,20 +255,22 @@ function revealBtn(n,t){return '<button class="soft" onclick="state.shown['+n+']
 function exerciseStatus2111(n){
  if(n===23)return state.pair23?'Смена имени выполнена':state.origin?'Осталось изменить имя':'Составьте две фразы'
  if(n===52)return 'Письменные задания · '+Object.keys(episodes23).filter(id=>state.script23[id]?.done).length+' из 3'
- if(itemsII[n])return progressII(n)||"Без ответа";return state.done[n]===undefined?(listen[n]?'Слух не проверен':'Без ответа'):state.done[n]===(n==='review'?true:keys[n])?(state.aid[n]?'Верно после подсказки':state.first[n]===(n==='review'?true:keys[n])?'Верно с первой попытки':'Верно после исправления'):'Стоит повторить'}
+ if(itemsII[n])return progressII(n)||'Без ответа'
+ if(state.done[n]===undefined&&((n===6&&state.draft)||(state.text?.[n]||'').trim()))return 'Черновик · проверьте ответ'
+ return state.done[n]===undefined?(listen[n]?'Слух не проверен':'Без ответа'):state.done[n]===(n==='review'?true:keys[n])?(state.aid[n]?'Верно после подсказки':state.first[n]===(n==='review'?true:keys[n])?'Верно с первой попытки':'Верно после исправления'):'Стоит повторить'}
 function entry(n){return '<button class="journal" onclick="go('+n+')">'+String(n).padStart(2,'0')+'　'+title[n]+'<small>'+(n===state.step?'Здесь остановились · ':'')+((tasks.includes(n)||([23,52].includes(n)&&state.seenPages[n]))?exerciseStatus2111(n):state.seenPages[n]?'Открывали':'')+'</small></button>'}
 function summary(u){return tasks.filter(n=>!u||unit(n)===u).map(entry).join('')}
 function page(n){
  const u=unit(n),ch=chap(n),end=n===starts[u+1]-1
- const intro=starts[u]===n?'<div class="badge" style="margin-bottom:14px;color:var(--fr)">'+units[u]+'</div>':''
+ const intro=bookReader.heading(n)
  const ex=itemsII[n]?exerciseII():''
  const pending=itemsII[n]?!state.rounds[n].rows.every(x=>x.ok):tasks.includes(n)&&state.done[n]!==keys[n]
  const nav=n===last24?'<button class="btn" onclick="go(\'review\')">К повторению</button>':pending?'<button class="link" onclick="go('+(n+1)+')">Пропустить →</button>':nextBtn(n+1,n===ch.end?'К главе '+chap(n+1).no:end?'К уроку '+(u+1):'Дальше')
- return '<div class="unitline"><span class="k">Глава '+ch.no+'　·　Урок '+u+'　·　Место в книге · стр. '+n+' / '+last24+'</span><span class="track"><i style="width:'+100*n/last24+'%"></i></span></div><h1>'+title[n]+'</h1>'+intro+settings()+
+ return intro+settings()+
   (n<24?firstSteps.illustration(n)+studyPage(n,lesson(n)):headII(n)+(n>52?book24(n):studyPage(n,lessonII(n)))+ex+after24(n)+(n===45?oldRound23():''))+
   lab241(n)+supportBook(n)+(typeof listeningLab==='function'?listeningLab(n):'')+(typeof transferPanel2102==='function'?transferPanel2102(n):'')+(end?academyLesson(u):'')+(end&&n!==23&&n!==52&&n!==ch.end?'<details><summary>Мои ответы за урок</summary>'+summary(u)+'</details>':'')+
-  promptBox(n)+'<nav><button onclick="go('+(n===1?"'home'":n-1)+')">← '+(n===1?'Обложка':'Назад')+'</button>'+nav+'</nav>'+
-  '<div class="subnav"><button onclick="go(\'abc\')">Алфавит</button><button onclick="go(\'dict\')">Словарь</button><button onclick="go(\'review\')">Повторение</button></div>'+bookTools()
+  bookCompanions.panel(n)+promptBox(n)+'<nav><button onclick="go('+(n===1?"'home'":n-1)+')">← '+(n===1?'Обложка':'Назад')+'</button>'+nav+'</nav>'+bookReader.next(n)+
+  '<details class="reading-tools"><summary>Справочные материалы и тренировки</summary><div class="subnav"><button onclick="go(\'abc\')">Алфавит</button><button onclick="go(\'dict\')">Словарь</button><button onclick="go(\'review\')">Повторение</button></div>'+bookTools()+'</details>'
 }
 function extra(id){
  if(id==='stats')return statsBook()
@@ -322,7 +326,11 @@ function draftText(s){
   const fwd=document.querySelector('main nav button:last-child')
   if(fwd){fwd.className='link';fwd.textContent='Пропустить →'}
  }
- state.text[screen]=s;delete state.done[screen];$('result').innerHTML='';save()}
+ state.text[screen]=s;delete state.done[screen];$('result').innerHTML=''
+ const status=root.querySelector('.task-state')
+ if(status)status.textContent='Состояние задания · '+exerciseStatus2111(screen)
+ save()
+}
 function typeKey(k){insertII('written',k)}
 function reply(n,a){return '<div class="note '+(state.done[n]?'ok':'wrong')+'">'+assess(a,expected(n))+'</div>'+(state.done[n]?aud(expected(n),'Сверить звучание'):'')}
 function checkText(n){if(n===21&&!state.heard[21])return;let a=$('written').value,position=inputPosition($('written'))
@@ -423,7 +431,7 @@ if(location.protocol==='file:')$('offlineN').textContent='Локальный п�
 else if('serviceWorker' in navigator){
  ;(()=>{
  'use strict'
- const sw=navigator.serviceWorker, line=$('offlineN'), edition='v2.13.1'
+ const sw=navigator.serviceWorker, line=$('offlineN'), edition='v2.14.0'
  let initial=sw.controller
  let registration, watching, timer, port, serial=0, fresh=false, checking=false, manual=false
  let count=0, total=0, failureText=""
@@ -438,15 +446,30 @@ else if('serviceWorker' in navigator){
   stop();fresh=true
   line.innerHTML='Обновление готово. <button class="link" onclick="location.reload()">Открыть заново</button>'
  }
- function show(text,retry=false){
+ function show(text,retry=false,quota=false){
   if(fresh)return
   stop()
-  line.textContent=text+' '
+  line.replaceChildren()
+  let container=line
+  if(quota){
+   container=document.createElement('div')
+   container.className='earbox'
+   container.style.textAlign='left'
+   const heading=document.createElement('b'), help=document.createElement('p'), save=document.createElement('button')
+   heading.textContent='Недостаточно места для офлайн-копии'
+   help.textContent='Пока занимайтесь с интернетом. Скачайте копию прогресса, затем освободите место на устройстве, например удалите ненужные загрузки. Не очищайте данные сайта и не сбрасывайте прогресс. Повторите загрузку при подключении к сети.'
+   save.type='button'
+   save.className='soft'
+   save.textContent='Скачать копию прогресса'
+   save.onclick=()=>copyFile()
+   container.append(heading,help,save)
+   line.append(container)
+  }else line.textContent=text+' '
   const b=document.createElement('button')
   b.className='link'
   b.textContent=retry?'Повторить попытку':'Проверить обновление'
   b.onclick=()=>startCheck(!retry)
-  line.append(b)
+  container.append(b)
  }
  function pending(text){
   if(fresh)return
@@ -476,7 +499,7 @@ else if('serviceWorker' in navigator){
    if(data.complete){
     show((manual?'Новых версий не найдено. ':'')+'Все 30 глав и звук доступны офлайн.')
    }else{
-    show('Офлайн-копия неполная. Доступно файлов — '+data.ready+' из '+data.total+'. '+(data.detail||'Проверьте подключение и свободное место.'),true)
+    show('Офлайн-копия неполная. Доступно файлов — '+data.ready+' из '+data.total+'. '+(data.detail||'Проверьте подключение и свободное место.'),true,data.quota)
    }
   }
   try{active.postMessage({type:'PAGES_STATUS',repair:true,progress:true},[ch.port2])}catch{failed()}
@@ -511,14 +534,14 @@ else if('serviceWorker' in navigator){
    pending('Повторная загрузка файла '+String(data.path).slice(0,100)+' · попытка '+data.attempt+' из 2.')
    return
   }
-  if(data?.type==='PAGES_INSTALL_ERROR'&&data.build===edition){
+  if(data?.type==='PAGES_INSTALL_ERROR'&&(data.build===edition||source===watching)){
    if(watching&&source!==watching)return
    if(registration?.installing&&source!==registration.installing)return
    if(registration?.active===source)return
    failureText='Офлайн-копия пока не готова. '+String(data.detail||'').slice(0,180)
    if(initial)failureText+=' Сохранённая версия не изменена.'
    watching=null
-   show(failureText,true)
+   show(failureText,true,data.quota)
    return
   }
   if(data?.type!=='PAGES_PROGRESS'||source?.state!=='installing')return

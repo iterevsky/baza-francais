@@ -73,7 +73,7 @@ function statsBook(){
   const g=skills23[e.g]
   return '<button class="journal" data-hist="'+unit(g.page)+'" onclick="go('+g.page+')"><small>'+new Date(e.at).toLocaleString('ru-RU',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' · '+(e.later?'в срок':e.review?'повторение':'урок')+' · с. '+g.page+'</small>'+esc(skillLabel23(g))+'<small>'+(e.probe?probeLabel(e.probe)+' · выбор '+(e.ok?(e.aid?'верен после сверки':'верен'):'пока неверен'):e.kind+' · '+(e.ok?(e.aid?'с помощью или исправлением':'самостоятельно'):(e.kind==='подсказка'?'помощь':'проверьте ещё раз')))+'</small></button>'
  }).join('')
- return progressTools()+'<p>Место в книге · '+(state.step?'стр. '+state.step+' из '+last24:'обложка')+'. Полоса над заголовком показывает, как далеко вы перелистнули книгу.</p>'+progressBook()+
+ return progressTools()+'<p>Место в книге · '+(state.step?'стр. '+state.step+' из '+last24:'обложка')+'. Шкала над заголовком показывает шаг в уроке. Просмотр страницы не засчитывается как ответ.</p>'+progressBook()+
  '<div class="paper"><h2>Умения в тренировках</h2><p>Попробовали <b>'+worked.length+'</b> · выполнили все основные примеры по <b>'+passed.length+'</b> умениям, включая исправления.</p><p>Повторили самостоятельно в назначенный день или позднее · <b>'+inside.size+'</b> разных умений в журнале.</p><small>Считаются задания из раздела повторения. Разговор, свободное письмо и упражнения для самопроверки оценивайте отдельно.</small></div>'+
  (todo.length?'<details><summary>К чему вернуться</summary>'+todo.map(entry).join('')+'</details>':'')+
  labProgress22()+workProgressBook()+(typeof transferProgress2102==='function'?transferProgress2102():'')+'<h2>История ответов</h2><p>До 400 последних действий по основным заданиям и повторениям с этой версии. Старые результаты остаются в уроках. Тип ошибки подсказывает, что перепроверить.</p>'+
@@ -97,7 +97,7 @@ function navigateBook(k,back,preview){
    history.pushState({tag:bookStamp,route:k,index:bookRoute.snapshot(),y:0},'',location.pathname+location.search+hash)
   }catch{}
  }
- if(typeof from==='number'&&typeof k==='string'&&k!=='home'&&!(wasPreview&&k==='toc')){
+ if(typeof from==='number'&&typeof k==='string'&&k!=='home'&&!(wasPreview&&k==='toc')&&!(wasPreview==='practice'&&k==='practice')){
   halt()
   bookPage={n:from,preview:wasPreview,y:scrollY,nodes:[...root.childNodes],focus:document.activeElement,letter,segment}
  }
@@ -106,6 +106,8 @@ function navigateBook(k,back,preview){
  return false
 }
 function restoreBook(k,back){
+ // Та же страница в поиске, на закладке и в свободной практике имеет разные пути возврата.
+ if(bookPage?.n===k&&(bookPage.preview||false)!==(bookRoute.preview||false))bookPage=null
  if(bookPage?.n===k){
   const a=bookPage;bookPage=null;letter=a.letter;segment=a.segment
   root.replaceChildren(...a.nodes)

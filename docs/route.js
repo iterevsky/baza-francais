@@ -114,11 +114,12 @@ const bookRoute = (() => {
     const saved=back?bookBack?.index:null
     if(saved){query=saved.query;count=saved.count;ret=saved.ret}
     else if(k==='toc'&&!preview&&screen!=='toc'){query='';count=10}
-    preview=typeof k==='number'&&k!==state.step&&
-      (saved?.preview??requested??(preview||(bookPage?.n===k&&bookPage.preview===true)))
+    const mode=saved?.preview??requested??(preview||(bookPage?.n===k&&bookPage.preview))
+    preview=typeof k==='number'&&(mode==='practice'||k!==state.step)&&mode
   }
   function banner(n){
     if(!preview)return ''
+    if(preview==='practice')return bookReader.practiceBanner(n)
     return '<aside class="topic-view" aria-label="Просмотр результата"><small>Просмотр из поиска · ответы сохраняются, закладка остаётся на месте.</small>'+
       '<button onclick="go(\'toc\')">← К поиску</button>'+
       (state.step?'<button onclick="resumeBookmark()">К закладке · с. '+state.step+'</button>':'')+
@@ -183,7 +184,8 @@ const bookCoach = (() => {
     if(blind){root.querySelector('.coach-options').hidden=true;return}
     const el=$('prompt')
     el.dataset.person=modes[0]
-    el.value=modes[0]+'\n'+topic[1]+' '+topic[2]+'\n'+el.value
+    const question=bookCompanions.prompt(n)||topic[1]+' '+topic[2]
+    el.value=modes[0]+'\n'+question+'\n'+el.value
   }
   function select(i){
     const el=$('prompt'), current=el.dataset.person
