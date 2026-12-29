@@ -1,8 +1,16 @@
 
-const $=id=>document.getElementById(id),root=$('main'),key=location.protocol==='file:'?'baza.fr.local.2101':'baza.fr.book.v2';
+const $=id=>document.getElementById(id),root=$('main'),key=location.protocol==='file:'?'baza.fr.local.v3':'baza.fr.book.v3';
+const legacyKey=location.protocol==='file:'?'baza.fr.local.2101':'baza.fr.book.v2';
 let state={step:0,done:{},first:{},text:{},shown:{},seenPages:{},heard:{},listens:{},aid:{},draft:'',pair:'',choice:0},screen='home',memory=true,timer,help=false;
-try{const v=JSON.parse(localStorage.getItem(key)??localStorage.getItem('baza.fr.n01-04.v1'));if(v)Object.assign(state,clean(v))}catch(e){memory=false}
-function save(){if(!memory)return;try{localStorage.setItem(key,JSON.stringify(state))}catch(e){memory=false;msg('Браузер не сохранил изменения. Скачайте резервную копию внизу страницы.')}}
+let loadedRecord=null, loadedBook=null, writeProgress=null, migratingBook=false
+try{
+ const now=localStorage.getItem(key)
+ migratingBook=now===null
+ loadedRecord=JSON.parse(now??localStorage.getItem(legacyKey)??localStorage.getItem('baza.fr.n01-04.v1'))
+ loadedBook=migratingBook?loadedRecord:loadedRecord?.data
+ if(loadedBook)Object.assign(state,clean(loadedBook))
+}catch(e){memory=false}
+function save(){writeProgress?.()}
 function theme(){state.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=state.theme;save()}
 document.documentElement.dataset.theme=state.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function msg(t){$('msg').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',4100)}
@@ -16,8 +24,28 @@ for(const [tag,data] of Object.entries(AUDIO_III)){
  if(Object.hasOwn(recordings,tag))continue
  recordings[tag]=clips.length;clips.push(data)
 }
-for(const [tag,data] of Object.entries(AUDIO_IV)){
- recordings[tag]=clips.length;clips.push(data)
+// Поздние главы не требуют распаковки всех 28 банков в каждой открытой вкладке.
+const audioLoading=new Map()
+for(const [file,tags] of Object.entries(audioBanksFR))for(const tag of tags){
+ recordings[tag]=clips.length
+ clips.push({file,tag})
+}
+function loadAudioBank(file){
+ if(audioLoading.has(file))return audioLoading.get(file)
+ const task=new Promise((resolve,reject)=>{
+  const script=document.createElement('script')
+  script.onload=()=>{
+   script.remove()
+   if(!audioBanksFR[file].every(tag=>typeof AUDIO_IV[tag]==='string'&&AUDIO_IV[tag])){reject(Error(file));return}
+   for(const tag of audioBanksFR[file])clips[recordings[tag]]=AUDIO_IV[tag]
+   resolve()
+  }
+  script.onerror=()=>{script.remove();reject(Error(file))}
+  script.src=file
+  document.head.append(script)
+ })
+ audioLoading.set(file,task)
+ return task.finally(()=>audioLoading.delete(file))
 }
 for(const [k,tag] of Object.entries(SAME_IV))recordings[k]=recordings[tag]
 const audioTag=new Audio()
@@ -70,6 +98,11 @@ function run(){
 if(job!==ticket)return
 let k=list[i],j=recordings[k]
 if(j==null){error();return}
+if(typeof clips[j]!=='string'){
+ $('now').textContent='Загружаем запись…'
+ loadAudioBank(clips[j].file).then(run,error)
+ return
+}
 if(t==='abcAll')pickLetter(i)
 if(t==='parts'&&i<3)selectPart(i);if(t==='parts'&&i===3)document.querySelectorAll('.maprow button').forEach(b=>b.setAttribute('aria-pressed','true'))
 $('now').textContent=(k[0]==='?'||btn?.hasAttribute('data-study-blind')||(screen===6&&k==='ami')?'Аудирование':k==='pas'&&(screen===17||t==='pa')?'pa':k==='m'?'/m/':k==='lit'?' /li/ ':k.replace(/^II-/,'').replace(/#\d+$/,''))+(list.length>1?'   ·   '+(i+1)+' / '+list.length:'')
@@ -94,7 +127,7 @@ state.heard[n]=true;save();$('ear').textContent='Можно ответить.';$
 });if(playing)$('ear').textContent='Слушайте…'}
 const aud=(s,t)=>`<button type="button" class="audio" onclick="play('${s}',this)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg>${t}</button>`
 const audioInfo='<p>Звук встроен в книгу. Кнопка 1× переключает темп на 0,8×. Режим «2 раза» даёт паузу перед повтором. Голос синтетический. В заданиях на слух подпись скрыта. В некоторых упражнениях один и тот же голос звучит в разных дублях. Если пример звучит неясно, пропустите задание. Проверка преподавателем фонетики ещё предстоит.</p><small>Французский голос · Piper fr_FR-siwis-medium, rhasspy/piper-voices. Основа — The SIWIS French Speech Synthesis Database, University of Edinburgh, J. Yamagishi, P.-E. Honnet, P. Garner, A. Lazaridis. Корпус CC BY 4.0 · doi.org/10.7488/ds/1705. Примеры синтезированы для книги, обработаны и выровнены по уровню. В вопросах интонация обработана дополнительно. Изолированный /m/ выделен из начала ma и удлинён.</small>'
-function nextBtn(n,t){return `<button class="btn" onclick="go(${n})">${t}<span><svg viewBox="0 0 23 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 8h19m-7-7 7 7-7 7"/></svg></span></button>`}
+function nextBtn(n,t,resume=false){return `<button class="btn" onclick="${resume?'resumeBookmark()':'go('+n+')'}">${t}<span><svg viewBox="0 0 23 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 8h19m-7-7 7 7-7 7"/></svg></span></button>`}
 function home(){return firstSteps.home()}
 const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ',ipa='a be se de ø ɛf ʒe aʃ i ʒi ka ɛl ɛm ɛn o pe ky ɛʁ ɛs te y ve dubləve iks iɡʁɛk zɛd'.split(' ');
 let letter=0,ret=0;
@@ -169,14 +202,42 @@ case 6:return buildWord();
 case 7:return `<p>Оставим согласный из <i>mi</i> и заменим гласный. Попробуйте прочитать новый слог вслух до открытия разбора. Это упражнение на чтение, перевод не нужен.</p><div class="jumbo fr">ma</div>`+(!state.shown[7]?revealBtn(7,'Сравнить после попытки'):choice('Как вы соединили звуки?',['/am/','/ɛma/','/ma/'],2,['Вы начали с гласного. Здесь первой стоит m. Начните с сомкнутых губ, затем откройте рот.','В начало попало полное имя буквы M. Удержите только /m/, потом откройте рот для /a/.','Сначала /m/, затем /a/. Порядок верный. Произношение вы можете сравнить самостоятельно.'])+(state.done[7]!=null?aud('ma','Сравнить с озвучкой'):''));
 default:return more(n)
 }}
-function go(k,back=false){if(navigateBook(k,back))return;halt();replay=null;if(k===1||k==='abc')letter=0;if(typeof k==='number'){state.step=k;state.seenPages[k]=true;state.lastPosition=pos('N'+String(unit(k)).padStart(2,'0'),'N'+String(unit(k)).padStart(2,'0')+'.B'+String(k-starts[unit(k)]+1).padStart(2,'0'));if(k===5)state.seen=true;save()}else if(k!=='home'&&(screen==='home'||typeof screen==='number'))ret=screen;screen=k;render(true);restoreBook(k,back)}
-function render(top){halt();root.className=screen==='home'?'cover':'';let n=screen;
-if(n==='home')root.innerHTML=home();
-else if(/^pre[1-6]$/.test(n))root.innerHTML=firstSteps.page(Number(n.slice(3)));
-else if(typeof n==='number')root.innerHTML=page(n);
-else if(n==='review'&&replay&&sprint)root.innerHTML=blitzRound()
-else root.innerHTML=`<button class="link" onclick="backBook()">← ${ret&&ret!=='home'?'К уроку':'На обложку'}</button><h1>${({toc:'Оглавление',dict:'Мой словарь',abc:'Французский алфавит',review:'Повторение',guide:'Справочник',stats:'Мой прогресс',blitz:'БЛИЦ',work:'Мастерская речи'})[n]}</h1>${extra(n)}`;
-if(!memory)root.insertAdjacentHTML('afterbegin','<small>Сохранение в браузере недоступно. Скачайте резервную копию перед выходом.</small>');if(top){window.scrollTo(0,0);root.focus({preventScroll:true})}}
+function go(k,back=false,preview){
+ const wasPreview=bookRoute.preview
+ if(navigateBook(k,back,preview))return
+ if(!refreshBookState())return
+ halt();replay=null
+ if(k===1||k==='abc')letter=0
+ if(typeof k==='number'){
+  // Просмотр из поиска отделён от закладки. Ответы на открытой странице остаются в журнале.
+  if(!bookRoute.preview){
+   state.step=k
+   state.lastPosition=pos('N'+String(unit(k)).padStart(2,'0'),'N'+String(unit(k)).padStart(2,'0')+'.B'+String(k-starts[unit(k)]+1).padStart(2,'0'))
+  }
+  state.seenPages[k]=true
+  if(k===5)state.seen=true
+  save()
+ }else if(!back&&k!=='home'&&!(wasPreview&&k==='toc')&&(screen==='home'||typeof screen==='number'||/^pre[1-8]$/.test(screen)))ret=screen
+ screen=k
+ render(true)
+ restoreBook(k,back)
+}
+function render(top){
+ const source=document.activeElement
+ halt();root.className=screen==='home'?'cover':'';let n=screen
+ if(n==='home')root.innerHTML=home()
+ else if(/^pre[1-8]$/.test(n))root.innerHTML=firstSteps.visit(Number(n.slice(3)))
+ else if(typeof n==='number')root.innerHTML=bookRoute.banner(n)+page(n)
+ else if(n==='review'&&replay&&sprint)root.innerHTML=blitzRound()
+ else {
+  const back=/^pre[1-8]$/.test(ret)?'К введению':ret&&ret!=='home'?'К уроку':'На обложку'
+  root.innerHTML=`<button class="link" onclick="backBook()">← ${back}</button><h1>${({toc:'Оглавление',dict:'Мой словарь',abc:'Французский алфавит',review:'Повторение',guide:'Справочник',stats:'Мой прогресс',blitz:'БЛИЦ',work:'Мастерская речи'})[n]}</h1>${extra(n)}`
+  if(n==='toc')bookRoute.restore()
+ }
+ if(!memory)root.insertAdjacentHTML('afterbegin','<small>Сохранение в браузере недоступно. Скачайте резервную копию перед выходом.</small>')
+ if(top){window.scrollTo(0,0);root.focus({preventScroll:true})}
+ else if(source&&!source.isConnected)bookRoute.focusAfter(source)
+}
 const {pos,branch,route}=BAZA_CORE
 const starts=[0,1,9,13,17,24,30,35,40,47,...starts24,last24+1],units=['','От алфавита к слову','Имена и слоги','Первое предложение','Своя мысль по-французски',...sections.map(a=>a[1])]
 const unit=n=>starts.findIndex(v=>v>n)-1
@@ -212,15 +273,10 @@ function extra(id){
  if(id==='blitz')return blitzPage()
  if(id==='guide')return academyGuide()
  if(id==='work')return workPage()
- if(id==='abc')return alphabetPage()+ (ret && ret!=='home'?'<button class="btn" onclick="backBook()">← К уроку</button>':(state.step?nextBtn(state.step,'К закладке · с. '+state.step):nextBtn(1,'Начать первый урок')))
+ if(id==='abc')return alphabetPage()+ (ret && ret!=='home'?'<button class="btn" onclick="backBook()">← К уроку</button>':(state.step?nextBtn(state.step,'К закладке · с. '+state.step,true):nextBtn(1,'Начать первый урок')))
  if(id==='dict')return dictionaryBook()
  if(id==='review')return (replay?'':bookTools())+reviewII()
- return firstSteps.contents()+bookTools()+progressBook()+list241()+chapters.map(c=>'<section class="contentsII"><div class="k">Глава '+c.no+' · Страницы '+c.first+'–'+c.end+'</div><h2>'+c.label+'</h2><p>'+c.sub+'</p>'+nextBtn(c.first,'Открыть главу '+c.no)+units.slice(1).map((t,j)=>{
- let a=starts[j+1],b=starts[j+2]-1
- if(a<c.first||a>c.end)return ''
- const opened=state.step>=a&&state.step<=b
- return '<details '+(opened?'open':'')+'><summary>'+(j+1)+' · '+t+'<small>Стр. '+a+'–'+b+(opened?' · Здесь остановились':'')+'</small></summary>'+title.slice(a,b+1).map((_,k)=>entry(a+k)).join('')+'</details>'
- }).join('')+'</section>').join('')+'<div class="actions"><button onclick="go(\'abc\')">Алфавит</button><button onclick="go(\'dict\')">Словарь</button><button onclick="go(\'review\')">Повторение</button></div>'
+ return bookRoute.contents()
 }
 function practice(){
 if(!state.seenPages[7])return '<p>После чтения на странице 7 здесь появится первая устная проба.</p>'
@@ -237,7 +293,7 @@ let g=state.listens[n],done=state.done[n]
 return '<p>'+(n===12?'Послушайте имя. Выберите его первую букву. Вторая часть у обоих имён одинаковая.':'Запишите услышанное предложение. Если нужно, прослушайте ещё раз.')+'</p>'+board('<div class="badge">Аудирование · без текста</div><div class="actions"><button class="audio" onclick="hear('+n+',this)">▷　Прослушать</button><button onclick="another('+n+')">Другой пример</button></div><div id="ear" role="status">'+(state.heard[n]?'Можно ответить.':'Сначала дослушайте запись.')+'</div><div id="listentry" '+(!state.heard[n]?'hidden':'')+'>'+(n===12?'<div class="actions"><button class="soft" onclick="guess(0)">M</button><button class="soft" onclick="guess(1)">L</button></div>'+(done===undefined?'':'<div class="note '+(done?'ok':'wrong')+'">'+(done?'Верно. Вы услышали '+listen[n][g]+'.':'Сравните начало. Для /m/ губы смыкаются, для /l/ работает язык. Снова послушайте имя.')+'</div>'):writing(n))+'</div>')+'<small>Звучит отдельный синтезированный дубль. Если запись звучит неясно, оставьте задание без ответа. Микрофон не нужен.</small>'
 }
 
-function guess(i){mark(12,i===state.listens[12]);render(false)}
+function guess(i){if(!state.heard[12])return;mark(12,i===state.listens[12]);render(false)}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 function expected(n){return n===21?listen[n][state.listens[n]]:writes[n][1]}
 function assess(s,e){
@@ -269,7 +325,7 @@ function draftText(s){
  state.text[screen]=s;delete state.done[screen];$('result').innerHTML='';save()}
 function typeKey(k){insertII('written',k)}
 function reply(n,a){return '<div class="note '+(state.done[n]?'ok':'wrong')+'">'+assess(a,expected(n))+'</div>'+(state.done[n]?aud(expected(n),'Сверить звучание'):'')}
-function checkText(n){let a=$('written').value,position=inputPosition($('written'))
+function checkText(n){if(n===21&&!state.heard[21])return;let a=$('written').value,position=inputPosition($('written'))
  if(!a.trim()){$('result').textContent='Сначала введите ответ.';answerFocus('result',position);return}
  state.text[n]=a;if(!assess(a,expected(n)).startsWith('Верно.'))mistake23(n,a);mark(n,assess(a,expected(n)).startsWith('Верно.'));render(false);answerFocus('result',state.done[n]?null:position)}
 function showKey(){if(state.done[screen]!==true){state.aid[screen]=true;rememberII(screen,false)}save();$('result').innerHTML='<div class="aside">Сравните с образцом <b class="fr">'+expected(screen)+'</b>. Затем закройте его и напишите самостоятельно.</div><button type="button" onclick="document.getElementById(\'result\').textContent=\'\'">Скрыть</button>'}
@@ -340,11 +396,6 @@ function another(n){
  for(let k of ['first','done','aid','heard','text']){delete state[k][n];if(k in entry)state[k][n]=entry[k]}
  delete state.heard[n];save();render(false)
 }
-function copyFile(){
- const link=document.createElement('a')
- link.href=URL.createObjectURL(new Blob([JSON.stringify({format:'baza.fr.N.v2',data:state})],{type:'application/json'}))
- link.download='BAZA-FR-'+new Date().toISOString().slice(0,10)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),6000)
-}
 function clean(v){
  if(!v||!Number.isInteger(v.step)||v.step<0||v.step>last24||!v.done)throw Error()
  const out={step:v.step,choice:[0,1,2].includes(v.choice)?v.choice:0,draft:typeof v.draft==='string'&&/^(?!.*(.).*\1)[aim]{0,3}$/.test(v.draft)?v.draft:'',theme:v.theme==='dark'?'dark':'light',slow:v.slow===true,path:Array.isArray(v.path)?v.path.filter(i=>i===1||i===2).slice(-24):[]}
@@ -362,23 +413,17 @@ function clean(v){
  for(let k of ['first','done','aid','heard'])if(typeof z[k]==='boolean')rec[k]=z[k]
  if(typeof z.text==='string')rec.text=z.text.slice(0,90)
  }
+ if(v.seen===true)out.seen=true
+ if(typeof v.freeMessage==='string')out.freeMessage=v.freeMessage.slice(0,800)
+ if(typeof v.lastFree==='string'&&/^(Mila|Lila) (lit|parle)\.$/.test(v.lastFree))out.lastFree=v.lastFree
+ if(typeof v.freeOK==='boolean')out.freeOK=!!(v.freeOK&&out.lastFree)
  cleanII(v,out);load23(v,out);loadEdition(v,out);return out
-}
-async function importFile(el){
- let f=el.files[0];if(!f)return
- try{
- if(f.size>4000000)throw Error()
- let x=JSON.parse(await f.text());if(!['baza.fr.N.v1','baza.fr.N.v2'].includes(x.format))throw Error()
- let incoming=clean(x.data)
- if(!confirm('Восстановить книгу со страницы '+incoming.step+'? Это заменит текущий прогресс всех глав. Сначала сохраните нужную копию.'))return
- localStorage.setItem(key,JSON.stringify(incoming));location.reload()
- }catch(e){msg('Не удалось восстановить копию. Проверьте файл и доступ к памяти браузера.')}finally{el.value=''}
 }
 if(location.protocol==='file:')$('offlineN').textContent='Локальный просмотр · прогресс сайта хранится отдельно.'
 else if('serviceWorker' in navigator){
  ;(()=>{
  'use strict'
- const sw=navigator.serviceWorker, line=$('offlineN'), edition='v2.12.1'
+ const sw=navigator.serviceWorker, line=$('offlineN'), edition='v2.13.1'
  let initial=sw.controller
  let registration, watching, timer, port, serial=0, fresh=false, checking=false, manual=false
  let count=0, total=0, failureText=""
@@ -520,11 +565,11 @@ else if('serviceWorker' in navigator){
  })()
 }else $('offlineN').textContent='Для автономной работы откройте сайт в обычном браузере.'
 
-prepareII();save()
+prepareII()
 
 const panel=document.getElementById('pal'),colors=document.getElementById('colors')
 function togglePal(){panel.hidden=!panel.hidden;colors.setAttribute('aria-expanded',String(!panel.hidden));if(panel.hidden)colors.focus({preventScroll:true});else panel.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
-function palette(i){state.palette=i;save();document.documentElement.dataset.pal=i;panel.querySelectorAll('.sw').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));try{localStorage.setItem('bazaN01color',i)}catch(e){}}
+function palette(i){state.palette=i;save();document.documentElement.dataset.pal=i;panel.querySelectorAll('.sw').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))}
 document.addEventListener('click',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!colors.contains(e.target))togglePal()})
 document.addEventListener('focusin',e=>{if(e.target.matches('.scribble'))editedInputs.add(e.target)})
 document.addEventListener('pointerdown',e=>{

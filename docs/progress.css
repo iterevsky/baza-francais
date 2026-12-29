@@ -1,0 +1,25 @@
+#storageNotice, #resetBook {
+  color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 1rem; box-shadow: 0 .4rem 2rem var(--shadow); padding: 1rem;
+  font: 1rem/1.5 var(--sans); overflow-wrap: anywhere;
+}
+#storageNotice {margin: 1rem auto; max-width: min(94%, 52rem)}
+#storageNotice[data-danger] {
+  position: fixed; z-index: 100; inset: auto 0 .5rem; max-height: 42vh;
+  overflow: auto; border: 2px solid var(--wine)
+}
+#storageNotice span {display:block}
+#storageNotice button, #resetBook button, .journal-tools button {
+  text-decoration: underline; text-underline-offset: .2em; padding: .55rem; min-height: 44px;
+}
+#resetBook {width: min(92vw, 34rem); margin: auto; max-height: 90dvh; overflow: auto}
+#resetBook::backdrop {background: #0d172680}
+#resetBook h2 {margin: 0 0 1rem}
+#resetBook select {display: block; margin: .3rem 0; max-width: 100%}
+#resetBook .resetCheck {display: flex; gap: .7rem; align-items: flex-start; padding-block: .8rem}
+#resetBook input {width: 1.25rem; height: 1.25rem; flex-shrink: 0; accent-color: var(--wine)}
+#resetBook #resetDo {color: var(--surface); background: var(--wine); text-decoration: none}
+#resetBook #resetDo:disabled {opacity: .45; cursor: not-allowed}
+#resetError {color: var(--wine)}
+#resetError:empty {display: none}
+.journal-tools {display:flex; flex-wrap:wrap; gap:.3rem}

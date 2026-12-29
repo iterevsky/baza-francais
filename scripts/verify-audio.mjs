@@ -1,49 +1,63 @@
-// Optional maintainer check. Only local files; FFmpeg and ffprobe must be on PATH.
-import {readFileSync,readdirSync} from 'node:fs';
-import {fileURLToPath} from 'node:url';
-import {execFileSync} from 'node:child_process';
-import {createHash} from 'node:crypto';
-import {strict as assert} from 'node:assert';
-import {audioCatalog} from '../docs/js/content.js';
+// Проверка уже поставленной озвучки. Не запускает синтез и не обращается к сети.
+import {readFileSync, readdirSync} from 'node:fs'
+import {resolve, join} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import assert from 'node:assert/strict'
+import {docs, sha} from './build.mjs'
 
-const dir = new URL('../docs/audio/',import.meta.url);
-const ids = Object.keys(audioCatalog).sort();
-assert.deepEqual(readdirSync(dir).filter(s=>s.endsWith('.mp3')).sort(),ids.map(id=>id+'.mp3').sort());
-const credits = readFileSync(new URL('CREDITS.txt',dir),'utf8');
-assert(credits.includes('CC BY 4.0') && credits.includes('CC BY-SA 4.0'));
-const hash = createHash('sha256'), samples = new Set();
-let bytes=0, sec=0, maxPeak=-Infinity;
-for (const id of ids) {
-  assert(/^[a-zA-Z0-9_-]+$/.test(id));
-  const path = fileURLToPath(new URL(id+'.mp3',dir));
-  const track = readFileSync(path);
-  const audioHash = createHash('sha256').update(track).digest('hex');
-  samples.add(audioHash);
-  hash.update(JSON.stringify([id,audioCatalog[id].fr,audioHash]));
-  const io = ['-v','error','-protocol_whitelist','file,pipe'];
-  const {streams} = JSON.parse(execFileSync('ffprobe',[...io,'-show_streams','-of','json',path]));
-  assert.equal(streams.length,1,id);
-  const s=streams[0];
-  assert(s.codec_name==='mp3' && s.channels===1 && Number(s.sample_rate)===22050 && Number(s.bit_rate)===96000,id);
-  const pcm=execFileSync('ffmpeg',[...io,'-nostdin','-xerror','-i',path,'-f','f32le','pipe:1']);
-  const duration=pcm.length/4/22050;
-  assert(duration>.45 && duration<4,id);
-  let peak=0, power=0, edges=0;
-  for(let i=0;i<pcm.length;i+=4){
-    const x=Math.abs(pcm.readFloatLE(i));
-    assert(Number.isFinite(x),id);
-    peak=Math.max(peak,x);
-    power+=x*x;
-    if(i<880 || i>=pcm.length-880)edges=Math.max(edges,x);
+export function checkClip(base64,flac,id){
+  const data=Buffer.from(base64,'base64')
+  assert.ok(data.length>512&&data.toString('base64')===base64,id+' · содержимое')
+  if(flac){
+    assert.equal(data.toString('ascii',0,4),'fLaC',id)
+    assert.equal(data[4]&127,0,id+' · STREAMINFO')
+    assert.equal(data.readUIntBE(5,3),34,id)
+    const stream=data.readBigUInt64BE(18)
+    assert.equal(stream>>44n,22050n,id+' · частота')
+    assert.equal((stream>>41n)&7n,0n,id+' · моно')
+    assert.equal((stream>>36n)&31n,15n,id+' · 16 бит')
+    assert.ok((stream&0xfffffffffn)>0n,id+' · длина')
+  }else{
+    assert.equal(data.toString('ascii',0,4),'RIFF',id)
+    assert.equal(data.toString('ascii',8,16),'WAVEfmt ',id)
+    assert.equal(data.readUInt32LE(4)+8,data.length,id)
+    assert.equal(data.readUInt16LE(20),1,id+' · PCM')
+    assert.equal(data.readUInt16LE(22),1,id+' · моно')
+    assert.equal(data.readUInt32LE(24),22050,id+' · частота')
+    assert.equal(data.readUInt16LE(34),16,id+' · 16 бит')
+    assert.equal(data.toString('ascii',36,40),'data',id)
+    assert.equal(data.readUInt32LE(40)+44,data.length,id+' · длина')
   }
-  assert(peak<.94 && edges<.03,id+' waveform');
-  const rms=10*Math.log10(power/(pcm.length/4)), db=20*Math.log10(peak);
-  assert(rms>-30 && rms<-14,id+' level');
-  bytes+=track.length; sec+=duration; maxPeak=Math.max(maxPeak,db);
-  console.log(id.padEnd(14), duration.toFixed(3)+' s', 'peak '+db.toFixed(1), 'RMS '+rms.toFixed(1),'dBFS');
 }
-assert.equal(samples.size,ids.length);
-const digest=hash.digest('hex');
-console.log(ids.length+' MP3 • '+bytes+' bytes • '+sec.toFixed(3)+' s • max sample '+maxPeak.toFixed(1)+' dBFS\n'+digest);
-// Freeze the 0.1.0 French text ↔ asset pairs. Recheck by ear before approving a new set.
-assert.equal(digest,'1e3e9ce0cdb5bc22818911c8fb570b4bc7e03a193af0f974e075bf2a048d8594','French content or audio has changed; check the affected recordings.');
+
+export function checkAudio(root=docs){
+  const read=path=>readFileSync(join(root,path))
+  const canon=JSON.parse(readFileSync(new URL('../tests/canon.json',import.meta.url))).files
+  const release=JSON.parse(read('release.json'))
+  const pilot=readdirSync(join(root,'media')).filter(p=>p.endsWith('.mp3'))
+  assert.equal(pilot.length,15)
+  for(const file of [...pilot.map(p=>'media/'+p),'voice4.js'])assert.equal(sha(read(file)),canon[file],file)
+  const sizes={'voice.js':53,'voice2.js':78,'voice3.js':46,...release.audioBanks}
+  assert.equal(Object.keys(sizes).length,31)
+  let wav=0,flac=0
+  const keys=new Set()
+  for(const [file,expected] of Object.entries(sizes)){
+    const raw=read(file), packed=file.startsWith('sound-')
+    assert.equal(sha(raw),canon[file],file)
+    const code=raw.toString().trim()
+    const values=JSON.parse(packed?code.slice(code.indexOf(',')+1,-2):code.slice(code.indexOf('=')+1,-1))
+    assert.equal(Object.keys(values).length,expected,file)
+    for(const [key,clip] of Object.entries(values)){
+      const id=file+' · '+key
+      checkClip(clip,packed,id)
+      if(packed){
+        assert.ok(!keys.has(key),'Дублирующееся имя: '+key)
+        keys.add(key);flac++
+      }else wav++
+    }
+  }
+  assert.equal(wav+flac,release.clips)
+  return {wav,flac,mp3:pilot.length}
+}
+
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))console.log(checkAudio())

@@ -118,10 +118,10 @@ function trHelp2102(btn,n,i){
  trRefresh2102(btn,n,i)
 }
 function trCheck2102(form,n,i){
- const rows=state.transfer2102[n]??=[],row=rows[i]??={}
- if(row.ok)return
+ if(state.transfer2102[n]?.[i]?.ok)return
  const input=form.querySelector('textarea'),s=input.value
  if(!/\p{L}/u.test(s)){form.querySelector('.tr-result').textContent='Сначала запишите ответ словами.';input.focus();return}
+ const rows=state.transfer2102[n]??=[],row=rows[i]??={}
  row.text=s;row.checked=true
  row.ok=trNorm2102(s,n)===trNorm2102(transferPairs2102[n][i][1],n)
  if(row.first===undefined)row.first=row.ok&&!row.help

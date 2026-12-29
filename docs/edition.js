@@ -4,7 +4,7 @@ function loadEdition(v,out){
  out.listen210=v.listen210
  out.mixCycle=Number.isSafeInteger(v.mixCycle)&&v.mixCycle>=0?v.mixCycle%1000000:0
  out.lab22=cleanLabs22(v.lab22)
- out.warm22=Array.isArray(v.warm22)?v.warm22.slice(0,15).map(x=>typeof x==='string'?x.slice(0,520):''):[]
+ out.warm22=Array.isArray(v.warm22)?Array.from(v.warm22.slice(0,15),x=>typeof x==='string'?x.slice(0,520):''):[]
  out.acDraft210={}
  for(let i=1;i<=121;i++)if(typeof v.acDraft210?.[i]==='string')out.acDraft210[i]=v.acDraft210[i].slice(0,2400)
  if([0,1,2].includes(v.palette))out.palette=v.palette
@@ -19,7 +19,7 @@ function loadEdition(v,out){
   let r=v.work210?.[i]
   if(typeof r?.text==='string')out.work210[i]={text:r.text.slice(0,1050),seen:!!r.seen,
   next:typeof r.next==='string'?r.next.slice(0,1050):'',day:typeof r.day==='string'&&/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(r.day)?r.day:'',
-  later:!!r.later,oral:!!r.oral,help:!!r.help,criteria:Array.isArray(r.criteria)?r.criteria.slice(0,6).map(Boolean):[]}
+  later:!!r.later,oral:!!r.oral,help:!!r.help,criteria:Array.isArray(r.criteria)?Array.from(r.criteria.slice(0,6),Boolean):[]}
  }
  if(typeof loadTransfer2102==="function")loadTransfer2102(v,out)
 }
@@ -73,7 +73,7 @@ function statsBook(){
   const g=skills23[e.g]
   return '<button class="journal" data-hist="'+unit(g.page)+'" onclick="go('+g.page+')"><small>'+new Date(e.at).toLocaleString('ru-RU',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' · '+(e.later?'в срок':e.review?'повторение':'урок')+' · с. '+g.page+'</small>'+esc(skillLabel23(g))+'<small>'+(e.probe?probeLabel(e.probe)+' · выбор '+(e.ok?(e.aid?'верен после сверки':'верен'):'пока неверен'):e.kind+' · '+(e.ok?(e.aid?'с помощью или исправлением':'самостоятельно'):(e.kind==='подсказка'?'помощь':'проверьте ещё раз')))+'</small></button>'
  }).join('')
- return '<p>Место в книге · '+(state.step?'стр. '+state.step+' из '+last24:'обложка')+'. Полоса над заголовком показывает, как далеко вы перелистнули книгу.</p>'+progressBook()+
+ return progressTools()+'<p>Место в книге · '+(state.step?'стр. '+state.step+' из '+last24:'обложка')+'. Полоса над заголовком показывает, как далеко вы перелистнули книгу.</p>'+progressBook()+
  '<div class="paper"><h2>Умения в тренировках</h2><p>Попробовали <b>'+worked.length+'</b> · выполнили все основные примеры по <b>'+passed.length+'</b> умениям, включая исправления.</p><p>Повторили самостоятельно в назначенный день или позднее · <b>'+inside.size+'</b> разных умений в журнале.</p><small>Считаются задания из раздела повторения. Разговор, свободное письмо и упражнения для самопроверки оценивайте отдельно.</small></div>'+
  (todo.length?'<details><summary>К чему вернуться</summary>'+todo.map(entry).join('')+'</details>':'')+
  labProgress22()+workProgressBook()+(typeof transferProgress2102==='function'?transferProgress2102():'')+'<h2>История ответов</h2><p>До 400 последних действий по основным заданиям и повторениям с этой версии. Старые результаты остаются в уроках. Тип ошибки подсказывает, что перепроверить.</p>'+
@@ -83,24 +83,25 @@ function statsBook(){
 let bookPage=null,bookBack=null
 const bookStamp='book'+Date.now()
 function saveHistoryBook(){
- try{history.replaceState({tag:bookStamp,route:screen,y:scrollY,open:[...root.querySelectorAll('details')].map((d,i)=>d.open?i:-1).filter(i=>i>=0)},'')}catch{}
+ try{history.replaceState({tag:bookStamp,route:screen,index:bookRoute.snapshot(),y:scrollY,open:[...root.querySelectorAll('details')].map((d,i)=>d.open?i:-1).filter(i=>i>=0)},'')}catch{}
 }
-function navigateBook(k,back){
+function navigateBook(k,back,preview){
  if(typeof k==='number'&&(!Number.isInteger(k)||k<1||k>last24))return true
  if(sprint)endBlitz(false)
- const from=screen
+ const from=screen, wasPreview=bookRoute.preview
+ if(!back)saveHistoryBook()
+ bookRoute.change(k,back,preview)
  if(!back){
-  saveHistoryBook()
   if(k!==screen)try{
-   const hash=/^pre[1-6]$/.test(k)?'#intro-'+k.slice(3):''
-   history.pushState({tag:bookStamp,route:k,y:0},'',location.pathname+location.search+hash)
+   const hash=/^pre[1-8]$/.test(k)?'#intro-'+k.slice(3):''
+   history.pushState({tag:bookStamp,route:k,index:bookRoute.snapshot(),y:0},'',location.pathname+location.search+hash)
   }catch{}
  }
- if(typeof from==='number'&&typeof k==='string'&&k!=='home'){
+ if(typeof from==='number'&&typeof k==='string'&&k!=='home'&&!(wasPreview&&k==='toc')){
   halt()
-  bookPage={n:from,y:scrollY,nodes:[...root.childNodes],focus:document.activeElement,letter,segment}
+  bookPage={n:from,preview:wasPreview,y:scrollY,nodes:[...root.childNodes],focus:document.activeElement,letter,segment}
  }
- if(k==='home'||(typeof k==='number'&&bookPage?.n!==k))bookPage=null
+ if(k==='home'||(typeof k==='number'&&!bookRoute.preview&&bookPage?.n!==k))bookPage=null
  if(k==='work'&&typeof from==='number')workIndex=chapters.findIndex(c=>c.end>=from)
  return false
 }
@@ -163,7 +164,7 @@ function mistake23(n,value,id){
  state.errors23[unit(n)]={n,value:String(value).slice(0,190),task:taskBook(n,id).slice(0,550),aid:!!(itemsII[n]?queryII()?.e?.aid:state.aid[n])}
 }
 function promptBox(n){
- return '<details class="book-ai" ontoggle="if(this.open)makePromptBook('+n+')"><summary>Разобрать с ИИ · урок '+unit(n)+'</summary><p>Вопрос можно изменить. Ничего не отправляется автоматически. Копирование при незавершённой проверке отметит помощь.</p><textarea id="prompt" rows="7" aria-label="Вопрос для разбора"></textarea><div class="actions"><button class="soft" onclick="aidPageBook('+n+');copyText()">Скопировать вопрос</button><span id="addBook"></span></div></details>'
+ return '<details class="book-ai" ontoggle="if(this.open)makePromptBook('+n+')"><summary>Разобрать с ИИ · урок '+unit(n)+'</summary><p>Урок можно пройти без ИИ. Для разбора измените вопрос, скопируйте и вставьте в выбранный чат. Ничего не отправляется автоматически. Копирование при незавершённой проверке отметит помощь.</p>'+bookCoach.controls(n)+'<textarea id="prompt" rows="7" aria-label="Вопрос для разбора"></textarea><div class="actions"><button class="soft" onclick="aidPageBook('+n+');copyText()">Скопировать вопрос</button><span id="addBook"></span></div></details>'
 }
 function makePromptBook(n){
  const el=$('prompt')
@@ -171,8 +172,12 @@ function makePromptBook(n){
  const u=unit(n),err=state.errors23[u],q=itemsII[n]?queryII():null
  const blind=!!root.querySelector('.ear210 [data-listen-action="play"]')||!!((q?.item.audio&&!q.e.ok)||((n===12||n===21)&&state.done[n]!==true))
  const lex=words.concat(lexII).filter(w=>w[0]<n&&state.seenPages[w[0]]&&visibleWord24(w)&&(![29,51].includes(w[0])||state.rounds[w[0]]?.rows.every(x=>x.ok))&&w[1].length<23&&!/[.?!]/.test(w[1])).map(w=>w[1])
- const context=blind?'Это незавершённое задание на слух. Не воспроизводите и не угадывайте текст. Объясните, на что обратить внимание при повторном прослушивании.':'Тема страницы — '+title[n].replace(/[.?!]+$/,'')+'. '+(q?taskBook(n):'Спросите, какой шаг у меня вызывает трудность.')+' Используйте только примеры из этого списка или фрагмент, который я пришлю. '+([...new Set(lex)].slice(-24).join(', ')||'Сначала запросите мой пример.')
- el.value='БАЗА. FRANÇAIS, урок '+u+', страница '+n+'. '+units[u].replace(/[.?!]+$/,'')+'. Я начинаю учить французский. '+context+(!blind&&n>472?' '+lessons211[u-94].prompt:'')+' Не считайте открытые темы уже усвоенными. Задайте один уточняющий вопрос и дождитесь ответа. Объясните по-русски, обращайтесь ко мне на «Вы». Затем предложите похожую задачу без готового ответа. Не оценивайте произношение по тексту.'
+ const pending=q?!q.e.ok:tasks.includes(n)&&state.done[n]!==keys[n]
+ const examples=pending?'Используйте другой пример из этого урока, не подставляйте ответ в моё задание.':
+   'Используйте только примеры из этого списка или фрагмент, который я пришлю. '+([...new Set(lex)].slice(-24).join(', ')||'Сначала запросите мой пример.')
+ const context=blind?'Это незавершённое задание на слух. Не воспроизводите и не угадывайте текст. Объясните, на что обратить внимание при повторном прослушивании.':'Тема страницы — '+title[n].replace(/[.?!]+$/,'')+'. '+(q?taskBook(n):'Спросите, какой шаг у меня вызывает трудность.')+' '+examples
+ el.value='БАЗА. FRANÇAIS, урок '+u+', страница '+n+'. '+units[u].replace(/[.?!]+$/,'')+'. Я начинаю учить французский. '+context+(!blind&&!pending&&n>472?' '+lessons211[u-94].prompt:'')+' Не считайте открытые темы уже усвоенными. Дождитесь моей попытки. Не давайте готового ответа или ключа к заданию. Задайте один уточняющий вопрос и дождитесь ответа. Объясните по-русски, обращайтесь ко мне на «Вы». Затем предложите похожую задачу без готового ответа. Не оценивайте произношение по тексту.'
+ bookCoach.apply(n,blind)
  if(err&&!blind)$('addBook').innerHTML='<button onclick="attach23('+n+',this)">Добавить ошибку со стр. '+err.n+'</button>'
 }
 function attach23(n,b){

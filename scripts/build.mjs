@@ -1,35 +1,83 @@
-import {readdir,readFile,writeFile,stat} from 'node:fs/promises';
-import {createHash} from 'node:crypto';
-import {fileURLToPath} from 'node:url';
-const docs=new URL('../docs/',import.meta.url);
-async function walk(dir=''){
- const entries=await readdir(new URL(dir,docs),{withFileTypes:true});
- const all=[];
- for (const e of entries) {
-   if (e.name.startsWith('.') || /^(?:thumbs\.db|desktop\.ini|node_modules)$/i.test(e.name) || /(?:\.tmp|\.log|~)$/i.test(e.name)) continue;
-   const rel=dir+e.name;
-   if(e.isDirectory())all.push(...await walk(rel+'/'));
-   else if(e.isFile()&&rel!=='sw.js')all.push(rel);
- }
- return all;
+// Исходный код обработчиков находится в docs/sw.js. Первая строка — результат сборки.
+// npm run check ничего не переписывает. Проверяем байты, которые получит браузер.
+import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
+import {readFileSync, readdirSync, writeFileSync, renameSync, rmSync} from 'node:fs'
+import {resolve, join} from 'node:path'
+import {fileURLToPath} from 'node:url'
+
+export const docs=fileURLToPath(new URL('../docs/',import.meta.url))
+export const sha=data=>createHash('sha256').update(data).digest('hex')
+
+function list(root,prefix=''){
+  const paths=[]
+  for (const entry of readdirSync(join(root,prefix),{withFileTypes:true})){
+    const file=prefix+entry.name
+    if (file==='sw.js'||file==='.nojekyll'||/^([.]DS_Store|Thumbs.db|desktop.ini)$/i.test(entry.name))continue
+    assert.ok(!entry.isSymbolicLink()&&/^[a-z0-9][a-z0-9_.-]*$/i.test(entry.name),'Недопустимый путь: '+file)
+    if (entry.isDirectory()) paths.push(...list(root,file+'/'))
+    else {
+      assert.ok(entry.isFile()&&/\.(html|webmanifest|js|css|json|png|webp|svg|txt|mp3)$/i.test(file),'Непредусмотренный ресурс: '+file)
+      paths.push(file)
+    }
+  }
+  return paths.sort()
 }
-const files=(await walk()).sort();
-for(const expected of ['index.html','manifest.webmanifest','js/app.js','js/clock.js','js/state.js','js/lesson.js','js/content.js','js/surfaces.js','js/day.js','js/day-content.js','css/base.css','css/surfaces.css','css/day.css','js/book.js','js/book-content.js','css/book.css','art/quartier.svg']){
- if(!files.includes(expected))throw Error('Missing: '+expected);
+
+export function verifyLinks(html,files,manifest){
+  const paths=[...html.matchAll(/\b(?:href|src)="([^"]+)"/g)].map(m=>m[1]).filter(v=>!v.startsWith('#'))
+  for(const icon of manifest.icons) paths.push(icon.src)
+  for(const path of paths) assert.ok(Object.hasOwn(files,path.replace(/^\.\//,'')),'Нет ресурса: '+path)
+  for(const need of ['chapter.js','chapter.css','introduction.js','introduction.css','start.js','listening.js','manifest.webmanifest','edition.js','atlas.js','core.js','suite.js','course211.js','feedback.js','study.js','recall.js','academy.js','workshops.js','blitz.js','transfer.js','voice.js','voice2.js','voice3.js','voice4.js','banks.js']){
+    assert.ok(paths.includes(need),'Не подключено: '+need)
+  }
+  for(const need of Object.keys(files).filter(name=>/^sound-\d+\.js$/.test(name)))
+    assert.equal(paths.filter(v=>v===need).length,0,need+' не должен целиком загружаться при старте')
 }
-const {audioCatalog}=await import(new URL('js/content.js',docs));
-for(const clip of Object.keys(audioCatalog)){
- if(!/^[\w-]+$/.test(clip))throw Error('Invalid audio id '+clip);
- const file='audio/'+clip+'.mp3';
- if(!files.includes(file)||(await stat(new URL(file,docs))).size<512)throw Error('Missing or empty audio: '+file);
+
+// Отдельный указатель имён. Сами банки всегда остаются в проверяемом кэше.
+// Порядок ключей и имена дублей сохраняются как в исходном AUDIO_IV.
+export function audioIndex(root=docs){
+  const banks={}
+  for(const path of list(root).filter(p=>/^sound-\d{2}\.js$/.test(p))){
+    const raw=readFileSync(join(root,path),'utf8').trim()
+    assert.ok(raw.startsWith('Object.assign(AUDIO_IV,')&&raw.endsWith(');'),path)
+    banks[path]=Object.keys(JSON.parse(raw.slice(raw.indexOf(',')+1,-2)))
+  }
+  return 'const audioBanksFR='+JSON.stringify(banks)+';\n'
 }
-const rawTemplate=await readFile(new URL('sw-template.txt',import.meta.url),'utf8');
-const template=rawTemplate.replace(/\r\n/g,'\n');
-const digest=createHash('sha256').update(template);
-// Git may check out text as CRLF on Windows; cache identity describes the same source.
-const isText=/\.(?:html|js|css|svg|json|webmanifest|txt)$/i;
-for(const f of files){const v=await readFile(new URL(f,docs));digest.update(f+'\0').update(isText.test(f)?v.toString('utf8').replace(/\r\n/g,'\n'):v);}
-const version=digest.digest('hex').slice(0,16);
-const output=template.replace('__ASSETS__',JSON.stringify(files,null,2)).replace('__DIGEST__',version);
-await writeFile(new URL('sw.js',docs),rawTemplate.includes('\r\n')?output.replace(/\n/g,'\r\n'):output);
-console.log('0.3.0 · '+files.length+' offline assets · '+Object.keys(audioCatalog).length+' audios · '+version);
+
+export function build(root=docs){
+  const read=name=>readFileSync(join(root,name),'utf8')
+  const files=Object.fromEntries(list(root).map(p=>[p,sha(readFileSync(join(root,p)))]))
+  assert.ok(read('banks.js')===audioIndex(root),'Нужно пересобрать указатель записей')
+  const release=JSON.parse(read('release.json'))
+  const version=release.appVersion
+  assert.match(version,/^\d+\.\d+\.\d+$/)
+  for(const path of Object.keys(release.audioBanks))assert.ok(Object.hasOwn(files,path),'Нет аудиобанка: '+path)
+  verifyLinks(read('index.html'),files,JSON.parse(read('manifest.webmanifest')))
+  const worker=read('sw.js')
+  assert.match(worker,/^const BUILD=.+FILES=\{.*\};\r?\n/)
+  const source=worker.slice(worker.indexOf('\n')+1)
+  const digest=sha(JSON.stringify([version,files,source]))
+  const header="const BUILD='v"+version+"', DIGEST='"+digest+"', FILES="+JSON.stringify(files)+";\n"
+  return {version,files,digest,current:worker,output:header+source}
+}
+
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  const check=process.argv.includes('--check')
+  if(!check)writeFileSync(join(docs,'banks.js'),audioIndex())
+  const {version,files,digest,current,output}=build()
+  if(output!==current){
+    if(check)throw Error('Список офлайн-файлов или хеши устарели. Сверьте изменения и запустите npm run build.')
+    const tmp=join(docs,'sw.js.tmp')
+    try{
+      writeFileSync(tmp,output,{flag:'wx'})
+      renameSync(tmp,join(docs,'sw.js'))
+    }catch(e){
+      if(e.code!=='EEXIST')rmSync(tmp,{force:true})
+      throw e
+    }
+  }
+  console.log(version+' · '+Object.keys(files).length+' ресурсов · '+digest)
+}
