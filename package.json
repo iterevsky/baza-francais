@@ -1,7 +1,7 @@
 {
   "name": "baza-francais",
   "private": true,
-  "version": "2.14.0",
+  "version": "2.14.2",
   "type": "module",
   "engines": {
     "node": ">=20"

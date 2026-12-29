@@ -150,3 +150,65 @@ dialog.book-tour{inset:0;box-sizing:border-box;width:100%;height:100%;max-width:
  .book-path,.tour-invite,.pro-shortcut,.step-menu,.step-line,.reading-tools,.tour-card,.book-tour,.next-title,.options{display:none!important}
  [data-kind],.table24,.note{break-inside:avoid}
 }
+
+/* 2.14.1 · Граница команды не зависит от разницы двух близких заливок.
+   Внутренняя линия не сдвигает текст и оставляет внешний контур для фокуса. */
+main:not(.cover) button.audio, main .options button, #dock button {
+  box-shadow: inset 0 0 0 1px currentColor;
+  transition: none;
+}
+main:not(.cover) button.audio:hover, main .options button:hover, #dock button:hover {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+main .cell button.audio {
+  padding-inline: 12px;
+  font-size: 14px;
+}
+main .cell button.audio svg, main .s23-line button.audio svg {
+  display: inline-block;
+  width: 14px;
+  margin-right: 5px;
+}
+main:not(.cover) button.audio:is(.sounding,:active),
+main .options button[aria-pressed="true"], #dock button[aria-pressed="true"] {
+  background: var(--ph);
+  color: var(--paper);
+  box-shadow: none;
+}
+/* Подчёркивание работает и на кнопках, где у записи нет SVG. */
+main button.audio.sounding, main .options button[aria-pressed="true"], #dock button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: .19em;
+}
+main button.audio.sounding svg path {
+  d: path("M3 9h3v6H3z M8 4h3v16H8z M13 7h3v10h-3z M18 10h3v4h-3z");
+}
+main .pro-voice button.audio.sounding svg { background: var(--teal) }
+main .alphabet button.sounding, main .maprow button.sounding {
+  box-shadow: inset 0 -4px currentColor;
+}
+@media(max-width:560px) {
+  main .s23-line { grid-template-columns: minmax(0,1fr) auto; gap: 8px }
+  main .s23-line .s23-spell { grid-auto-columns: minmax(0,44px) }
+  main .s23-line button.audio { width: auto; height: auto; padding: 7px 9px; font-size: 14px }
+}
+@media(max-width:355px) {
+  main .s23-line { grid-template-columns: 1fr; justify-items: start }
+  main .s23-line .s23-spell { width: 100% }
+}
+/* Отличить выбор и место ввода от текста на соседней бумаге.
+   Собственные метки проверки, подсказки и блокировки остаются прежними. */
+header .book-path button[aria-current="page"] { box-shadow: inset 0 -3px currentColor }
+main button.choice:not(.miss,.correct,:disabled),
+main .s23-spell button[aria-pressed="false"] { border-color: var(--muted) }
+body :is(input:not([type]),input[type="search"],input[type="text"],textarea,select):not(:disabled,[readonly],[aria-invalid="true"]) {
+  border-color: var(--muted);
+}
+body :is(input,textarea)::placeholder { color: var(--muted); opacity: 1 }
+@media (forced-colors:active) {
+  main button.audio, main .options button, #dock button { border: 1px solid ButtonText }
+  header .book-path button[aria-current="page"] { text-decoration: underline }
+  body button:focus-visible { outline-color: Highlight !important }
+}
+main .book-verbs input[aria-invalid="true"] { border-color: var(--bad) }

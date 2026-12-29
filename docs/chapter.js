@@ -63,6 +63,12 @@ if(t==='Il parle. Lila parle.')return ['Il parle.','Lila parle.']
 if(t==='Lila parle. Mila lit.')return ['Lila parle.','Mila lit.']
 return [({'là':'la','pa':'pas','parles':'parle'})[t]||t]
 }
+// Только явная команда «Стоп» возвращает фокус к источнику записи.
+function stopFromDock(){
+ const source=playing
+ halt()
+ if(source?.isConnected)source.focus()
+}
 function halt(){
 if(playing)paused24(playing)
 job++;clearTimeout(gap)
@@ -431,7 +437,7 @@ if(location.protocol==='file:')$('offlineN').textContent='Локальный п�
 else if('serviceWorker' in navigator){
  ;(()=>{
  'use strict'
- const sw=navigator.serviceWorker, line=$('offlineN'), edition='v2.14.0'
+ const sw=navigator.serviceWorker, line=$('offlineN'), edition='v2.14.2'
  let initial=sw.controller
  let registration, watching, timer, port, serial=0, fresh=false, checking=false, manual=false
  let count=0, total=0, failureText=""

@@ -35,7 +35,10 @@ try{
     await loc(selector).evaluate(button=>{
       button.click()
       if(document.querySelector('#dock').hidden)throw Error('Проигрывание не началось')
-      document.querySelector('#dock button[onclick="halt()"]').click()
+      const stop=[...document.querySelectorAll('#dock button')].find(b=>b.textContent.trim()==='Стоп')
+      stop.focus()
+      stop.click()
+      if(document.activeElement!==button)throw Error('После остановки потерян источник звука')
     })
   }
   for(const n of [12,21]){

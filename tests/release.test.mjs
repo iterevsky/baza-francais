@@ -17,8 +17,8 @@ const canon=parse('../tests/canon.json')
 
 test('Версия сайта, PWA, пакета и импорта согласована',()=>{
   assert.equal(book.baseCommit,canon.commit)
-  assert.equal(book.upgradeFrom,'2.13.1')
-  assert.equal(book.appVersion,'2.14.0')
+  assert.equal(book.upgradeFrom,'2.14.1')
+  assert.equal(book.appVersion,'2.14.2')
   assert.equal(book.progress,'baza.fr.book.v3')
   assert.equal(book.migrateFrom,'baza.fr.book.v2')
   const code=read('chapter.js')+read('progress.js')

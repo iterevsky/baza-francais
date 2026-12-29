@@ -1,5 +1,5 @@
 {
-  "appVersion": "2.14.0",
+  "appVersion": "2.14.2",
   "scope": [
     "N01",
     "N02",
@@ -250,7 +250,7 @@
   "voice": "Piper fr_FR-siwis-medium",
   "legacy": "alpha6.html",
   "review": "Synthetic voice. AI reviewed. Human phonetic review pending.",
-  "upgradeFrom": "2.13.1",
+  "upgradeFrom": "2.14.1",
   "features": [
     "Знакомство с книгой без изменения данных",
     "Шаги урока и свободная практика",
@@ -351,7 +351,7 @@
     "sound-30.js": 126
   },
   "audioFormat": "WAV + FLAC (chapters III–XXX), mono, 22050 Hz",
-  "baseCommit": "9195abc24fa105a692c69fb69ea02f39d9ecc720",
+  "baseCommit": "95f087b18384e59b3d33f8bbe54a63320a4d7275",
   "audioEdits": [
     "U",
     "I",
