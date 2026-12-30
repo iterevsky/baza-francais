@@ -26,7 +26,7 @@ for path in paths:
 with zipfile.ZipFile(out, 'x') as archive:
     for path in sorted(paths):
         name = 'baza-francais/' + path.relative_to(root).as_posix()
-        info = zipfile.ZipInfo(name, (2026, 12, 29, 0, 0, 0))
+        info = zipfile.ZipInfo(name, (2026, 12, 30, 0, 0, 0))
         info.external_attr = 0o100644 << 16
         archive.writestr(info, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=8)
 with zipfile.ZipFile(out) as archive:

@@ -4,7 +4,7 @@ const bookReader = (() => {
   const firstGoals = [
     '', 'Узнаем три буквы, отделим их названия от звуков и прочитаем первое слово.',
     'Прочитаем два имени и различим их на слух по первому звуку.',
-    'Составим фразу о том, кто читает, и научимся сохранять на письме немую букву.',
+    'Скажем и запишем, кто читает. Проверим, всегда ли для записи достаточно одного слуха.',
     'Изменим в предложении имя или действие, а затем запишем две фразы самостоятельно.'
   ]
   function heading(n){
@@ -18,7 +18,7 @@ const bookReader = (() => {
     return '<div class="unitline"><span class="k">Глава '+ch.no+' · Урок '+u+' · стр. '+n+' / '+last24+'</span>'+
       '<span class="step-index">Шаг '+at+' из '+count+'</span></div>'+
       '<div class="step-line" aria-hidden="true">'+Array.from({length:count},(_,i)=>'<i class="'+(i+1===at?'here':i+1<at?'before':'')+'"></i>').join('')+'</div>'+
-      '<details class="step-menu"><summary aria-label="Шаги урока. '+esc(units[u])+'">'+esc(units[u])+'</summary>'+
+      '<details class="step-menu"><summary><span>Цель и шаги</span> · '+esc(units[u])+'</summary>'+lessonGuide.goal(u)+
       '<div role="group" aria-label="Шаги урока">'+pages+'</div></details>'+
       '<h1>'+title[n]+'</h1>'+(firstGoals[u]&&start===n?'<p class="lesson-aim">'+firstGoals[u]+'</p>':'')
   }
@@ -30,7 +30,7 @@ const bookReader = (() => {
   function next(n){
     if(n===last24)return ''
     const u=unit(n+1)
-    return '<small class="next-title">Далее · '+esc(starts[u]===n+1?units[u]:title[n+1])+'</small>'
+    return '<small class="next-title">'+(starts[u]===n+1?'Следующий урок':'Следующий шаг')+' · '+esc(starts[u]===n+1?units[u]:title[n+1])+'</small>'
   }
   async function resume(){
     await progressBookStore.waiting()
@@ -53,7 +53,7 @@ const bookReader = (() => {
   function practice(){
     const back=typeof ret==='number'?'К уроку':/^pre[1-8]$/.test(ret)?'К введению':'На обложку'
     return '<button class="link" onclick="backBook()">← '+back+'</button><h1>Свободная практика</h1>'+
-      '<p class="practice-lead">Начните с любого задания. Ответы сохраняются в книге, а закладка остаётся на месте.</p>'+
+      '<p class="practice-lead">Знакомая тема? Попробуйте сразу. Если сомневаетесь, откройте разбор рядом с заданием. Ответы сохранятся, закладка останется на месте.</p>'+lessonGuide.practice()+
       '<div class="practice-list">'+choices.map(([n,source,label,action])=>
         '<div><button class="try-link" data-practice="'+n+'" onclick="go('+n+',false,\'practice\')"><span><b>'+label+'</b><small>'+action+' · с. '+n+'</small>'+
         (state.seenPages[n]?'<small>'+exerciseStatus2111(n)+'</small>':'')+'</span><span aria-hidden="true">→</span></button>'+
@@ -106,7 +106,7 @@ const bookReader = (() => {
     if(!numeric)return
     const prop=q('.options')
     if(prop){
-      const kind=[2,3,5,9,17,18,30,35,38,48].includes(n)?'Произношение':
+      const kind=item?.dataset.kind==='ear'?'Аудирование':[2,3,5,9,17,18,30,35,38,48].includes(n)?'Произношение':
         n===1?'Алфавит':listen[n]?'Аудирование':n===23||n===52?'Итог главы':
         tasks.includes(n)?'Упражнение':q('table')?'Разбор':'Теория'
       const label=document.createElement('b')
@@ -138,11 +138,13 @@ const bookReader = (() => {
     const ac=q('.ac-practice')
     if(ac){
       const tag=ac.querySelector('.ac-tag')
-      if(tag)tag.append(' · Самопроверка')
+      if(tag)tag.textContent='Самостоятельная проба · сверяете сами'
     }
     for(const input of view.querySelectorAll('#written,#responseII,#own')){
       input.placeholder=input.id==='responseII'?'Введите ответ':'Ваш ответ по-французски'
     }
+    lessonGuide.sample(view,n)
+    lessonGuide.closeLesson(view,n)
     const status=tasks.includes(n)?exerciseStatus2111(n):''
     if(status){
       const el=document.createElement('small');el.className='task-state'

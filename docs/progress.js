@@ -328,7 +328,7 @@ async function copyFile(local=false){
  try{
   // При конфликте вторая версия скачивается только по отдельной явной кнопке.
   const data=local||!memory?progressBookStore.local():(await progressBookStore.snapshot()).data
-  const payload={format:'baza.fr.N.v3',schemaVersion:3,appVersion:'2.14.2',data,sha256:await bookChecksum(data)}
+  const payload={format:'baza.fr.N.v3',schemaVersion:3,appVersion:'2.15.0',data,sha256:await bookChecksum(data)}
   const link=document.createElement('a')
   link.href=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}))
   link.download='BAZA-FR-'+(local||!memory?'local-':'')+new Date().toISOString().slice(0,10)+'.json'

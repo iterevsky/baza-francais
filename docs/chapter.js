@@ -437,7 +437,7 @@ if(location.protocol==='file:')$('offlineN').textContent='Локальный п�
 else if('serviceWorker' in navigator){
  ;(()=>{
  'use strict'
- const sw=navigator.serviceWorker, line=$('offlineN'), edition='v2.14.2'
+ const sw=navigator.serviceWorker, line=$('offlineN'), edition='v2.15.0'
  let initial=sw.controller
  let registration, watching, timer, port, serial=0, fresh=false, checking=false, manual=false
  let count=0, total=0, failureText=""
@@ -597,9 +597,25 @@ else if('serviceWorker' in navigator){
 prepareII()
 
 const panel=document.getElementById('pal'),colors=document.getElementById('colors')
-function togglePal(){panel.hidden=!panel.hidden;colors.setAttribute('aria-expanded',String(!panel.hidden));if(panel.hidden)colors.focus({preventScroll:true});else panel.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+function closePal(){
+ panel.hidden=true
+ colors.setAttribute('aria-expanded','false')
+}
+function togglePal(){
+ if(!panel.hidden){closePal();colors.focus();return}
+ panel.hidden=false
+ colors.setAttribute('aria-expanded','true')
+ panel.querySelector('[aria-pressed=true]').focus()
+}
 function palette(i){state.palette=i;save();document.documentElement.dataset.pal=i;panel.querySelectorAll('.sw').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))}
-document.addEventListener('click',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!colors.contains(e.target))togglePal()})
+// При выходе по Tab не отбираем фокус у следующего элемента.
+// При щелчке по самому значку панель закроет его собственный обработчик.
+document.addEventListener('focusin',e=>{
+ if(panel.hidden||panel.contains(e.target))return
+ if(e.target===colors&&!colors.matches(':focus-visible'))return
+ closePal()
+})
+document.addEventListener('click',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!colors.contains(e.target))closePal()})
 document.addEventListener('focusin',e=>{if(e.target.matches('.scribble'))editedInputs.add(e.target)})
 document.addEventListener('pointerdown',e=>{
  const group=e.target.closest('.kb button')?.closest('form,.writing23')

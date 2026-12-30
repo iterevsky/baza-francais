@@ -1,0 +1,39 @@
+/* Пояснение трёх образцов в меню цветов. */
+#pal .facts { grid-template-columns: repeat(auto-fit, minmax(min(6rem, 100%), 1fr)); }
+#pal .facts .badge {
+  font-size: .875rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+#pal .facts > div { padding: .5em .25em; }
+#pal .facts b { white-space: nowrap; }
+@media (max-width: 359px) {
+  #pal .facts { grid-template-columns: 1fr; }
+  #pal .facts > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: .125em .75em;
+  }
+}
+/* В каждой строке одно число и постоянная подпись. */
+main .skill-summary h2 { margin-top: 0; }
+.skill-summary dl { margin: .75em 0; }
+.skill-summary dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: .75em;
+  padding-block: .5em;
+  border-bottom: 1px solid var(--line);
+}
+.skill-summary dt { overflow-wrap: anywhere; }
+.skill-summary dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--ink);
+}
+.skill-summary small { font-size: .875rem; }
+.skill-summary small + small { margin-top: .6em; }

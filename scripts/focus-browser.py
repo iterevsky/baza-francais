@@ -111,7 +111,9 @@ def other_cases():
     record('cancel-repeat-gap',**gap)
 
     start()
-    p.wait_for_function('()=>window.events.length===4 && !audioTag.paused')
+    # Первые два события остались от прерванного повтора. Событие №4 —
+    # конец первой записи. Только №5 доказывает, что второй дубль уже играет.
+    p.wait_for_function("()=>window.events.length===5 && window.events[4]==='playing' && !audioTag.paused && audioTag.currentTime>0")
     again=check_stop('Space')
     p.wait_for_timeout(800)
     assert returned(again) and observe()['events']==['playing','ended','playing','ended','playing']

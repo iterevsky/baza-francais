@@ -63,7 +63,7 @@ function bookTools(){
 }
 function progressBook(){
  const n=unfinished23(),d=dueList().length
- return '<div class="book-summary"><div><b>'+n.length+'</b> страниц с незавершёнными заданиями</div><div><b>'+d+'</b> на повторение сегодня</div>'+(n.length?'<button class="link" onclick="go('+n[0]+')">К первому · стр. '+n[0]+' →</button>':'')+'</div>'
+ return '<div class="book-summary"><div>Страниц с незавершёнными заданиями · <b>'+n.length+'</b></div><div>Умений к повторению сегодня · <b>'+d+'</b></div>'+(n.length?'<button class="link" onclick="go('+n[0]+')">К первому · стр. '+n[0]+' →</button>':'')+'</div>'
 }
 function statsBook(){
  const log=state.log210||[],todo=unfinished23(),all=Object.values(skills23)
@@ -74,7 +74,12 @@ function statsBook(){
   return '<button class="journal" data-hist="'+unit(g.page)+'" onclick="go('+g.page+')"><small>'+new Date(e.at).toLocaleString('ru-RU',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' · '+(e.later?'в срок':e.review?'повторение':'урок')+' · с. '+g.page+'</small>'+esc(skillLabel23(g))+'<small>'+(e.probe?probeLabel(e.probe)+' · выбор '+(e.ok?(e.aid?'верен после сверки':'верен'):'пока неверен'):e.kind+' · '+(e.ok?(e.aid?'с помощью или исправлением':'самостоятельно'):(e.kind==='подсказка'?'помощь':'проверьте ещё раз')))+'</small></button>'
  }).join('')
  return progressTools()+'<p>Место в книге · '+(state.step?'стр. '+state.step+' из '+last24:'обложка')+'. Шкала над заголовком показывает шаг в уроке. Просмотр страницы не засчитывается как ответ.</p>'+progressBook()+
- '<div class="paper"><h2>Умения в тренировках</h2><p>Попробовали <b>'+worked.length+'</b> · выполнили все основные примеры по <b>'+passed.length+'</b> умениям, включая исправления.</p><p>Повторили самостоятельно в назначенный день или позднее · <b>'+inside.size+'</b> разных умений в журнале.</p><small>Считаются задания из раздела повторения. Разговор, свободное письмо и упражнения для самопроверки оценивайте отдельно.</small></div>'+
+ '<section class="paper skill-summary"><h2>Умения в тренировках</h2>'+
+ '<dl><div><dt>Умений опробовано</dt><dd>'+worked.length+'</dd></div>'+
+ '<div><dt>Все основные примеры выполнены</dt><dd>'+passed.length+'</dd></div>'+
+ '<div><dt>Повторено в назначенный день</dt><dd>'+inside.size+'</dd></div></dl>'+
+ '<small>В каждой строке считаем разные умения. Во второй учитываем исправления. В третьей — верные ответы без помощи в назначенный день или позднее.</small>'+
+ '<small>Сюда входят задания уроков и повторения. Разговор, свободное письмо и упражнения для самопроверки оценивайте отдельно.</small></section>'+
  (todo.length?'<details><summary>К чему вернуться</summary>'+todo.map(entry).join('')+'</details>':'')+
  labProgress22()+workProgressBook()+(typeof transferProgress2102==='function'?transferProgress2102():'')+'<h2>История ответов</h2><p>До 400 последних действий по основным заданиям и повторениям с этой версии. Старые результаты остаются в уроках. Тип ошибки подсказывает, что перепроверить.</p>'+
  (list?'<label class="book-field">Показать урок<select onchange="root.querySelectorAll(\'[data-hist]\').forEach(b=>b.hidden=!!this.value&&b.dataset.hist!==this.value)"><option value="">Все уроки</option>'+[...new Set(log.map(e=>unit(skills23[e.g].page)))].sort((a,b)=>a-b).map(i=>'<option value="'+i+'">'+i+' · '+units[i]+'</option>').join('')+'</select></label>'+list:'<p>Здесь появится первая попытка.</p>')

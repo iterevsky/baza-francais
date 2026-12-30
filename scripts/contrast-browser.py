@@ -43,7 +43,7 @@ with sync_playwright() as pl:
         p=ctx.new_page(); errors=[]; p.on('pageerror',lambda e:errors.append(str(e)))
         p.goto(url,timeout=90000); p.set_default_timeout(12000)
         version=p.locator('footer').inner_text().splitlines()[0]
-        assert ('2.14.2' if mode=='after' else '2.14.1') in version,version
+        assert ('2.15.0' if mode=='after' else '2.14.2') in version,version
         records=[]
         for theme in ['dark','light']:
             for pal in [1,0,2]:

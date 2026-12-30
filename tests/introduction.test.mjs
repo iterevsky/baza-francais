@@ -6,9 +6,9 @@ import {runInNewContext} from 'node:vm'
 const read = path => readFileSync(new URL('../docs/'+path,import.meta.url))
 const text = path => read(path).toString('utf8')
 const state = {step:0}
-const {rendered,cleanIntro}=runInNewContext(text('introduction.js')+'\n;({rendered:firstSteps,cleanIntro})',{
+const {rendered,cleanIntro}=runInNewContext(['aims.js','lesson.js','introduction.js'].map(text).join('\n;')+'\n;({rendered:firstSteps,cleanIntro})',{
  save:()=>{},
- state,chap:()=>({no:'II'}),unit:()=>7,title:{35:'Губы и язык'},starts:{7:35},
+ state,chap:()=>({no:'II'}),unit:()=>7,title:{35:'Губы и язык'},starts:{7:35,8:40},tasks:[],esc:s=>s,dueList:()=>[],
  aud:t=>'<button>'+t+'</button>',nextBtn:n=>'<button>стр. '+n+'</button>',
  bookTools:()=>'',progressBook:()=>'',audioInfo:''
 })

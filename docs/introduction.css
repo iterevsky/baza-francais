@@ -98,6 +98,9 @@ body:has(.pro-gallery[open]){overflow:hidden}
 .pro-line [lang=fr]{display:block;font:400 clamp(24px,2.6vw,31px)/1.2 var(--serif);color:var(--fr);overflow-wrap:anywhere}
 .pro-line small{margin-top:6px;font-size:15px;line-height:1.48}
 .pro-line .audio{font-size:14px;min-height:44px}
+.pro-article .ipa{color:var(--ph);font:500 1.12em/1.45 "DejaVu Sans",Arial,sans-serif;white-space:nowrap}
+.pro-article .pro-line .ipa{font-size:19px}
+.pro-article .pro-line:has(.ipa)>div{flex:1 1 8em;min-width:0}
 .pro-letters{gap:8px}
 .pro-letters button.audio{font:400 25px var(--serif);padding:9px 14px}
 .pro-cue{padding:0 0 0 18px;border-left:3px solid var(--wine);font-size:16px;line-height:1.69}
@@ -115,7 +118,7 @@ body:has(.pro-gallery[open]){overflow:hidden}
 .pro-article #pro-role{margin-top:18px;padding:1px 10px;background:var(--tint)}
 #pro-role li{padding:3px 12px 7px 0}
 #pro-role button{display:flex;margin-top:6px;font-size:14px}
-.pro-article.pro-practice>:is(.pro-sample,.pro-test),.pro-article.pro-practice>.pro-sample+p{display:none}
+.pro-article.pro-practice>.pro-sample,.pro-article.pro-practice>.pro-sample+p{display:none}
 .pro-contents{border-bottom:1px solid var(--line);padding:5px 0 16px;margin:0 0 20px}
 .pro-contents h2{font-size:30px;margin-bottom:5px}
 .pro-menu{display:grid;grid-template-columns:1fr 1fr}
